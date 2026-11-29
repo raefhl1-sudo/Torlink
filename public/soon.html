@@ -18,158 +18,277 @@
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&family=Sora:wght@300;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700;800&family=Sora:wght@300;600&display=swap" rel="stylesheet"></noscript>
 <style>
-*{box-sizing:border-box;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 html,body{overflow-x:hidden}main{overflow-x:clip}
-body{background:#0b0a09;color:#f4efe6;font-family:Rubik,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-body:before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(900px 600px at 50% -10%,rgba(201,164,92,.22),transparent 60%),radial-gradient(700px 500px at 100% 60%,rgba(201,164,92,.07),transparent 60%),#0b0a09}
+body{background:#0b0a09;color:#f4efe6;font-family:Rubik,system-ui,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.5}
+body:before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(1000px 700px at 80% -10%,rgba(201,164,92,.18),transparent 60%),radial-gradient(800px 600px at 0% 40%,rgba(201,164,92,.06),transparent 60%),#0b0a09}
 a{color:inherit}
-.w{max-width:1080px;margin:0 auto;padding:0 22px}
-.gold{background:linear-gradient(135deg,#ffe7b8,#d6a35c 55%,#f6d9a0);-webkit-background-clip:text;background-clip:text;color:transparent}
+img{display:block;max-width:100%}
+.w{max-width:1160px;margin:0 auto;padding-inline:22px}
+.gold{background:linear-gradient(135deg,#fff0cc,#d6a35c 55%,#f6d9a0);-webkit-background-clip:text;background-clip:text;color:transparent}
+.kick{display:inline-flex;align-items:center;gap:8px;font:600 13px Rubik,sans-serif;letter-spacing:3px;color:#d9b779;text-transform:uppercase}
+.kick:before{content:"";width:26px;height:1px;background:linear-gradient(90deg,transparent,#d6aa5c)}
+h2{font:800 clamp(32px,6.4vw,56px)/1.12 Rubik,sans-serif;letter-spacing:-.5px;margin-top:14px}
+.sub{color:#a99d86;font-size:clamp(16px,3.8vw,19px);line-height:1.7;margin-top:16px;max-width:620px}
+.c{text-align:center}.c .sub{margin-inline:auto}
+section{padding:110px 0}
+@media(max-width:700px){section{padding:76px 0}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:0;cursor:pointer;text-decoration:none;font:700 17px Rubik,sans-serif;color:#1a140a;background:linear-gradient(135deg,#ffeac0,#d6a35c);padding:17px 30px;border-radius:16px;box-shadow:0 18px 50px -14px rgba(214,163,92,.7),inset 0 1px 0 rgba(255,255,255,.6);min-height:54px;transition:transform .2s,box-shadow .2s;position:relative;overflow:hidden}
+.btn:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-120%);animation:shine 4.5s ease-in-out infinite}
+@keyframes shine{0%,60%{transform:translateX(-120%)}80%,100%{transform:translateX(120%)}}
+.btn:hover{transform:translateY(-2px);box-shadow:0 24px 60px -14px rgba(214,163,92,.85)}
+.btn.ghost{background:rgba(255,255,255,.03);color:#f4efe6;box-shadow:none;border:1px solid rgba(244,239,230,.2)}
+.btn.ghost:after{display:none}
+.btn svg{width:18px;height:18px}
+
 /* nav */
-.nav{position:sticky;top:0;z-index:20;background:rgba(11,10,9,.82);border-bottom:1px solid rgba(201,164,92,.12)}
-.nav .w{display:flex;align-items:center;gap:14px;height:64px}
+.nav{position:sticky;top:0;z-index:30;background:rgba(11,10,9,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(201,164,92,.12)}
+.nav .w{display:flex;align-items:center;gap:14px;height:68px}
 .logo{display:flex;align-items:center;gap:10px;direction:ltr;text-decoration:none}.logo svg{width:34px;height:34px}
 .logo b{font:600 22px Sora,Rubik,sans-serif;letter-spacing:-.5px}.logo b span{color:#e8cb8a}
 .sp{flex:1}
 .lsw{display:inline-flex;gap:2px;padding:3px;border-radius:99px;border:1px solid rgba(201,164,92,.3)}
 .lsw button{border:0;cursor:pointer;background:transparent;color:#cfc4ae;font:600 13px Rubik,sans-serif;padding:7px 12px;border-radius:99px;min-height:34px}
 .lsw button.on{background:linear-gradient(135deg,#f3dca6,#c99a4b);color:#1a140a}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;cursor:pointer;text-decoration:none;font:700 16px Rubik,sans-serif;color:#1a140a;background:linear-gradient(135deg,#ffe7b8,#d6a35c);padding:15px 26px;border-radius:14px;box-shadow:0 14px 40px -10px rgba(214,163,92,.55);min-height:48px;transition:transform .15s}
-.btn:active{transform:scale(.97)}
-.btn.ghost{background:transparent;color:#f4efe6;box-shadow:none;border:1px solid rgba(244,239,230,.22)}
-.btn svg{width:18px;height:18px}
-.nav .btn{padding:10px 16px;font-size:14px;min-height:40px}
-@media(max-width:560px){.nav .btn{display:none}}
-/* hero */
-.hero{padding:64px 0 40px;text-align:center}
-.eb{display:inline-flex;align-items:center;gap:10px;font:600 13px Rubik,sans-serif;color:#e8cb8a;border:1px solid rgba(201,164,92,.35);border-radius:99px;padding:8px 16px;background:rgba(201,164,92,.06)}
-.eb i{width:8px;height:8px;border-radius:50%;background:#4cb37d;box-shadow:0 0 0 0 rgba(76,179,125,.6);animation:pl 2s infinite}
-@keyframes pl{70%{box-shadow:0 0 0 10px rgba(76,179,125,0)}100%{box-shadow:0 0 0 0 rgba(76,179,125,0)}}
-.hero h1{font:700 clamp(40px,10vw,84px)/1.12 Rubik,sans-serif;margin:22px auto 0;max-width:820px;letter-spacing:-.5px}
-.hero .sl{font:700 clamp(18px,4.6vw,24px) Rubik,sans-serif;letter-spacing:.5px;color:#e8cb8a;margin-top:18px}
-.hero p.d{font-size:clamp(16px,4.2vw,19px);line-height:1.7;color:#b9b09f;max-width:620px;margin:16px auto 0}
-.ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:30px}
-.trust{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin-top:22px;font-size:14px;color:#8f8676}
-.trust span{display:inline-flex;align-items:center;gap:6px}.trust svg{width:15px;height:15px;color:#d6aa5c}
-/* phones */
-.phones{position:relative;height:clamp(420px,110vw,600px);margin:46px auto 0;max-width:760px}
-.ph{position:absolute;top:0;left:50%;width:clamp(190px,46vw,270px);aspect-ratio:9/18.5;border-radius:38px;padding:9px;background:linear-gradient(145deg,#4a4038,#141210 40%,#2d2620);box-shadow:0 40px 90px -20px rgba(0,0,0,.8),inset 0 0 0 1px rgba(255,255,255,.08)}
-.ph div{width:100%;height:100%;border-radius:30px;overflow:hidden;background:#0e0e10}.ph img{width:100%;display:block}
-.ph.c{transform:translateX(-50%);z-index:3}
-.ph.l{transform:translateX(-118%) translateY(48px) rotate(-7deg) scale(.88);z-index:2;opacity:.85}
-.ph.r{transform:translateX(18%) translateY(48px) rotate(7deg) scale(.88);z-index:2;opacity:.85}
-.glow{position:absolute;inset:auto 10% -10px;height:120px;background:radial-gradient(closest-side,rgba(214,170,92,.35),transparent);filter:blur(10px)}
-/* sections */
-section{padding:70px 0}
-.kick{display:block;text-align:center;font:600 13px Sora,Rubik,sans-serif;letter-spacing:4px;color:#bfa67a;text-transform:uppercase}
-h2{font:700 clamp(30px,7.5vw,48px)/1.2 Rubik,sans-serif;text-align:center;margin:12px auto 0;max-width:760px}
-.lead2{text-align:center;color:#a9a294;font-size:17px;line-height:1.7;max-width:620px;margin:14px auto 0}
-/* pain/gain */
-.pg{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:36px}
-.box{border-radius:24px;padding:26px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03)}
-.box.g{border-color:rgba(201,164,92,.4);background:linear-gradient(160deg,rgba(201,164,92,.14),rgba(201,164,92,.03))}
-.box h3{font:700 18px Rubik,sans-serif;margin-bottom:14px;color:#cfc4ae}.box.g h3{color:#e8cb8a}
-.box li{list-style:none;display:flex;gap:12px;align-items:center;padding:10px 0;font-size:17px;border-top:1px solid rgba(255,255,255,.06)}
-.box ul{padding:0}.box li svg{width:20px;height:20px;flex:none}
-.box:not(.g) li{color:#9d9483}.box:not(.g) li svg{color:#cf4a3f}.box.g li svg{color:#4cb37d}
-/* video */
-.vid{position:relative;width:min(360px,86vw);aspect-ratio:9/16;margin:36px auto 0;border-radius:34px;overflow:hidden;border:1px solid rgba(201,164,92,.45);box-shadow:0 40px 90px -24px rgba(0,0,0,.85),0 0 70px -10px rgba(201,164,92,.3);background:#000}
-.vid video{width:100%;height:100%;object-fit:cover;display:block}
-.snd{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);border:0;cursor:pointer;font:700 15px Rubik,sans-serif;color:#1a140a;background:linear-gradient(135deg,#f3dca6,#c99a4b);padding:11px 18px;border-radius:99px;white-space:nowrap;min-height:44px}.snd.off{display:none}
-/* steps */
-.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin-top:36px}
-.st{border-radius:24px;padding:28px 24px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08)}
-.st .n{font:600 44px Sora,sans-serif;line-height:1}
-.st h3{font:700 21px Rubik,sans-serif;margin:14px 0 8px}.st p{color:#a9a294;line-height:1.65}
-/* benefits */
-.bg{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:36px}
-.b{display:flex;gap:14px;align-items:flex-start;padding:18px;border-radius:20px;background:linear-gradient(135deg,rgba(255,255,255,.06),rgba(255,255,255,.015));border:1px solid rgba(201,164,92,.2)}
-.b i{width:46px;height:46px;border-radius:14px;flex:none;display:grid;place-items:center;background:linear-gradient(135deg,#f3dca6,#c99a4b)}.b i svg{width:24px;height:24px}
-.b.lockd{border-style:dashed;border-color:rgba(232,203,138,.55);background:repeating-linear-gradient(135deg,rgba(201,164,92,.07) 0 10px,rgba(201,164,92,.02) 10px 20px)}
-.b b{display:block;font-size:17px}.b small{display:block;font-size:14px;color:#a9a294;margin-top:4px;line-height:1.5}
-/* sectors */
-.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:28px}
-.chips span{font-size:15px;color:#e8dcc4;background:rgba(255,255,255,.04);border:1px solid rgba(201,164,92,.25);border-radius:99px;padding:10px 18px}
-/* gallery */
-.gal{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:36px 22px 10px;margin:0 -22px;scrollbar-width:none}.gal::-webkit-scrollbar{display:none}
-.gal figure{flex:none;width:230px;scroll-snap-align:center;margin:0;text-align:center}
-.gal .ph{position:static;width:100%;transform:none;opacity:1}
-.gal figcaption{margin-top:14px;font-weight:600;color:#cfc4ae}
-@media(min-width:1000px){.gal{justify-content:center}}
-/* offer + form */
-.offer{border-radius:32px;padding:clamp(26px,6vw,48px);border:1px solid rgba(201,164,92,.45);background:radial-gradient(600px 300px at 100% 0%,rgba(232,203,138,.18),transparent 60%),linear-gradient(160deg,#1d1810,#0e0d0b 70%);box-shadow:0 40px 100px -30px rgba(0,0,0,.8)}
-.offer h2{margin-top:10px}
-.perks{display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:center;margin:20px 0 6px;padding:0}
-.perks li{list-style:none;display:flex;gap:8px;align-items:center;color:#e8dcc4}.perks svg{width:18px;height:18px;color:#4cb37d}
-#lf{display:grid;gap:10px;max-width:520px;margin:24px auto 0}
-#lf input,#lf select{width:100%;font:500 16px Rubik,sans-serif;color:#f4efe6;background:rgba(255,255,255,.05);border:1px solid rgba(201,164,92,.3);border-radius:14px;padding:15px 16px;outline:none;-webkit-appearance:none;appearance:none;min-height:50px}
-#lf input:focus,#lf select:focus{border-color:#e8cb8a;background:rgba(255,255,255,.08)}
-#lf input::placeholder{color:#8d867a}#lf input[dir=ltr]{text-align:right}
-#lf select{color:#cfc4ae}#lf option{background:#151311;color:#f4efe6}
-#lf .btn{width:100%;margin-top:6px;font-size:18px}#lf .btn:disabled{opacity:.6}
-.ok{padding:18px;border-radius:14px;background:rgba(76,179,125,.15);border:1px solid rgba(76,179,125,.5);color:#bfe8cf;font-weight:700;text-align:center}
-.er{padding:12px;border-radius:14px;background:rgba(207,74,63,.15);color:#f1b2ab;text-align:center}
-.small{text-align:center;color:#7d7566;font-size:13px;margin-top:12px}
-/* faq */
-.faq{max-width:720px;margin:30px auto 0}
-.faq details{border-bottom:1px solid rgba(255,255,255,.08);padding:18px 4px}
-.faq summary{cursor:pointer;font:700 18px Rubik,sans-serif;list-style:none;display:flex;justify-content:space-between;gap:12px}
-.faq summary::-webkit-details-marker{display:none}.faq summary:after{content:"+";color:#d6aa5c;font-size:24px;line-height:1}
-.faq details[open] summary:after{content:"–"}.faq details p{color:#a9a294;line-height:1.7;margin-top:10px}
-footer{text-align:center;padding:40px 0 110px;color:#6f6858;font-size:13px}footer a{color:#a9a294;text-decoration:none}
-footer .logo{justify-content:center;margin-bottom:10px}
-/* sticky cta */
-.sticky{position:fixed;left:12px;right:12px;bottom:12px;z-index:30;display:flex;transform:translateY(140%);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
-.sticky.on{transform:none}.sticky .btn{flex:1;padding:16px}
-@media(min-width:900px){.sticky{display:none}}
-/* reveal */
-.rv{opacity:0;transform:translateY(26px);transition:opacity .8s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1)}.rv.in{opacity:1;transform:none}
-.hero .mk{width:84px;height:84px;margin:0 auto;filter:drop-shadow(0 14px 30px rgba(201,164,92,.4))}
-.mr{stroke-dasharray:330;stroke-dashoffset:330;animation:dr 1.6s .2s cubic-bezier(.6,0,.2,1) forwards}
-.mt{stroke-dasharray:120;stroke-dashoffset:120;animation:dr 1s 1s cubic-bezier(.6,0,.2,1) forwards}
-@keyframes dr{to{stroke-dashoffset:0}}
-html[lang=ar] body{font-family:Rubik,sans-serif}
-html[lang=ar] .hero h1,html[lang=ar] h2{font-family:Rubik,sans-serif;font-weight:700;letter-spacing:0}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}.mr,.mt{stroke-dashoffset:0}}
+.nav .btn{padding:10px 18px;font-size:14px;min-height:42px}
+@media(max-width:600px){.nav .btn{display:none}}
 
-/* ===== v3 upgrade ===== */
-section.w{padding:96px 22px}@media(max-width:560px){section.w{padding:72px 22px}}
-.hero{position:relative;padding-top:72px;padding-inline:22px}
-.aur{position:absolute;inset:-80px -40vw 0;z-index:-1;pointer-events:none;overflow:hidden}
-.aur i{position:absolute;border-radius:50%;filter:blur(80px);opacity:.55;animation:aur 18s ease-in-out infinite alternate}
-.aur i:nth-child(1){width:520px;height:520px;left:calc(50% - 520px);top:40px;background:radial-gradient(circle,rgba(214,163,92,.55),transparent 70%)}
-.aur i:nth-child(2){width:460px;height:460px;left:50%;top:180px;background:radial-gradient(circle,rgba(160,110,50,.45),transparent 70%);animation-duration:22s;animation-delay:-6s}
-.aur i:nth-child(3){width:380px;height:380px;left:calc(50% - 190px);top:520px;background:radial-gradient(circle,rgba(246,217,160,.25),transparent 70%);animation-duration:26s}
-@keyframes aur{to{transform:translate(60px,-40px) scale(1.15)}}
-.hero h1{font-size:clamp(44px,11vw,96px);text-shadow:0 10px 60px rgba(214,163,92,.18)}
-.cd{margin:34px auto 0;display:flex;flex-direction:column;align-items:center;gap:12px}
-.cdl{font:600 13px Rubik,sans-serif;letter-spacing:3px;color:#bfa67a}
-.cdb{display:flex;gap:10px}
-.cdb div{min-width:74px;padding:12px 8px 10px;border-radius:16px;background:linear-gradient(160deg,rgba(201,164,92,.16),rgba(201,164,92,.03));border:1px solid rgba(201,164,92,.35);text-align:center}
-.cdb b{display:block;font:700 30px Rubik,sans-serif;color:#f6dfae;font-variant-numeric:tabular-nums;line-height:1.1}
-.cdb small{font-size:12px;color:#a99d86}
-.nt{position:absolute;z-index:5;display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:16px;background:rgba(24,21,17,.86);border:1px solid rgba(201,164,92,.35);box-shadow:0 18px 40px -12px rgba(0,0,0,.8);font:600 14px Rubik,sans-serif;color:#f4efe6;white-space:nowrap;animation:flt 6s ease-in-out infinite;backdrop-filter:blur(6px)}
+/* hero */
+.hero{position:relative;padding:70px 0 40px}
+.aur{position:absolute;inset:-120px 0 0;z-index:-1;pointer-events:none;overflow:hidden}
+.aur i{position:absolute;border-radius:50%;filter:blur(90px);animation:aur 20s ease-in-out infinite alternate}
+.aur i:nth-child(1){width:560px;height:560px;left:-120px;top:0;background:radial-gradient(circle,rgba(214,163,92,.5),transparent 70%)}
+.aur i:nth-child(2){width:480px;height:480px;left:30%;top:260px;background:radial-gradient(circle,rgba(150,100,40,.4),transparent 70%);animation-duration:26s;animation-delay:-8s}
+@keyframes aur{to{transform:translate(80px,-50px) scale(1.2)}}
+.hg{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+@media(max-width:900px){.hg{grid-template-columns:1fr;text-align:center}}
+.eb{display:inline-flex;align-items:center;gap:10px;font:600 13px Rubik,sans-serif;color:#e8cb8a;border:1px solid rgba(201,164,92,.35);border-radius:99px;padding:8px 16px;background:rgba(201,164,92,.07)}
+.eb i{width:8px;height:8px;border-radius:50%;background:#4cb37d;animation:pl 2s infinite}
+@keyframes pl{0%{box-shadow:0 0 0 0 rgba(76,179,125,.6)}70%{box-shadow:0 0 0 10px rgba(76,179,125,0)}100%{box-shadow:0 0 0 0 rgba(76,179,125,0)}}
+.hero h1{font:800 clamp(44px,8.5vw,76px)/1.06 Rubik,sans-serif;letter-spacing:-1.5px;margin-top:22px}
+.hero .sl{font:700 clamp(18px,4vw,24px) Rubik,sans-serif;color:#e8cb8a;margin-top:20px;letter-spacing:.5px}
+.hero .d{font-size:clamp(16px,3.8vw,19px);line-height:1.75;color:#b9b09f;margin-top:14px;max-width:560px}
+@media(max-width:900px){.hero .d{margin-inline:auto}}
+.ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+@media(max-width:900px){.ctas{justify-content:center}}
+.trust{display:flex;gap:18px;flex-wrap:wrap;margin-top:22px;font-size:14px;color:#8f8676}
+@media(max-width:900px){.trust{justify-content:center}}
+.trust span{display:inline-flex;align-items:center;gap:6px}.trust svg{width:15px;height:15px;color:#d6aa5c}
+.cd{display:flex;align-items:center;gap:14px;margin-top:30px;flex-wrap:wrap}
+@media(max-width:900px){.cd{justify-content:center}}
+.cdl{font:600 13px Rubik,sans-serif;letter-spacing:2px;color:#bfa67a}
+.cdb{display:flex;gap:8px}
+.cdb div{min-width:62px;padding:9px 6px 7px;border-radius:14px;background:linear-gradient(160deg,rgba(201,164,92,.16),rgba(201,164,92,.03));border:1px solid rgba(201,164,92,.32);text-align:center}
+.cdb b{display:block;font:700 24px Rubik,sans-serif;color:#f6dfae;font-variant-numeric:tabular-nums;line-height:1.1}
+.cdb small{font-size:11px;color:#a99d86}
+
+/* demo phone */
+.demo{position:relative;height:640px;display:flex;justify-content:center;align-items:center}
+@media(max-width:900px){.demo{height:600px;margin-top:20px}}
+.halo{position:absolute;width:420px;height:420px;border-radius:50%;background:radial-gradient(closest-side,rgba(214,170,92,.35),transparent);filter:blur(20px)}
+.ring{position:absolute;width:520px;height:520px;border-radius:50%;border:1px dashed rgba(201,164,92,.22);animation:spin 60s linear infinite}
+.ring.r2{width:380px;height:380px;animation-direction:reverse;animation-duration:45s;border-style:solid;border-color:rgba(201,164,92,.1)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.dph{position:relative;width:290px;height:590px;border-radius:46px;padding:11px;background:linear-gradient(145deg,#5a4c3e,#141210 35%,#2d2620 70%,#4a3e32);box-shadow:0 50px 100px -20px rgba(0,0,0,.9),inset 0 0 0 1px rgba(255,255,255,.1);z-index:2}
+.dph:before{content:"";position:absolute;top:20px;left:50%;transform:translateX(-50%);width:90px;height:24px;border-radius:20px;background:#000;z-index:5}
+.scr{position:relative;width:100%;height:100%;border-radius:36px;overflow:hidden;background:#f6f2ea;color:#1b1712}
+.dtop{display:flex;align-items:center;gap:10px;padding:54px 18px 14px;background:linear-gradient(160deg,#1b1611,#2a2218);color:#f6efe2}
+.dav{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:800 18px Rubik;color:#1a140a;background:linear-gradient(135deg,#ffe7b8,#d6a35c)}
+.dtop b{display:block;font-size:15px}.dtop small{font-size:11.5px;color:#cbbd9f}
+.stage{position:relative;height:calc(100% - 108px)}
+.sc{position:absolute;inset:0;padding:16px;opacity:0;transform:translateX(-24px);transition:opacity .5s,transform .5s;pointer-events:none}
+.demo[data-s="0"] .s1,.demo[data-s="1"] .s2,.demo[data-s="2"] .s3,.demo[data-s="3"] .s4{opacity:1;transform:none}
+.dl{font:700 13px Rubik;color:#8a7a5c;margin-bottom:10px}
+.svc{display:flex;justify-content:space-between;align-items:center;padding:13px 14px;border-radius:14px;background:#fff;border:1.5px solid #ece4d4;margin-bottom:9px;font-size:13.5px}
+.svc b{font-weight:600}.svc small{display:block;color:#9b8f7b;font-size:11.5px}.svc em{font-style:normal;font-weight:700;color:#8a6424}
+.pick{transition:all .3s}
+.demo[data-s="0"] .s1 .pick{animation:tap .5s 1.2s both}
+@keyframes tap{0%{transform:scale(1)}40%{transform:scale(.95)}100%{transform:scale(1);border-color:#c9973f;background:#fff6e4;box-shadow:0 8px 20px -8px rgba(201,151,63,.6)}}
+.days{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:14px}
+.days span{padding:8px 0;border-radius:12px;background:#fff;border:1.5px solid #ece4d4;text-align:center;font-size:11px;color:#6f6352}
+.days span b{display:block;font-size:15px;color:#1b1712}
+.days .on{background:#1b1611;border-color:#1b1611;color:#d9c29a}.days .on b{color:#fff}
+.times{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.times span{padding:11px 0;border-radius:12px;background:#fff;border:1.5px solid #ece4d4;text-align:center;font:600 13px Rubik;direction:ltr}
+.times span.x{color:#c9bfae;text-decoration:line-through}
+.demo[data-s="1"] .s2 .pick{animation:tap .5s 1.1s both}
+.ok{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:34px}
+.ok .ck{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#5fd394,#2f9b63);color:#fff;font-size:42px;box-shadow:0 16px 40px -10px rgba(47,155,99,.7)}
+.demo[data-s="2"] .ck{animation:pop .6s .2s both}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+.ok h4{font:800 22px Rubik;margin-top:18px}.ok p{font-size:13.5px;color:#7b6f5c;margin-top:6px}
+.ok .sum{margin-top:18px;width:100%;border-radius:14px;background:#fff;border:1.5px solid #ece4d4;padding:12px 14px;font-size:13px;text-align:start}
+.ok .sum div{display:flex;justify-content:space-between;padding:4px 0}.ok .sum div span:first-child{color:#9b8f7b}
+.s4{background:#e9dfd1 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Ccircle cx='20' cy='20' r='1.5' fill='%23d8cbb6'/%3E%3C/svg%3E");padding-top:20px}
+.wah{display:flex;align-items:center;gap:8px;font:600 12px Rubik;color:#4d6b58;margin-bottom:14px}.wah i{width:8px;height:8px;border-radius:50%;background:#25d366}
+.bub{background:#fff;border-radius:14px;border-top-right-radius:4px;padding:11px 13px;font-size:13.5px;line-height:1.5;box-shadow:0 2px 2px rgba(0,0,0,.06);max-width:92%}
+html[dir=rtl] .bub{border-top-right-radius:4px}
+.bub small{display:block;text-align:end;color:#9aa39d;font-size:10.5px;margin-top:4px;direction:ltr}
+.demo[data-s="3"] .bub{animation:pop .5s .3s both}
+.qr{display:flex;gap:6px;margin-top:8px}.qr span{flex:1;text-align:center;padding:9px 0;border-radius:12px;background:#fff;color:#0f8a5a;font:600 12.5px Rubik;box-shadow:0 2px 2px rgba(0,0,0,.06)}
+.demo[data-s="3"] .qr{animation:pop .5s .9s both}
+.dots{position:absolute;bottom:14px;left:0;right:0;display:flex;justify-content:center;gap:6px}
+.dots i{width:6px;height:6px;border-radius:9px;background:#d8ccb7;transition:all .3s}
+.demo[data-s="0"] .dots i:nth-child(1),.demo[data-s="1"] .dots i:nth-child(2),.demo[data-s="2"] .dots i:nth-child(3),.demo[data-s="3"] .dots i:nth-child(4){width:20px;background:#c9973f}
+.nt{position:absolute;z-index:4;display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:16px;background:rgba(24,21,17,.88);border:1px solid rgba(201,164,92,.35);box-shadow:0 18px 40px -12px rgba(0,0,0,.8);font:600 14px Rubik,sans-serif;color:#f4efe6;white-space:nowrap;animation:flt 6s ease-in-out infinite;backdrop-filter:blur(8px)}
 .nt em{font-style:normal;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;font-size:15px;flex:none}
-.nt.a{top:16%;right:2%}.nt.a em{background:rgba(76,179,125,.18);color:#5fd394}
-.nt.b{top:46%;left:0;animation-delay:-2s}.nt.b em{background:rgba(37,211,102,.16);color:#43d17d}
-.nt.c{bottom:14%;right:6%;animation-delay:-4s}.nt.c em{background:rgba(214,170,92,.2);color:#f0cf8c}
+.nt small{display:block;font-weight:400;font-size:11.5px;color:#a99d86}
+.nt.a{top:12%;right:-4%}.nt.a em{background:rgba(76,179,125,.18);color:#5fd394}
+.nt.b{top:48%;left:-6%;animation-delay:-2s}.nt.b em{background:rgba(37,211,102,.16);color:#43d17d}
+.nt.c{bottom:12%;right:-2%;animation-delay:-4s}.nt.c em{background:rgba(214,170,92,.2);color:#f0cf8c}
 @keyframes flt{50%{transform:translateY(-12px)}}
-@media(max-width:560px){.nt{font-size:12px;padding:8px 10px}.nt em{width:24px;height:24px}.nt.a{right:3%}.nt.b{left:3%}.nt.c{right:3%}}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin:56px auto 0;max-width:1000px;border-radius:24px;overflow:hidden;border:1px solid rgba(201,164,92,.22);background:rgba(201,164,92,.22)}
-.stats div{background:#100e0c;padding:28px 16px;text-align:center}
-.stats b{display:block;font:800 clamp(34px,7vw,52px)/1 Rubik,sans-serif}
-.stats span{display:block;margin-top:10px;font-size:15px;color:#a99d86;line-height:1.5}
-@media(max-width:700px){.stats{grid-template-columns:1fr 1fr}}
-.mq{margin-top:56px;overflow:hidden;border-block:1px solid rgba(201,164,92,.16);padding:18px 0;-webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
-.mq>div{display:flex;gap:44px;width:max-content;animation:mq 34s linear infinite;direction:ltr}
-.mq span{font:600 18px Rubik,sans-serif;color:#cdbf a4;color:#cdbfa4;white-space:nowrap;display:inline-flex;align-items:center;gap:44px}
+@media(max-width:560px){.nt{font-size:12px;padding:8px 10px}.nt em{width:24px;height:24px}.nt small{display:none}.nt.a{right:0}.nt.b{left:0}.nt.c{right:2%}.ring{width:400px;height:400px}}
+
+/* marquee */
+.mq{overflow:hidden;border-block:1px solid rgba(201,164,92,.16);padding:20px 0;-webkit-mask:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+.mq>div{display:flex;width:max-content;animation:mq 38s linear infinite;direction:ltr}
+.mq span{font:600 19px Rubik,sans-serif;color:#cdbfa4;white-space:nowrap;display:inline-flex;align-items:center;gap:44px;padding-inline:22px}
 .mq span:after{content:"✦";color:#b48a45;font-size:14px}
 @keyframes mq{to{transform:translateX(-50%)}}
-.fin{margin:0 auto;max-width:1000px;text-align:center;border-radius:32px;padding:64px 26px;background:radial-gradient(600px 300px at 50% 0,rgba(214,163,92,.28),transparent 70%),linear-gradient(160deg,#1c1813,#0f0d0b);border:1px solid rgba(201,164,92,.35);position:relative;overflow:hidden}
-.fin h2{margin-top:0}
-.fin p{color:#b9b09f;font-size:18px;margin:16px auto 28px;max-width:560px;line-height:1.7}
-@media (prefers-reduced-motion:reduce){.aur i,.nt,.mq>div{animation:none}}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;border-radius:26px;overflow:hidden;border:1px solid rgba(201,164,92,.22);background:rgba(201,164,92,.22);margin-top:70px}
+.stats div{background:#100e0c;padding:30px 16px;text-align:center}
+.stats b{display:block;font:800 clamp(36px,7vw,56px)/1 Rubik,sans-serif}
+.stats span{display:block;margin-top:10px;font-size:15px;color:#a99d86;line-height:1.5}
+@media(max-width:700px){.stats{grid-template-columns:1fr 1fr}}
+
+/* calculator */
+.calc{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:46px;align-items:stretch}
+@media(max-width:860px){.calc{grid-template-columns:1fr}}
+.card{border-radius:28px;padding:34px;background:linear-gradient(160deg,rgba(255,255,255,.045),rgba(255,255,255,.015));border:1px solid rgba(255,255,255,.08)}
+.rg{margin-bottom:30px}.rg:last-child{margin-bottom:0}
+.rg label{display:flex;justify-content:space-between;align-items:baseline;font-size:17px;color:#d6ccb8;margin-bottom:14px}
+.rg label b{font:800 26px Rubik;color:#f6dfae}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:9px;background:linear-gradient(90deg,#d6a35c var(--p,40%),rgba(255,255,255,.1) var(--p,40%));outline:none;direction:ltr}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#ffeac0,#d6a35c);box-shadow:0 4px 14px rgba(214,163,92,.6);cursor:pointer;border:3px solid #0b0a09}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#e8c47e;border:3px solid #0b0a09;cursor:pointer}
+html[dir=rtl] input[type=range]{transform:scaleX(-1)}
+.res{border-radius:28px;padding:34px;text-align:center;display:flex;flex-direction:column;justify-content:center;background:radial-gradient(500px 260px at 50% 0,rgba(207,74,63,.22),transparent 70%),linear-gradient(160deg,#1c1512,#0f0c0a);border:1px solid rgba(207,74,63,.35)}
+.res small{font-size:15px;color:#c9b8a5}
+.res .big{font:800 clamp(52px,10vw,84px)/1.05 Rubik;color:#ff8a78;margin:10px 0 4px;font-variant-numeric:tabular-nums}
+.res .yr{font-size:17px;color:#e3d6c4}.res .yr b{color:#ffb0a3}
+.res p{margin-top:20px;color:#a99d86;font-size:15px;line-height:1.6}
+.res .btn{margin-top:22px;align-self:center}
+
+/* showcase rows */
+.row{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;margin-top:110px}
+.row:first-of-type{margin-top:60px}
+.row.flip .txt{order:2}
+@media(max-width:860px){.row{grid-template-columns:1fr;gap:34px;margin-top:80px}.row.flip .txt{order:0}}
+.txt .num{font:800 15px Rubik;color:#1a140a;background:linear-gradient(135deg,#ffe7b8,#d6a35c);width:38px;height:38px;border-radius:12px;display:grid;place-items:center}
+.txt h3{font:800 clamp(28px,5vw,42px)/1.15 Rubik;margin-top:18px}
+.txt p{color:#a99d86;font-size:18px;line-height:1.75;margin-top:14px}
+.txt ul{list-style:none;margin-top:20px;display:grid;gap:12px}
+.txt li{display:flex;gap:10px;align-items:center;font-size:16.5px;color:#ddd3c1}
+.txt li:before{content:"✓";flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;color:#1a140a;background:linear-gradient(135deg,#ffe7b8,#d6a35c)}
+.vis{position:relative;display:flex;justify-content:center;align-items:center;min-height:440px;border-radius:32px;background:radial-gradient(400px 300px at 50% 40%,rgba(214,170,92,.18),transparent 70%),linear-gradient(160deg,rgba(255,255,255,.04),rgba(255,255,255,.01));border:1px solid rgba(201,164,92,.18);padding:34px 20px;overflow:hidden}
+.mph{width:230px;aspect-ratio:9/18.5;border-radius:36px;padding:8px;background:linear-gradient(145deg,#4a4038,#141210 40%,#2d2620);box-shadow:0 40px 80px -20px rgba(0,0,0,.85),inset 0 0 0 1px rgba(255,255,255,.08)}
+.mph div{width:100%;height:100%;border-radius:28px;overflow:hidden;background:#0e0e10}.mph img{width:100%}
+/* chat mock */
+.chat{width:min(340px,100%);border-radius:24px;overflow:hidden;background:#0d1512;border:1px solid rgba(37,211,102,.25);box-shadow:0 30px 70px -20px rgba(0,0,0,.8)}
+.chh{display:flex;align-items:center;gap:10px;padding:14px 16px;background:#1f2c26}
+.chh .av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#ffe7b8,#d6a35c);color:#1a140a;font:800 14px Rubik}
+.chh b{font-size:14.5px;display:block}.chh small{font-size:11.5px;color:#8fb3a0}
+.chb{padding:16px;display:grid;gap:10px;background:#0b141a}
+.m{max-width:85%;padding:10px 12px;border-radius:12px;font-size:13.5px;line-height:1.55;background:#1f2c33;color:#e9edef;justify-self:end}
+.m.me{background:#005c4b;justify-self:start}
+.m small{display:block;text-align:end;font-size:10.5px;color:#8ea2a8;margin-top:3px;direction:ltr}
+.m .bt{display:flex;gap:6px;margin-top:8px}.m .bt span{flex:1;text-align:center;padding:7px;border-radius:8px;background:rgba(255,255,255,.07);color:#53bdeb;font-size:12.5px}
+.vis .m{opacity:0;transform:translateY(12px)}
+.row.in .m{animation:min .5s both}.row.in .m:nth-child(2){animation-delay:.6s}.row.in .m:nth-child(3){animation-delay:1.2s}.row.in .m:nth-child(4){animation-delay:1.8s}
+@keyframes min{to{opacity:1;transform:none}}
+/* club card */
+.club{width:min(340px,100%);aspect-ratio:1.6;border-radius:22px;padding:22px;color:#1a140a;background:linear-gradient(135deg,#fff0cc 0%,#e2b66a 45%,#b98a3e 100%);box-shadow:0 40px 80px -24px rgba(214,163,92,.6),inset 0 1px 0 rgba(255,255,255,.7);display:flex;flex-direction:column;justify-content:space-between;transform:rotate(-4deg);position:relative}
+.club:after{content:"";position:absolute;inset:0;border-radius:22px;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 65%);animation:shine 5s infinite}
+.club .t{display:flex;justify-content:space-between;align-items:flex-start}
+.club .t b{font:800 18px Rubik}.club .t small{display:block;font-size:12px;opacity:.75}
+.stamps{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;direction:ltr}
+.stamps i{aspect-ratio:1;border-radius:50%;border:2px solid rgba(26,20,10,.35)}
+.stamps i.f{background:#1a140a;border-color:#1a140a;box-shadow:inset 0 0 0 4px #c9973f}
+.club .ft{display:flex;justify-content:space-between;align-items:center;font:600 12.5px Rubik}
+.wal{position:absolute;bottom:26px;display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:99px;background:#000;color:#fff;font:600 13px Rubik;border:1px solid #333}
+.gift{position:absolute;top:30px;padding:9px 14px;border-radius:14px;background:rgba(24,21,17,.9);border:1px solid rgba(201,164,92,.35);font:600 13px Rubik;color:#f4efe6;animation:flt 5s ease-in-out infinite}
+
+/* grid features */
+.fg{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:46px}
+@media(max-width:900px){.fg{grid-template-columns:repeat(2,1fr)}}
+.f{border-radius:22px;padding:22px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);transition:transform .25s,border-color .25s,background .25s}
+.f:hover{transform:translateY(-4px);border-color:rgba(201,164,92,.45);background:rgba(201,164,92,.06)}
+.f .ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:20px;background:linear-gradient(160deg,rgba(201,164,92,.25),rgba(201,164,92,.06));border:1px solid rgba(201,164,92,.3)}
+.f h4{font:700 17px Rubik;margin-top:14px}.f p{color:#9d9483;font-size:14.5px;margin-top:6px;line-height:1.55}
+.f.lk{border-style:dashed;border-color:rgba(201,164,92,.45);background:repeating-linear-gradient(135deg,rgba(201,164,92,.05) 0 10px,transparent 10px 20px)}
+
+/* video */
+.vwrap{display:grid;grid-template-columns:1fr auto;gap:60px;align-items:center}
+@media(max-width:860px){.vwrap{grid-template-columns:1fr;text-align:center}.vwrap .sub{margin-inline:auto}}
+.vid{position:relative;width:min(340px,86vw);aspect-ratio:9/16;border-radius:34px;overflow:hidden;border:1px solid rgba(201,164,92,.45);box-shadow:0 40px 90px -24px rgba(0,0,0,.85),0 0 80px -10px rgba(201,164,92,.35);background:#000;margin-inline:auto}
+.vid video{width:100%;height:100%;object-fit:cover;display:block}
+.snd{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);border:0;cursor:pointer;font:700 15px Rubik,sans-serif;color:#1a140a;background:linear-gradient(135deg,#f3dca6,#c99a4b);padding:11px 18px;border-radius:99px;white-space:nowrap;min-height:44px}.snd.off{display:none}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:50px;position:relative}
+.steps:before{content:"";position:absolute;top:34px;right:16%;left:16%;height:2px;background:linear-gradient(90deg,transparent,rgba(214,170,92,.6),transparent)}
+@media(max-width:800px){.steps{grid-template-columns:1fr}.steps:before{display:none}}
+.st{text-align:center;padding:0 10px}
+.st .n{position:relative;width:68px;height:68px;margin:0 auto;border-radius:22px;display:grid;place-items:center;font:800 26px Rubik;color:#1a140a;background:linear-gradient(135deg,#ffe7b8,#d6a35c);box-shadow:0 14px 40px -10px rgba(214,163,92,.7)}
+.st h3{font:700 21px Rubik;margin-top:20px}.st p{color:#a99d86;font-size:16px;margin-top:8px;line-height:1.65}
+
+/* compare */
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:46px}
+@media(max-width:760px){.cmp{grid-template-columns:1fr}}
+.cmp .card h3{font:700 19px Rubik;margin-bottom:16px}
+.cmp li{list-style:none;display:flex;gap:12px;align-items:center;padding:13px 0;font-size:17px;border-top:1px solid rgba(255,255,255,.06)}
+.cmp li svg{width:20px;height:20px;flex:none}
+.cmp .bad li{color:#9d9483}.cmp .bad li svg{color:#cf4a3f}
+.cmp .good{border-color:rgba(201,164,92,.45);background:linear-gradient(160deg,rgba(201,164,92,.15),rgba(201,164,92,.03))}
+.cmp .good h3{color:#e8cb8a}.cmp .good li svg{color:#4cb37d}
+
+/* lead */
+.offer{position:relative;border-radius:36px;padding:60px 34px;overflow:hidden;background:radial-gradient(700px 360px at 50% 0,rgba(214,163,92,.3),transparent 70%),linear-gradient(160deg,#1c1813,#0f0d0b);border:1px solid rgba(201,164,92,.4)}
+.lg{display:grid;grid-template-columns:1fr 1fr;gap:46px;align-items:center}
+@media(max-width:860px){.lg{grid-template-columns:1fr;text-align:center}.offer{padding:44px 20px}}
+.perks{list-style:none;display:grid;gap:12px;margin-top:24px}
+@media(max-width:860px){.perks{justify-items:center}}
+.perks li{display:flex;gap:10px;align-items:center;font-size:17px;color:#e2d8c6}
+.perks svg{width:20px;height:20px;color:#4cb37d;flex:none}
+#lf{display:grid;gap:12px}
+#lf input,#lf select{width:100%;font:500 16px Rubik,sans-serif;color:#f4efe6;background:rgba(0,0,0,.35);border:1px solid rgba(201,164,92,.28);border-radius:14px;padding:16px 18px;min-height:56px;outline:none;transition:border-color .2s}
+#lf input:focus,#lf select:focus{border-color:#d6aa5c}
+#lf select{appearance:none;color:#cfc4ae}
+#lf option{background:#14110e}
+#lf .btn{width:100%;margin-top:6px}
+.lok{padding:20px;border-radius:16px;background:rgba(76,179,125,.12);border:1px solid rgba(76,179,125,.4);color:#9fe0bb;font-weight:600;text-align:center}
+.ler{color:#ff9a8a;text-align:center;font-size:14px}
+.priv{font-size:13px;color:#8f8676;text-align:center;margin-top:4px}
+.spots{margin-top:26px;display:inline-flex;align-items:center;gap:10px;padding:10px 16px;border-radius:99px;background:rgba(207,74,63,.12);border:1px solid rgba(207,74,63,.35);color:#ffb0a3;font:600 14px Rubik}
+.spots i{width:8px;height:8px;border-radius:50%;background:#ff6b57;animation:pl2 1.6s infinite}
+@keyframes pl2{50%{opacity:.3}}
+
+/* faq */
+.faq{max-width:780px;margin:40px auto 0}
+.faq details{border-bottom:1px solid rgba(255,255,255,.08);padding:4px 0}
+.faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:14px;padding:18px 0;font:600 18px Rubik}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:"+";font:300 28px Rubik;color:#d6aa5c;transition:transform .25s}
+.faq details[open] summary:after{transform:rotate(45deg)}
+.faq p{color:#a99d86;font-size:16.5px;line-height:1.7;padding-bottom:18px}
+
+/* final */
+.fin{text-align:center;border-radius:36px;padding:80px 26px;position:relative;overflow:hidden;background:radial-gradient(700px 380px at 50% 100%,rgba(214,163,92,.35),transparent 70%),#0f0d0b;border:1px solid rgba(201,164,92,.35)}
+.fin .mk{width:90px;height:90px;margin:0 auto 10px}
+.fin p{color:#b9b09f;font-size:18px;margin:16px auto 30px;max-width:560px;line-height:1.7}
+footer{text-align:center;padding:50px 22px 110px;color:#7d7466;font-size:14px}
+footer .logo{justify-content:center;margin-bottom:10px}
+.sticky{position:fixed;bottom:0;left:0;right:0;z-index:40;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(11,10,9,.95) 35%);transform:translateY(110%);transition:transform .35s}
+.sticky.on{transform:none}.sticky .btn{width:100%}
+@media(min-width:900px){.sticky{display:none}}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(30px);transition:opacity .8s ease,transform .8s ease}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -180,106 +299,196 @@ section.w{padding:96px 22px}@media(max-width:560px){section.w{padding:72px 22px}
   <a data-t="navcta" class="btn" href="#lead">לגישה מוקדמת</a>
 </div></header>
 <main id="top">
-<div class="hero w"><div class="aur" aria-hidden="true"><i></i><i></i><i></i></div>
-  <div class="mk"><svg viewBox="0 0 120 120" fill="none" aria-hidden="true"><defs><linearGradient id="gh" x1="10" y1="6" x2="110" y2="114" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#F7E7BE"/><stop offset=".45" stop-color="#D6AA5C"/><stop offset="1" stop-color="#9A7230"/></linearGradient></defs><path class="mr" d="M77.78 11.14 A52 52 0 1 1 42.22 11.14" stroke="url(#gh)" stroke-width="6" stroke-linecap="round"/><circle cx="60" cy="9" r="5" fill="url(#gh)"/><path class="mt" d="M35 50 H85 M60 50 V87" stroke="url(#gh)" stroke-width="9.5" stroke-linecap="round"/><circle cx="60" cy="50" r="3.2" fill="#0B0A09"/></svg></div>
-  <div style="margin-top:22px"><span class="eb"><i></i><span data-t="eb">ההשקה מתקרבת · ההרשמה המוקדמת פתוחה</span></span></div>
-  <h1 data-t="h1">העסק שלך,<br><span class="gold">על טייס אוטומטי.</span></h1>
-  <p data-t="sl" class="sl">קובעים. מנהלים. גדלים.</p>
-  <p data-t="d" class="d">מערכת אחת לכל עסק שעובד עם תורים: הלקוחות קובעים לבד, הוואטסאפ מאשר ומזכיר, ואתה רואה את כל העסק – בטלפון.</p>
-  <div class="ctas"><a data-t="cta1" class="btn" href="#lead">הצטרפו לרשימת ההמתנה</a><a class="btn ghost" href="#video"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span data-t="cta2">צפו בסרטון</span></a></div>
-  <div class="trust"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span data-t="tr1">ללא התחייבות</span></span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span data-t="tr2">עברית וערבית</span></span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span data-t="tr3">בלי להתקין כלום</span></span></div>
-  <div class="cd" id="cd"><span class="cdl" data-t="cdl">ההשקה בעוד</span><div class="cdb"><div><b id="cdD">00</b><small data-t="cdd">ימים</small></div><div><b id="cdH">00</b><small data-t="cdh">שעות</small></div><div><b id="cdM">00</b><small data-t="cdm">דקות</small></div><div><b id="cdS">00</b><small data-t="cds">שניות</small></div></div></div>
-  <div class="phones"><div class="glow"></div>
-    <div class="nt a" aria-hidden="true"><em>✓</em><span data-t="nt1">תור חדש נקבע · 10:30</span></div>
-    <div class="nt b" aria-hidden="true"><em>💬</em><span data-t="nt2">תזכורת נשלחה בוואטסאפ</span></div>
-    <div class="nt c" aria-hidden="true"><em>★</em><span data-t="nt3">לקוח חדש הצטרף למועדון</span></div>
-    <div class="ph l"><div><img src="/media/shot-he-admin.jpg" data-img="admin" alt="" loading="lazy"></div></div>
-    <div class="ph r"><div><img src="/media/shot-he-done.jpg" data-img="done" alt="" loading="lazy"></div></div>
-    <div class="ph c"><div><img src="/media/shot-he-book.jpg" data-img="book" alt="TorLink"></div></div>
+
+<div class="hero"><div class="aur" aria-hidden="true"><i></i><i></i></div>
+ <div class="w hg">
+  <div>
+   <span class="eb"><i></i><span data-t="eb">ההשקה מתקרבת · ההרשמה המוקדמת פתוחה</span></span>
+   <h1 data-t="h1">העסק שלך,<br><span class="gold">על טייס אוטומטי.</span></h1>
+   <p data-t="sl" class="sl">קובעים. מנהלים. גדלים.</p>
+   <p data-t="d" class="d">מערכת אחת לכל עסק שעובד עם תורים: הלקוחות קובעים לבד, הוואטסאפ מאשר ומזכיר, ואתה רואה את כל העסק – בטלפון.</p>
+   <div class="ctas"><a data-t="cta1" class="btn" href="#lead">הצטרפו לרשימת ההמתנה</a><a class="btn ghost" href="#video"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span data-t="cta2">צפו בסרטון</span></a></div>
+   <div class="trust"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span data-t="tr1">ללא התחייבות</span></span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span data-t="tr2">עברית וערבית</span></span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span data-t="tr3">בלי להתקין כלום</span></span></div>
+   <div class="cd" id="cd"><span class="cdl" data-t="cdl">ההשקה בעוד</span><div class="cdb"><div><b id="cdD">00</b><small data-t="cdd">ימים</small></div><div><b id="cdH">00</b><small data-t="cdh">שעות</small></div><div><b id="cdM">00</b><small data-t="cdm">דקות</small></div><div><b id="cdS">00</b><small data-t="cds">שניות</small></div></div></div>
   </div>
+  <div class="demo" id="demo" data-s="0" aria-label="TorLink demo">
+   <div class="ring" aria-hidden="true"></div><div class="ring r2" aria-hidden="true"></div><div class="halo" aria-hidden="true"></div>
+   <div class="dph"><div class="scr">
+    <div class="dtop"><span class="dav">S</span><div><b data-t="dmB">סטודיו נועה</b><small data-t="dmS">קביעת תור אונליין · 24/7</small></div></div>
+    <div class="stage">
+     <div class="sc s1"><p class="dl" data-t="dm1">בחרו שירות</p>
+      <div class="svc"><div><b data-t="sv1">תספורת</b><small data-t="sv1t">30 דק'</small></div><em>₪70</em></div>
+      <div class="svc pick"><div><b data-t="sv2">תספורת + זקן</b><small data-t="sv2t">45 דק'</small></div><em>₪90</em></div>
+      <div class="svc"><div><b data-t="sv3">צבע וגוונים</b><small data-t="sv3t">60 דק'</small></div><em>₪150</em></div>
+      <div class="svc"><div><b data-t="sv4">עיצוב גבות</b><small data-t="sv4t">15 דק'</small></div><em>₪40</em></div>
+     </div>
+     <div class="sc s2"><p class="dl" data-t="dm2">בחרו יום ושעה</p>
+      <div class="days"><span><span data-t="dy1">א׳</span><b>6</b></span><span class="on"><span data-t="dy2">ב׳</span><b>7</b></span><span><span data-t="dy3">ג׳</span><b>8</b></span><span><span data-t="dy4">ד׳</span><b>9</b></span><span><span data-t="dy5">ה׳</span><b>10</b></span></div>
+      <div class="times"><span>09:00</span><span class="x">09:30</span><span>10:00</span><span class="pick">10:30</span><span class="x">11:00</span><span>11:30</span><span>12:30</span><span>13:00</span><span class="x">14:00</span></div>
+     </div>
+     <div class="sc s3"><div class="ok"><div class="ck">✓</div><h4 data-t="dm3">התור נקבע!</h4><p data-t="dm3p">אישור נשלח אליך בוואטסאפ</p>
+      <div class="sum"><div><span data-t="smS">שירות</span><b data-t="sv2b">תספורת + זקן</b></div><div><span data-t="smD">מועד</span><b data-t="smDv">ב׳ 7 · 10:30</b></div><div><span data-t="smP">מחיר</span><b>₪90</b></div></div></div></div>
+     <div class="sc s4"><div class="wah"><i></i><span>WhatsApp · TorLink</span></div>
+      <div class="bub"><span data-t="wa1">היי דני 👋 מזכירים שמחר ב-10:30 יש לך תור לתספורת + זקן בסטודיו נועה. נתראה! ✂️</span><small>09:41 ✓✓</small></div>
+      <div class="qr"><span data-t="waY">✓ מאשר הגעה</span><span data-t="waN">שינוי מועד</span></div>
+     </div>
+     <div class="dots"><i></i><i></i><i></i><i></i></div>
+    </div>
+   </div></div>
+   <div class="nt a" aria-hidden="true"><em>✓</em><div><span data-t="nt1">תור חדש נקבע</span><small data-t="nt1s">דני · מחר 10:30</small></div></div>
+   <div class="nt b" aria-hidden="true"><em>💬</em><div><span data-t="nt2">תזכורת נשלחה</span><small data-t="nt2s">בוואטסאפ, אוטומטית</small></div></div>
+   <div class="nt c" aria-hidden="true"><em>★</em><div><span data-t="nt3">+1 במועדון</span><small data-t="nt3s">ניקוב 7 מתוך 10</small></div></div>
+  </div>
+ </div>
 </div>
+
+<div class="mq" aria-hidden="true"><div><span data-t="sec0">מספרות וברברים</span><span data-t="sec1">רופאי שיניים</span><span data-t="sec2">מכוני כושר ומאמנים</span><span data-t="sec3">קליניקות וטיפולים</span><span data-t="sec4">ציפורניים וקוסמטיקה</span><span data-t="sec5">פיזיותרפיה</span><span data-t="sec6">מורים פרטיים</span><span data-t="sec7">מוסכים ושירותים</span><span data-t="sec0">מספרות וברברים</span><span data-t="sec1">רופאי שיניים</span><span data-t="sec2">מכוני כושר ומאמנים</span><span data-t="sec3">קליניקות וטיפולים</span><span data-t="sec4">ציפורניים וקוסמטיקה</span><span data-t="sec5">פיזיותרפיה</span><span data-t="sec6">מורים פרטיים</span><span data-t="sec7">מוסכים ושירותים</span></div></div>
+
 <div class="w"><div class="stats rv"><div><b class="gold">24/7</b><span data-t="s1">קביעת תורים, גם כשאתה ישן</span></div><div><b class="gold">2</b><span data-t="s2">שפות – עברית וערבית</span></div><div><b class="gold">0</b><span data-t="s3">אפליקציות להורדה</span></div><div><b class="gold">1</b><span data-t="s4">מערכת לכל העסק</span></div></div></div>
-<div class="mq" aria-hidden="true"><div><span data-t="sec0"></span><span data-t="sec1"></span><span data-t="sec2"></span><span data-t="sec3"></span><span data-t="sec4"></span><span data-t="sec5"></span><span data-t="sec6"></span><span data-t="sec7"></span><span data-t="sec0"></span><span data-t="sec1"></span><span data-t="sec2"></span><span data-t="sec3"></span><span data-t="sec4"></span><span data-t="sec5"></span><span data-t="sec6"></span><span data-t="sec7"></span></div></div>
-<section class="w rv">
-  <span data-t="k1" class="kick">למה TorLink</span>
-  <h2 data-t="h2a">פחות טלפונים. יותר לקוחות.</h2>
-  <div class="pg">
-    <div class="box"><h3 data-t="pgx">בלי TorLink</h3><ul><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span data-t="pn0">הטלפון מצלצל באמצע העבודה</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span data-t="pn1">לקוחות שוכחים ולא מגיעים</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span data-t="pn2">יומן בנייר והודעות בכל מקום</span></li></ul></div>
-    <div class="box g"><h3 data-t="pgv">עם TorLink</h3><ul><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span data-t="gn0">הלקוחות קובעים לבד, 24/7</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span data-t="gn1">תזכורת אוטומטית יום לפני</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span data-t="gn2">הכול במקום אחד, בטלפון</span></li></ul></div>
+
+<section class="w rv c">
+ <span class="kick" data-t="kc">המספר שאף אחד לא מחשב</span>
+ <h2 data-t="hc">כמה עולים לך תורים<br><span class="gold">שלא מגיעים?</span></h2>
+ <p class="sub" data-t="pc0">הזיזו את המחוונים וגלו כמה כסף יוצא לכם מהקופה בכל חודש.</p>
+ <div class="calc" style="text-align:start">
+  <div class="card">
+   <div class="rg"><label><span data-t="cl1">מחיר ממוצע לתור</span><b>₪<span id="vP">120</span></b></label><input type="range" id="rP" min="40" max="500" step="10" value="120" aria-label="price"></div>
+   <div class="rg"><label><span data-t="cl2">תורים שלא הגיעו בשבוע</span><b id="vN">4</b></label><input type="range" id="rN" min="0" max="20" step="1" value="4" aria-label="no-shows"></div>
   </div>
+  <div class="res">
+   <small data-t="cr1">זה מה שאתם מפסידים בחודש:</small>
+   <div class="big">₪<span id="vM">0</span></div>
+   <div class="yr"><span data-t="cr2">ובשנה:</span> <b>₪<span id="vY">0</span></b></div>
+   <p data-t="cr3">תזכורות אוטומטיות בוואטסאפ ואישור הגעה בלחיצה נבנו בדיוק כדי להחזיר את הכסף הזה לקופה.</p>
+   <a class="btn" href="#lead" data-t="cr4">אני רוצה להפסיק להפסיד</a>
+  </div>
+ </div>
 </section>
+
+<section class="w" id="feat">
+ <div class="c rv"><span class="kick" data-t="k4">הכול במערכת אחת</span><h2 data-t="h2d">כל העסק שלך – במקום אחד</h2></div>
+ <div class="row rv">
+  <div class="txt"><span class="num">01</span><h3 data-t="r1h">הלקוחות קובעים לבד. 24/7.</h3><p data-t="r1p">קישור אחד של העסק – בביו, בוואטסאפ או על הדלפק. הלקוח בוחר שירות, יום ושעה, והתור נכנס ליומן שלך. בלי שיחה אחת.</p><ul><li data-t="r1a">דף עסק ממותג עם הלוגו והצבעים שלך</li><li data-t="r1b">בלי להוריד אפליקציה – עובד מכל טלפון</li><li data-t="r1c">שירותים, מחירים ושעות פעילות במקום אחד</li></ul></div>
+  <div class="vis"><div class="mph"><div><img src="/media/shot-he-book.jpg" data-img="book" alt="" loading="lazy"></div></div></div>
+ </div>
+ <div class="row flip rv">
+  <div class="txt"><span class="num">02</span><h3 data-t="r2h">וואטסאפ שעובד בשבילך</h3><p data-t="r2p">אישור מיידי, תזכורת לפני התור, ושינוי או ביטול בלחיצה – הכול נשלח אוטומטית, בשפה של הלקוח.</p><ul><li data-t="r2a">אישור תור מיידי</li><li data-t="r2b">תזכורת אוטומטית לפני התור</li><li data-t="r2c">בוט שעונה וקובע תורים בצ'אט</li></ul></div>
+  <div class="vis anim"><div class="chat"><div class="chh"><span class="av">S</span><div><b data-t="dmB2">סטודיו נועה</b><small>WhatsApp Business</small></div></div>
+   <div class="chb"><div class="m"><span data-t="c1">✅ התור שלך נקבע: תספורת + זקן, יום ב׳ ב-10:30.</span><small>18:02 ✓✓</small></div><div class="m"><span data-t="c2">⏰ תזכורת: מחר ב-10:30 בסטודיו נועה.</span><div class="bt"><span data-t="waY2">✓ מאשר הגעה</span><span data-t="waN2">שינוי מועד</span></div><small>09:00 ✓✓</small></div><div class="m me"><span data-t="c3">מאשר, נתראה 👍</span><small>09:02</small></div><div class="m"><span data-t="c4">מעולה! מחכים לך 🙌</span><small>09:02 ✓✓</small></div></div></div></div>
+ </div>
+ <div class="row rv">
+  <div class="txt"><span class="num">03</span><h3 data-t="r3h">לקוחות שחוזרים שוב ושוב</h3><p data-t="r3p">מועדון לקוחות, כרטיסיות וחבילות – עם כרטיס דיגיטלי שנשמר בארנק של הטלפון. הלקוח רואה כמה נשאר לו, וחוזר.</p><ul><li data-t="r3a">ניקובים והטבות אוטומטיות</li><li data-t="r3b">חבילות וכרטיסיות שנמכרות מראש</li><li data-t="r3c">כרטיס לקוח ב-Google Wallet</li></ul></div>
+  <div class="vis"><div class="gift" data-t="gft">🎁 עוד 3 ביקורים – והבא עלינו</div>
+   <div class="club"><div class="t"><div><b data-t="dmB3">סטודיו נועה</b><small data-t="ccl">כרטיס מועדון</small></div><b style="direction:ltr">7/10</b></div>
+    <div class="stamps"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i></div>
+    <div class="ft"><span data-t="cnm">דני</span><span style="direction:ltr">TorLink</span></div></div>
+   <div class="wal"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3" fill="#4285F4"/><rect x="2" y="8" width="20" height="4" fill="#FBBC04"/><rect x="2" y="12" width="20" height="4" fill="#34A853"/></svg><span data-t="gw">שמירה ב-Google Wallet</span></div>
+  </div>
+ </div>
+ <div class="row flip rv">
+  <div class="txt"><span class="num">04</span><h3 data-t="r4h">כל העסק – בכף היד</h3><p data-t="r4p">יומן, לקוחות, הכנסות ודוחות במסך אחד. בכל רגע יודעים מה קורה בעסק, מכל מקום.</p><ul><li data-t="r4a">יומן חכם ליום, לשבוע ולחודש</li><li data-t="r4b">כרטיס לכל לקוח עם כל ההיסטוריה</li><li data-t="r4c">דוחות הכנסות ואי-הגעות</li></ul></div>
+  <div class="vis"><div class="mph"><div><img src="/media/shot-he-admin.jpg" data-img="admin" alt="" loading="lazy"></div></div></div>
+ </div>
+</section>
+
+<section class="w rv">
+ <div class="c"><span class="kick" data-t="kf">ועוד הרבה</span><h2 data-t="hf">כל מה שהעסק צריך.<br>בלי עוד חמש אפליקציות.</h2></div>
+ <div class="fg"><div class="f"><div class="ic">📅</div><h4 data-t="bt0">תורים אונליין 24/7</h4><p data-t="bd0">הלקוחות קובעים לבד, בלי שיחות</p></div><div class="f"><div class="ic">💬</div><h4 data-t="bt1">וואטסאפ אוטומטי</h4><p data-t="bd1">אישור, שינוי וביטול – לבד</p></div><div class="f"><div class="ic">⏰</div><h4 data-t="bt2">תזכורות לפני התור</h4><p data-t="bd2">פחות "שכחתי", פחות חורים ביומן</p></div><div class="f"><div class="ic">🤖</div><h4 data-t="bt3">בוט חכם בוואטסאפ</h4><p data-t="bd3">עונה ללקוחות וקובע תורים</p></div><div class="f"><div class="ic">⭐</div><h4 data-t="bt4">מועדון לקוחות</h4><p data-t="bd4">ניקובים, הטבות ויום הולדת</p></div><div class="f"><div class="ic">🎟️</div><h4 data-t="bt5">כרטיסיות וחבילות</h4><p data-t="bd5">כרטיס דיגיטלי עם QR וארנק</p></div><div class="f"><div class="ic">🛍️</div><h4 data-t="bt6">חנות מוצרים</h4><p data-t="bd6">הזמנה מראש ואיסוף בעסק</p></div><div class="f"><div class="ic">📖</div><h4 data-t="bt7">קטלוג 3D</h4><p data-t="bd7">מחירון שמדפדפים, עם סאונד</p></div><div class="f"><div class="ic">📊</div><h4 data-t="bt8">דוחות והכנסות</h4><p data-t="bd8">הכנסות, לקוחות ואי־הגעות</p></div><div class="f"><div class="ic">📲</div><h4 data-t="bt9">מעמד NFC לדלפק</h4><p data-t="bd9">נגיעה בטלפון – ונכנסים לקבוע</p></div><div class="f"><div class="ic">🎨</div><h4 data-t="bt10">עיצוב לפי התחום</h4><p data-t="bd10">מספרה, קליניקה, מכון כושר ועוד</p></div><div class="f"><div class="ic">🌐</div><h4 data-t="bt11">עברית וערבית</h4><p data-t="bd11">כל לקוח בשפה שלו</p></div>
+  <div class="f lk"><div class="ic">🔒</div><h4 data-t="lkh">ועוד הפתעות שנחשוף בהשקה</h4><p data-t="lkd">פיצ'רים שלא ראיתם באף מערכת תורים. נרשמים מוקדם – רואים ראשונים.</p></div>
+ </div>
+</section>
+
 <section class="w rv" id="video">
-  <span data-t="k2" class="kick">ראו את זה בפעולה</span>
-  <h2 data-t="h2b">30 שניות שישנו לך את העסק</h2>
+ <div class="vwrap">
+  <div><span class="kick" data-t="k2">ראו את זה בפעולה</span><h2 data-t="h2b">30 שניות שישנו לך את העסק</h2><p class="sub" data-t="vp">ככה זה נראה מהצד של הלקוח ומהצד שלך. 30 שניות, ותבינו למה עסקים מחכים להשקה.</p><div class="ctas"><a class="btn" href="#lead" data-t="cta1b">הצטרפו לרשימת ההמתנה</a></div></div>
   <div class="vid"><video id="vd" src="/media/torlink-teaser-he.mp4" poster="/media/poster-he.jpg" muted loop playsinline preload="none"></video>
-    <button class="snd" id="snd" type="button">🔊 <span data-t="snd">הפעלת סאונד</span></button></div>
+   <button class="snd" id="snd" type="button">🔊 <span data-t="snd">הפעלת סאונד</span></button></div>
+ </div>
 </section>
+
+<section class="w rv c">
+ <span class="kick" data-t="k3">איך זה עובד</span><h2 data-t="h2c">שלושה צעדים, וזהו.</h2>
+ <div class="steps">
+  <div class="st"><div class="n">1</div><h3 data-t="sh0">נרשמים ומעלים לוגו</h3><p data-t="sd0">בדקות ספורות העסק מוכן – שירותים, שעות, מחירים ועיצוב לפי התחום.</p></div>
+  <div class="st"><div class="n">2</div><h3 data-t="sh1">משתפים קישור אחד</h3><p data-t="sd1">בוואטסאפ, באינסטגרם, בגוגל או על הדלפק.</p></div>
+  <div class="st"><div class="n">3</div><h3 data-t="sh2">TorLink עושה את השאר</h3><p data-t="sd2">תורים, אישורים, תזכורות, מועדון ודוחות – אוטומטית.</p></div>
+ </div>
+</section>
+
 <section class="w rv">
-  <span data-t="k3" class="kick">איך זה עובד</span>
-  <h2 data-t="h2c">שלושה צעדים, וזהו.</h2>
-  <div class="steps"><div class="st"><div class="n gold">01</div><h3 data-t="sh0">נרשמים ומעלים לוגו</h3><p data-t="sd0">בדקות ספורות העסק מוכן – שירותים, שעות, מחירים ועיצוב לפי התחום.</p></div><div class="st"><div class="n gold">02</div><h3 data-t="sh1">משתפים קישור אחד</h3><p data-t="sd1">בוואטסאפ, באינסטגרם, בגוגל או על הדלפק.</p></div><div class="st"><div class="n gold">03</div><h3 data-t="sh2">TorLink עושה את השאר</h3><p data-t="sd2">תורים, אישורים, תזכורות, מועדון ודוחות – אוטומטית.</p></div></div>
+ <div class="c"><span class="kick" data-t="k1">למה TorLink</span><h2 data-t="h2a">פחות טלפונים. יותר לקוחות.</h2></div>
+ <div class="cmp">
+  <div class="card bad"><h3 data-t="pgx">בלי TorLink</h3><ul><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span data-t="pn0">הטלפון מצלצל באמצע העבודה</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span data-t="pn1">לקוחות שוכחים ולא מגיעים</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span data-t="pn2">יומן בנייר והודעות בכל מקום</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span data-t="pn3">שעות על ניהול במקום על לקוחות</span></li></ul></div>
+  <div class="card good"><h3 data-t="pgv">עם TorLink</h3><ul><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span data-t="gn0">הלקוחות קובעים לבד, 24/7</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span data-t="gn1">תזכורת אוטומטית יום לפני</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span data-t="gn2">הכול במקום אחד, בטלפון</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span data-t="gn3">דוחות שמראים מה באמת עובד</span></li></ul></div>
+ </div>
 </section>
-<section class="w rv">
-  <span data-t="k4" class="kick">הכול במערכת אחת</span>
-  <h2 data-t="h2d">כל העסק שלך – במקום אחד</h2>
-  <div class="bg"><div class="b"><i><svg viewBox="0 0 24 24" fill="none" stroke="#1a140a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></i><div><b data-t="bt0">תורים אונליין 24/7</b><small data-t="bd0">הלקוחות קובעים לבד, בלי שיחות</small></div></div><div class="b"><i><svg viewBox="0 0 24 24" fill="none" stroke="#1a140a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.6A8.4 8.4 0 1 1 21 11.5z"/></svg></i><div><b data-t="bt1">וואטסאפ אוטומטי</b><small data-t="bd1">אישור, שינוי וביטול – לבד</small></div></div><div class="b"><i><svg viewBox="0 0 24 24" fill="none" stroke="#1a140a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></i><div><b data-t="bt2">תזכורות לפני התור</b><small data-t="bd2">פחות "שכחתי", פחות חורים ביומן</small></div></div><div class="b"><i><svg viewBox="0 0 24 24" fill="none" stroke="#1a140a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-6"/></svg></i><div><b data-t="bt8">דוחות והכנסות</b><small data-t="bd8">הכנסות, לקוחות ואי־הגעות</small></div></div><div class="b"><i><svg viewBox="0 0 24 24" fill="none" stroke="#1a140a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="8" cy="10" r="1.3"/><circle cx="12" cy="7" r="1.3"/><circle cx="16" cy="10" r="1.3"/></svg></i><div><b data-t="bt10">עיצוב לפי התחום</b><small data-t="bd10">מספרה, קליניקה, מכון כושר ועוד</small></div></div><div class="b"><i><svg viewBox="0 0 24 24" fill="none" stroke="#1a140a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg></i><div><b data-t="bt11">עברית וערבית</b><small data-t="bd11">כל לקוח בשפה שלו</small></div></div><div class="b lockd"><i><svg viewBox="0 0 24 24" fill="none" stroke="#1a140a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></i><div><b data-t="lkh">ועוד הפתעות שנחשוף בהשקה</b><small data-t="lkd">פיצ'רים שלא ראיתם באף מערכת תורים. נרשמים מוקדם – רואים ראשונים.</small></div></div></div>
-</section>
-<section class="w rv">
-  <span data-t="k5" class="kick">הצצה למערכת</span>
-  <h2 data-t="h2e">מעוצב כמו אפליקציה של מותג</h2>
-  <div class="gal"><figure><div class="ph"><div><img src="/media/shot-he-book.jpg" data-img="book" alt="" loading="lazy"></div></div><figcaption data-t="gc0">דף התורים של העסק</figcaption></figure><figure><div class="ph"><div><img src="/media/shot-he-admin.jpg" data-img="admin" alt="" loading="lazy"></div></div><figcaption data-t="gc1">לוח הניהול</figcaption></figure></div>
-</section>
-<section class="w rv">
-  <span data-t="k6" class="kick">למי זה מתאים</span>
-  <h2 data-t="h2f">לכל עסק שעובד עם תורים</h2>
-  <div class="chips"><span data-t="sec0">מספרות וברברים</span><span data-t="sec1">רופאי שיניים</span><span data-t="sec2">מכוני כושר ומאמנים</span><span data-t="sec3">קליניקות וטיפולים</span><span data-t="sec4">ציפורניים וקוסמטיקה</span><span data-t="sec5">פיזיותרפיה</span><span data-t="sec6">מורים פרטיים</span><span data-t="sec7">מוסכים ושירותים</span></div>
-</section>
+
 <section class="w rv" id="lead">
-  <div class="offer">
-    <span data-t="k7" class="kick">גישה מוקדמת</span>
-    <h2 data-t="h2g">היו הראשונים בעיר שלכם</h2>
-    <p data-t="lp" class="lead2">מספר המקומות בהשקה מוגבל. השאירו פרטים ונחזור אליכם לפני כולם.</p>
-    <ul class="perks"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span data-t="pk1">גישה לפני כולם</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span data-t="pk2">הטבת מצטרפים ראשונים</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span data-t="pk3">ללא התחייבות</span></li></ul>
-    <form name="leads" method="POST" action="/soon.html" data-netlify="true" netlify-honeypot="company" id="lf">
+ <div class="offer"><div class="lg">
+  <div>
+   <span class="kick" data-t="k7">גישה מוקדמת</span>
+   <h2 data-t="h2g">היו הראשונים בעיר שלכם</h2>
+   <p class="sub" data-t="lp">מספר המקומות בהשקה מוגבל. השאירו פרטים ונחזור אליכם לפני כולם.</p>
+   <ul class="perks"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span data-t="pk1">גישה לפני כולם</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span data-t="pk2">הטבת מצטרפים ראשונים</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span data-t="pk3">ללא התחייבות</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg><span data-t="pk4">עזרה אישית בהקמת העסק במערכת</span></li></ul>
+   <div class="spots"><i></i><span data-t="spt">מספר המקומות בהשקה מוגבל</span></div>
+  </div>
+  <div>
+   <form name="leads" method="POST" action="/soon.html" data-netlify="true" netlify-honeypot="company" id="lf">
       <input type="hidden" name="form-name" value="leads">
       <p hidden><label>Company <input name="company"></label></p>
       <input type="hidden" name="lang" id="flang" value="he">
       <input type="hidden" name="subject" data-remove-prefix value="🔔 ליד חדש מ-TorLink">
-      <label class="vh" for="f1" hidden>name</label><input id="f1" name="name" required maxlength="60" placeholder="שם מלא" data-ph="pn" autocomplete="name">
+      <input name="name" required maxlength="60" placeholder="שם מלא" data-ph="pn" autocomplete="name" aria-label="name">
       <input name="business" required maxlength="80" placeholder="שם העסק" data-ph="pb" aria-label="business">
       <input name="phone" required type="tel" inputmode="tel" pattern="[0-9+\-\s]{9,15}" placeholder="טלפון" data-ph="pp" autocomplete="tel" dir="ltr" aria-label="phone">
       <select name="type" required aria-label="type"><option data-t="pt" value="" disabled selected>סוג העסק</option><option data-t="ty0" value="מספרה / ברבר">מספרה / ברבר</option><option data-t="ty1" value="סטודיו לציפורניים">סטודיו לציפורניים</option><option data-t="ty2" value="קוסמטיקה / ריסים">קוסמטיקה / ריסים</option><option data-t="ty3" value="רופא שיניים">רופא שיניים</option><option data-t="ty4" value="מכון כושר / מאמן">מכון כושר / מאמן</option><option data-t="ty5" value="קליניקה / טיפולים">קליניקה / טיפולים</option><option data-t="ty6" value="פיזיותרפיה">פיזיותרפיה</option><option data-t="ty7" value="מורה פרטי">מורה פרטי</option><option data-t="ty8" value="מוסך / שירות">מוסך / שירות</option><option data-t="ty9" value="אחר">אחר</option></select>
       <input name="city" maxlength="40" placeholder="עיר" data-ph="pc" aria-label="city">
       <button data-t="join2" type="submit" class="btn">שמרו לי מקום</button>
-      <div class="ok" id="lok" hidden>✓ <span data-t="ok">נרשמת! נחזור אליך לפני ההשקה.</span></div>
-      <div class="er" id="ler" hidden><span data-t="er">משהו השתבש, נסו שוב</span></div>
+      <div class="lok" id="lok" hidden>✓ <span data-t="ok">נרשמת! נחזור אליך לפני ההשקה.</span></div>
+      <div class="ler" id="ler" hidden><span data-t="er">משהו השתבש, נסו שוב</span></div>
+      <p class="priv" data-t="priv">הפרטים שלכם נשמרים אצלנו בלבד ומשמשים רק ליצירת קשר.</p>
     </form>
-    <p data-t="priv" class="small">הפרטים שלכם נשמרים אצלנו בלבד ומשמשים רק ליצירת קשר.</p>
   </div>
+ </div></div>
 </section>
+
 <section class="w rv">
-  <span data-t="k8" class="kick">שאלות נפוצות</span>
-  <div class="faq"><details><summary data-t="fq0">מתי משיקים?</summary><p data-t="fa0">בקרוב מאוד. מי שנרשם עכשיו מקבל גישה ראשון והודעה אישית לפני כולם.</p></details><details><summary data-t="fq1">צריך להתקין משהו?</summary><p data-t="fa1">לא. הכול עובד מהדפדפן בכל טלפון ומחשב, ואפשר להוסיף למסך הבית כמו אפליקציה.</p></details><details><summary data-t="fq2">זה מתאים לעסק שלי?</summary><p data-t="fa2">אם העסק שלך עובד עם תורים – מספרה, קליניקה, רופא שיניים, מכון כושר, מורה או מוסך – כן.</p></details><details><summary data-t="fq3">הלקוחות שלי מדברים ערבית</summary><p data-t="fa3">מעולה. כל המערכת בעברית ובערבית, וכל לקוח בוחר את השפה שלו.</p></details><details><summary data-t="fq4">ההרשמה מחייבת?</summary><p data-t="fa4">לא. ההרשמה המוקדמת חינמית וללא התחייבות.</p></details></div>
+ <div class="c"><span class="kick" data-t="k8">שאלות נפוצות</span></div>
+ <div class="faq"><details><summary data-t="fq0">מתי משיקים?</summary><p data-t="fa0">בקרוב מאוד. מי שנרשם עכשיו מקבל גישה ראשון והודעה אישית לפני כולם.</p></details><details><summary data-t="fq1">צריך להתקין משהו?</summary><p data-t="fa1">לא. הכול עובד מהדפדפן בכל טלפון ומחשב, ואפשר להוסיף למסך הבית כמו אפליקציה.</p></details><details><summary data-t="fq2">זה מתאים לעסק שלי?</summary><p data-t="fa2">אם העסק שלך עובד עם תורים – מספרה, קליניקה, רופא שיניים, מכון כושר, מורה או מוסך – כן.</p></details><details><summary data-t="fq3">הלקוחות שלי מדברים ערבית</summary><p data-t="fa3">מעולה. כל המערכת בעברית ובערבית, וכל לקוח בוחר את השפה שלו.</p></details><details><summary data-t="fq4">ההרשמה מחייבת?</summary><p data-t="fa4">לא. ההרשמה המוקדמת חינמית וללא התחייבות.</p></details></div>
+</section>
+
+<section class="w rv">
+ <div class="fin">
+  <svg class="mk" viewBox="0 0 120 120" fill="none" aria-hidden="true"><defs><linearGradient id="gq" x1="10" y1="6" x2="110" y2="114" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#F7E7BE"/><stop offset=".45" stop-color="#D6AA5C"/><stop offset="1" stop-color="#9A7230"/></linearGradient></defs><path d="M77.78 11.14 A52 52 0 1 1 42.22 11.14" stroke="url(#gq)" stroke-width="6" stroke-linecap="round"/><circle cx="60" cy="9" r="5" fill="url(#gq)"/><path d="M35 50 H85 M60 50 V87" stroke="url(#gq)" stroke-width="9.5" stroke-linecap="round"/><circle cx="60" cy="50" r="3.2" fill="#0B0A09"/></svg>
+  <h2 data-t="fh">מוכנים שהעסק יעבוד בשבילכם?</h2><p data-t="fp">ההרשמה המוקדמת פתוחה עכשיו – בלי התחייבות, ועם הטבה למצטרפים הראשונים.</p><a class="btn" href="#lead" data-t="fc">שמרו לי מקום בהשקה</a>
+ </div>
 </section>
 </main>
-<section class="w rv"><div class="fin"><h2 data-t="fh">מוכנים שהעסק יעבוד בשבילכם?</h2><p data-t="fp">ההרשמה המוקדמת פתוחה עכשיו – בלי התחייבות, ועם הטבה למצטרפים הראשונים.</p><a class="btn" href="#lead" data-t="fc">שמרו לי מקום בהשקה</a></div></section>
-<footer><a class="logo" href="#top"><svg viewBox="0 0 120 120" fill="none" aria-hidden="true"><defs><linearGradient id="gf" x1="10" y1="6" x2="110" y2="114" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#F7E7BE"/><stop offset=".45" stop-color="#D6AA5C"/><stop offset="1" stop-color="#9A7230"/></linearGradient></defs><path class="mr" d="M77.78 11.14 A52 52 0 1 1 42.22 11.14" stroke="url(#gf)" stroke-width="6" stroke-linecap="round"/><circle cx="60" cy="9" r="5" fill="url(#gf)"/><path class="mt" d="M35 50 H85 M60 50 V87" stroke="url(#gf)" stroke-width="9.5" stroke-linecap="round"/><circle cx="60" cy="50" r="3.2" fill="#0B0A09"/></svg><b>Tor<span>Link</span></b></a><div data-t="ft">קובעים. מנהלים. גדלים.</div><div style="margin-top:10px;direction:ltr">© TorLink · <a href="mailto:info@torlink.app">info@torlink.app</a> · torlink.app</div></footer>
+<footer><a class="logo" href="#top" style="display:inline-flex" aria-label="TorLink"><svg viewBox="0 0 120 120" fill="none" aria-hidden="true"><defs><linearGradient id="gn2" x1="10" y1="6" x2="110" y2="114" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#F7E7BE"/><stop offset=".45" stop-color="#D6AA5C"/><stop offset="1" stop-color="#9A7230"/></linearGradient></defs><path class="mr" d="M77.78 11.14 A52 52 0 1 1 42.22 11.14" stroke="url(#gn2)" stroke-width="6" stroke-linecap="round"/><circle cx="60" cy="9" r="5" fill="url(#gn2)"/><path class="mt" d="M35 50 H85 M60 50 V87" stroke="url(#gn2)" stroke-width="9.5" stroke-linecap="round"/><circle cx="60" cy="50" r="3.2" fill="#0B0A09"/></svg><b>Tor<span>Link</span></b></a><div data-t="ft">קובעים. מנהלים. גדלים.</div><div style="margin-top:10px;direction:ltr">© TorLink · <a href="mailto:info@torlink.app">info@torlink.app</a> · torlink.app</div></footer>
 <div class="sticky" id="stk"><a data-t="stk" class="btn" href="#lead">הצטרפו לרשימת ההמתנה</a></div>
 <script>
-const T={"he": {"navcta": "לגישה מוקדמת", "eb": "ההשקה מתקרבת · ההרשמה המוקדמת פתוחה", "h1": "העסק שלך,<br><span class=\"gold\">על טייס אוטומטי.</span>", "sl": "קובעים. מנהלים. גדלים.", "d": "מערכת אחת לכל עסק שעובד עם תורים: הלקוחות קובעים לבד, הוואטסאפ מאשר ומזכיר, ואתה רואה את כל העסק – בטלפון.", "cta1": "הצטרפו לרשימת ההמתנה", "cta2": "צפו בסרטון", "tr1": "ללא התחייבות", "tr2": "עברית וערבית", "tr3": "בלי להתקין כלום", "k1": "למה TorLink", "h2a": "פחות טלפונים. יותר לקוחות.", "pgx": "בלי TorLink", "pn0": "הטלפון מצלצל באמצע העבודה", "pn1": "לקוחות שוכחים ולא מגיעים", "pn2": "יומן בנייר והודעות בכל מקום", "pgv": "עם TorLink", "gn0": "הלקוחות קובעים לבד, 24/7", "gn1": "תזכורת אוטומטית יום לפני", "gn2": "הכול במקום אחד, בטלפון", "k2": "ראו את זה בפעולה", "h2b": "30 שניות שישנו לך את העסק", "snd": "הפעלת סאונד", "k3": "איך זה עובד", "h2c": "שלושה צעדים, וזהו.", "sh0": "נרשמים ומעלים לוגו", "sd0": "בדקות ספורות העסק מוכן – שירותים, שעות, מחירים ועיצוב לפי התחום.", "sh1": "משתפים קישור אחד", "sd1": "בוואטסאפ, באינסטגרם, בגוגל או על הדלפק.", "sh2": "TorLink עושה את השאר", "sd2": "תורים, אישורים, תזכורות, מועדון ודוחות – אוטומטית.", "k4": "הכול במערכת אחת", "h2d": "כל העסק שלך – במקום אחד", "bt0": "תורים אונליין 24/7", "bd0": "הלקוחות קובעים לבד, בלי שיחות", "bt1": "וואטסאפ אוטומטי", "bd1": "אישור, שינוי וביטול – לבד", "bt2": "תזכורות לפני התור", "bd2": "פחות \"שכחתי\", פחות חורים ביומן", "bt3": "בוט חכם בוואטסאפ", "bd3": "עונה ללקוחות וקובע תורים", "bt4": "מועדון לקוחות", "bd4": "ניקובים, הטבות ויום הולדת", "bt5": "כרטיסיות וחבילות", "bd5": "כרטיס דיגיטלי עם QR וארנק", "bt6": "חנות מוצרים", "bd6": "הזמנה מראש ואיסוף בעסק", "bt7": "קטלוג 3D", "bd7": "מחירון שמדפדפים, עם סאונד", "bt8": "דוחות והכנסות", "bd8": "הכנסות, לקוחות ואי־הגעות", "bt9": "מעמד NFC לדלפק", "bd9": "נגיעה בטלפון – ונכנסים לקבוע", "bt10": "עיצוב לפי התחום", "bd10": "מספרה, קליניקה, מכון כושר ועוד", "bt11": "עברית וערבית", "bd11": "כל לקוח בשפה שלו", "k5": "הצצה למערכת", "h2e": "מעוצב כמו אפליקציה של מותג", "gc0": "דף התורים של העסק", "gc1": "לוח הניהול", "gc2": "הכרטיס הדיגיטלי של הלקוח", "gc3": "קטלוג 3D", "k6": "למי זה מתאים", "h2f": "לכל עסק שעובד עם תורים", "sec0": "מספרות וברברים", "sec1": "רופאי שיניים", "sec2": "מכוני כושר ומאמנים", "sec3": "קליניקות וטיפולים", "sec4": "ציפורניים וקוסמטיקה", "sec5": "פיזיותרפיה", "sec6": "מורים פרטיים", "sec7": "מוסכים ושירותים", "k7": "גישה מוקדמת", "h2g": "היו הראשונים בעיר שלכם", "lp": "מספר המקומות בהשקה מוגבל. השאירו פרטים ונחזור אליכם לפני כולם.", "pk1": "גישה לפני כולם", "pk2": "הטבת מצטרפים ראשונים", "pk3": "ללא התחייבות", "pn": "שם מלא", "pb": "שם העסק", "pp": "טלפון", "pt": "סוג העסק", "ty0": "מספרה / ברבר", "ty1": "סטודיו לציפורניים", "ty2": "קוסמטיקה / ריסים", "ty3": "רופא שיניים", "ty4": "מכון כושר / מאמן", "ty5": "קליניקה / טיפולים", "ty6": "פיזיותרפיה", "ty7": "מורה פרטי", "ty8": "מוסך / שירות", "ty9": "אחר", "pc": "עיר", "join2": "שמרו לי מקום", "ok": "נרשמת! נחזור אליך לפני ההשקה.", "er": "משהו השתבש, נסו שוב", "priv": "הפרטים שלכם נשמרים אצלנו בלבד ומשמשים רק ליצירת קשר.", "k8": "שאלות נפוצות", "fq0": "מתי משיקים?", "fa0": "בקרוב מאוד. מי שנרשם עכשיו מקבל גישה ראשון והודעה אישית לפני כולם.", "fq1": "צריך להתקין משהו?", "fa1": "לא. הכול עובד מהדפדפן בכל טלפון ומחשב, ואפשר להוסיף למסך הבית כמו אפליקציה.", "fq2": "זה מתאים לעסק שלי?", "fa2": "אם העסק שלך עובד עם תורים – מספרה, קליניקה, רופא שיניים, מכון כושר, מורה או מוסך – כן.", "fq3": "הלקוחות שלי מדברים ערבית", "fa3": "מעולה. כל המערכת בעברית ובערבית, וכל לקוח בוחר את השפה שלו.", "fq4": "ההרשמה מחייבת?", "fa4": "לא. ההרשמה המוקדמת חינמית וללא התחייבות.", "ft": "קובעים. מנהלים. גדלים.", "stk": "הצטרפו לרשימת ההמתנה", "lkh": "ועוד הפתעות שנחשוף בהשקה", "lkd": "פיצ'רים שלא ראיתם באף מערכת תורים. נרשמים מוקדם – רואים ראשונים.", "cdl": "ההשקה בעוד", "cdd": "ימים", "cdh": "שעות", "cdm": "דקות", "cds": "שניות", "nt1": "תור חדש נקבע · 10:30", "nt2": "תזכורת נשלחה בוואטסאפ", "nt3": "לקוח חדש הצטרף למועדון", "s1": "קביעת תורים, גם כשאתה ישן", "s2": "שפות – עברית וערבית", "s3": "אפליקציות להורדה", "s4": "מערכת לכל העסק", "fh": "מוכנים שהעסק יעבוד בשבילכם?", "fp": "ההרשמה המוקדמת פתוחה עכשיו – בלי התחייבות, ועם הטבה למצטרפים הראשונים.", "fc": "שמרו לי מקום בהשקה"}, "ar": {"navcta": "للوصول المبكر", "eb": "الإطلاق قرّب · التسجيل المبكر مفتوح", "h1": "مصلحتك،<br><span class=\"gold\">على الطيار الآلي.</span>", "sl": "بتحجز. بتدير. بتكبر.", "d": "نظام واحد لكل مصلحة بتشتغل بالمواعيد: الزباين بيحجزوا لحالهم، الواتساب بيأكد وبيذكّر، وإنت بتشوف كل الشغل – بالتلفون.", "cta1": "انضم لقائمة الانتظار", "cta2": "شوف الفيديو", "tr1": "بدون التزام", "tr2": "عبري وعربي", "tr3": "بدون تنزيل إشي", "k1": "ليش TorLink", "h2a": "تلفونات أقل. زباين أكثر.", "pgx": "بدون TorLink", "pn0": "التلفون بيرن بنص الشغل", "pn1": "زباين بنسوا وما بيجوا", "pn2": "دفتر ورق ورسائل بكل مكان", "pgv": "مع TorLink", "gn0": "الزباين بيحجزوا لحالهم ٢٤/٧", "gn1": "تذكير أوتوماتيك قبل بيوم", "gn2": "كل شي بمكان واحد، بالتلفون", "k2": "شوفه وهو شغّال", "h2b": "٣٠ ثانية بتغيّر شغلك", "snd": "شغّل الصوت", "k3": "كيف بيشتغل", "h2c": "ثلاث خطوات، وخلص.", "sh0": "بتسجّل وبتنزّل اللوغو", "sd0": "بدقائق المصلحة جاهزة – خدمات، ساعات، أسعار وتصميم حسب المجال.", "sh1": "بتشارك رابط واحد", "sd1": "بالواتساب، بالإنستغرام، بجوجل أو عالكاونتر.", "sh2": "TorLink بيعمل الباقي", "sd2": "أدوار، تأكيدات، تذكيرات، نادي وتقارير – أوتوماتيك.", "k4": "كل شي بنظام واحد", "h2d": "شغلك كله – بمكان واحد", "bt0": "حجز أونلاين ٢٤/٧", "bd0": "الزباين بيحجزوا لحالهم بدون تلفونات", "bt1": "واتساب أوتوماتيك", "bd1": "تأكيد، تغيير وإلغاء – لحاله", "bt2": "تذكير قبل الدور", "bd2": "أقل \"نسيت\"، أقل فراغات بالجدول", "bt3": "بوت ذكي بالواتساب", "bd3": "بيرد عالزباين وبيحجز أدوار", "bt4": "نادي زباين", "bd4": "نقاط، هدايا وعيد ميلاد", "bt5": "بطاقات ورزم", "bd5": "بطاقة ديجيتال مع QR ومحفظة", "bt6": "متجر منتجات", "bd6": "اطلب مسبقًا واستلم بالمحل", "bt7": "كتالوج 3D", "bd7": "قائمة أسعار بتقلّبها، مع صوت", "bt8": "تقارير ودخل", "bd8": "دخل، زباين وغيابات", "bt9": "ستاند NFC للكاونتر", "bd9": "لمسة بالتلفون وبتحجز", "bt10": "تصميم حسب المجال", "bd10": "صالون، عيادة، نادي وغيرهم", "bt11": "عبري وعربي", "bd11": "كل زبون بلغته", "k5": "نظرة عالنظام", "h2e": "مصمّم متل تطبيق ماركة عالمية", "gc0": "صفحة الحجز للمصلحة", "gc1": "لوحة الإدارة", "gc2": "بطاقة الزبون الديجيتال", "gc3": "كتالوج 3D", "k6": "لمين بيناسب", "h2f": "لكل مصلحة بتشتغل بالمواعيد", "sec0": "صالونات وحلاقين", "sec1": "أطباء أسنان", "sec2": "نوادي رياضية ومدربين", "sec3": "عيادات وعلاجات", "sec4": "أظافر وتجميل", "sec5": "علاج طبيعي", "sec6": "معلمين خصوصيين", "sec7": "كراجات وخدمات", "k7": "وصول مبكر", "h2g": "كون الأول ببلدك", "lp": "الأماكن بالإطلاق محدودة. اترك تفاصيلك ومنرجعلك قبل الكل.", "pk1": "وصول قبل الكل", "pk2": "هدية للمنضمين الأوائل", "pk3": "بدون التزام", "pn": "الاسم الكامل", "pb": "اسم المصلحة", "pp": "رقم الهاتف", "pt": "نوع المصلحة", "ty0": "صالون / حلاق", "ty1": "استوديو أظافر", "ty2": "تجميل / رموش", "ty3": "طبيب أسنان", "ty4": "نادي رياضي / مدرب", "ty5": "عيادة / علاجات", "ty6": "علاج طبيعي", "ty7": "معلم خصوصي", "ty8": "كراج / خدمة", "ty9": "غير ذلك", "pc": "المدينة", "join2": "احجزلي مكان", "ok": "تم التسجيل! منرجعلك قبل الإطلاق.", "er": "صار خطأ، جرّب كمان مرة", "priv": "تفاصيلك محفوظة عنا بس ومنستعملها للتواصل بس.", "k8": "أسئلة شائعة", "fq0": "إيمتى الإطلاق؟", "fa0": "قريب كتير. اللي بيسجّل هلأ بياخد وصول أول ورسالة شخصية قبل الكل.", "fq1": "لازم أنزّل إشي؟", "fa1": "لا. كل شي بيشتغل من المتصفح بأي تلفون أو كمبيوتر، وفيك تضيفه للشاشة متل تطبيق.", "fq2": "بيناسب مصلحتي؟", "fa2": "إذا مصلحتك بتشتغل بالمواعيد – صالون، عيادة، طبيب أسنان، نادي، معلم أو كراج – أكيد.", "fq3": "زباينّي بيحكوا عبري", "fa3": "ممتاز. كل النظام بالعربي والعبري، وكل زبون بيختار لغته.", "fq4": "التسجيل ملزم؟", "fa4": "لا. التسجيل المبكر مجاني وبدون التزام.", "ft": "بتحجز. بتدير. بتكبر.", "stk": "انضم لقائمة الانتظار", "lkh": "وكمان مفاجآت بنكشفها بالإطلاق", "lkd": "ميزات ما شفتها بأي نظام مواعيد. سجّل بكير – بتشوفها أول.", "cdl": "الإطلاق بعد", "cdd": "أيام", "cdh": "ساعات", "cdm": "دقائق", "cds": "ثواني", "nt1": "دور جديد انحجز · 10:30", "nt2": "تذكير انبعت بالواتساب", "nt3": "زبون جديد انضم للنادي", "s1": "حجز أدوار، حتى وإنت نايم", "s2": "لغتين – عربي وعبري", "s3": "تطبيقات للتنزيل", "s4": "نظام واحد لكل المصلحة", "fh": "جاهز تخلّي المصلحة تشتغل عنك؟", "fp": "التسجيل المبكر مفتوح هلأ – بدون التزام، ومع هدية للمنضمين الأوائل.", "fc": "احجزلي مكان بالإطلاق"}};
+const T={"he": {"navcta": "לגישה מוקדמת", "eb": "ההשקה מתקרבת · ההרשמה המוקדמת פתוחה", "h1": "העסק שלך,<br><span class=\"gold\">על טייס אוטומטי.</span>", "sl": "קובעים. מנהלים. גדלים.", "d": "מערכת אחת לכל עסק שעובד עם תורים: הלקוחות קובעים לבד, הוואטסאפ מאשר ומזכיר, ואתה רואה את כל העסק – בטלפון.", "cta1": "הצטרפו לרשימת ההמתנה", "cta2": "צפו בסרטון", "tr1": "ללא התחייבות", "tr2": "עברית וערבית", "tr3": "בלי להתקין כלום", "k1": "למה TorLink", "h2a": "פחות טלפונים. יותר לקוחות.", "pgx": "בלי TorLink", "pn0": "הטלפון מצלצל באמצע העבודה", "pn1": "לקוחות שוכחים ולא מגיעים", "pn2": "יומן בנייר והודעות בכל מקום", "pgv": "עם TorLink", "gn0": "הלקוחות קובעים לבד, 24/7", "gn1": "תזכורת אוטומטית יום לפני", "gn2": "הכול במקום אחד, בטלפון", "k2": "ראו את זה בפעולה", "h2b": "30 שניות שישנו לך את העסק", "snd": "הפעלת סאונד", "k3": "איך זה עובד", "h2c": "שלושה צעדים, וזהו.", "sh0": "נרשמים ומעלים לוגו", "sd0": "בדקות ספורות העסק מוכן – שירותים, שעות, מחירים ועיצוב לפי התחום.", "sh1": "משתפים קישור אחד", "sd1": "בוואטסאפ, באינסטגרם, בגוגל או על הדלפק.", "sh2": "TorLink עושה את השאר", "sd2": "תורים, אישורים, תזכורות, מועדון ודוחות – אוטומטית.", "k4": "הכול במערכת אחת", "h2d": "כל העסק שלך – במקום אחד", "bt0": "תורים אונליין 24/7", "bd0": "הלקוחות קובעים לבד, בלי שיחות", "bt1": "וואטסאפ אוטומטי", "bd1": "אישור, שינוי וביטול – לבד", "bt2": "תזכורות לפני התור", "bd2": "פחות \"שכחתי\", פחות חורים ביומן", "bt3": "בוט חכם בוואטסאפ", "bd3": "עונה ללקוחות וקובע תורים", "bt4": "מועדון לקוחות", "bd4": "ניקובים, הטבות ויום הולדת", "bt5": "כרטיסיות וחבילות", "bd5": "כרטיס דיגיטלי עם QR וארנק", "bt6": "חנות מוצרים", "bd6": "הזמנה מראש ואיסוף בעסק", "bt7": "קטלוג 3D", "bd7": "מחירון שמדפדפים, עם סאונד", "bt8": "דוחות והכנסות", "bd8": "הכנסות, לקוחות ואי־הגעות", "bt9": "מעמד NFC לדלפק", "bd9": "נגיעה בטלפון – ונכנסים לקבוע", "bt10": "עיצוב לפי התחום", "bd10": "מספרה, קליניקה, מכון כושר ועוד", "bt11": "עברית וערבית", "bd11": "כל לקוח בשפה שלו", "k5": "הצצה למערכת", "h2e": "מעוצב כמו אפליקציה של מותג", "gc0": "דף התורים של העסק", "gc1": "לוח הניהול", "gc2": "הכרטיס הדיגיטלי של הלקוח", "gc3": "קטלוג 3D", "k6": "למי זה מתאים", "h2f": "לכל עסק שעובד עם תורים", "sec0": "מספרות וברברים", "sec1": "רופאי שיניים", "sec2": "מכוני כושר ומאמנים", "sec3": "קליניקות וטיפולים", "sec4": "ציפורניים וקוסמטיקה", "sec5": "פיזיותרפיה", "sec6": "מורים פרטיים", "sec7": "מוסכים ושירותים", "k7": "גישה מוקדמת", "h2g": "היו הראשונים בעיר שלכם", "lp": "מספר המקומות בהשקה מוגבל. השאירו פרטים ונחזור אליכם לפני כולם.", "pk1": "גישה לפני כולם", "pk2": "הטבת מצטרפים ראשונים", "pk3": "ללא התחייבות", "pn": "שם מלא", "pb": "שם העסק", "pp": "טלפון", "pt": "סוג העסק", "ty0": "מספרה / ברבר", "ty1": "סטודיו לציפורניים", "ty2": "קוסמטיקה / ריסים", "ty3": "רופא שיניים", "ty4": "מכון כושר / מאמן", "ty5": "קליניקה / טיפולים", "ty6": "פיזיותרפיה", "ty7": "מורה פרטי", "ty8": "מוסך / שירות", "ty9": "אחר", "pc": "עיר", "join2": "שמרו לי מקום", "ok": "נרשמת! נחזור אליך לפני ההשקה.", "er": "משהו השתבש, נסו שוב", "priv": "הפרטים שלכם נשמרים אצלנו בלבד ומשמשים רק ליצירת קשר.", "k8": "שאלות נפוצות", "fq0": "מתי משיקים?", "fa0": "בקרוב מאוד. מי שנרשם עכשיו מקבל גישה ראשון והודעה אישית לפני כולם.", "fq1": "צריך להתקין משהו?", "fa1": "לא. הכול עובד מהדפדפן בכל טלפון ומחשב, ואפשר להוסיף למסך הבית כמו אפליקציה.", "fq2": "זה מתאים לעסק שלי?", "fa2": "אם העסק שלך עובד עם תורים – מספרה, קליניקה, רופא שיניים, מכון כושר, מורה או מוסך – כן.", "fq3": "הלקוחות שלי מדברים ערבית", "fa3": "מעולה. כל המערכת בעברית ובערבית, וכל לקוח בוחר את השפה שלו.", "fq4": "ההרשמה מחייבת?", "fa4": "לא. ההרשמה המוקדמת חינמית וללא התחייבות.", "ft": "קובעים. מנהלים. גדלים.", "stk": "הצטרפו לרשימת ההמתנה", "lkh": "ועוד הפתעות שנחשוף בהשקה", "lkd": "פיצ'רים שלא ראיתם באף מערכת תורים. נרשמים מוקדם – רואים ראשונים.", "cdl": "ההשקה בעוד", "cdd": "ימים", "cdh": "שעות", "cdm": "דקות", "cds": "שניות", "nt1": "תור חדש נקבע", "nt2": "תזכורת נשלחה", "nt3": "+1 במועדון", "s1": "קביעת תורים, גם כשאתה ישן", "s2": "שפות – עברית וערבית", "s3": "אפליקציות להורדה", "s4": "מערכת לכל העסק", "fh": "מוכנים שהעסק יעבוד בשבילכם?", "fp": "ההרשמה המוקדמת פתוחה עכשיו – בלי התחייבות, ועם הטבה למצטרפים הראשונים.", "fc": "שמרו לי מקום בהשקה", "dmB": "סטודיו נועה", "dmS": "קביעת תור אונליין · 24/7", "dm1": "בחרו שירות", "sv1": "תספורת", "sv1t": "30 דק'", "sv2": "תספורת + זקן", "sv2t": "45 דק'", "sv3": "צבע וגוונים", "sv3t": "60 דק'", "sv4": "עיצוב גבות", "sv4t": "15 דק'", "dm2": "בחרו יום ושעה", "dy1": "א׳", "dy2": "ב׳", "dy3": "ג׳", "dy4": "ד׳", "dy5": "ה׳", "dm3": "התור נקבע!", "dm3p": "אישור נשלח אליך בוואטסאפ", "smS": "שירות", "smD": "מועד", "smDv": "ב׳ 7 · 10:30", "smP": "מחיר", "wa1": "היי דני 👋 מזכירים שמחר ב-10:30 יש לך תור לתספורת + זקן בסטודיו נועה. נתראה! ✂️", "waY": "✓ מאשר הגעה", "waN": "שינוי מועד", "nt1s": "דני · מחר 10:30", "nt2s": "בוואטסאפ, אוטומטית", "nt3s": "ניקוב 7 מתוך 10", "kc": "המספר שאף אחד לא מחשב", "hc": "כמה עולים לך תורים<br><span class=\"gold\">שלא מגיעים?</span>", "pc0": "הזיזו את המחוונים וגלו כמה כסף יוצא לכם מהקופה בכל חודש.", "cl1": "מחיר ממוצע לתור", "cl2": "תורים שלא הגיעו בשבוע", "cr1": "זה מה שאתם מפסידים בחודש:", "cr2": "ובשנה:", "cr3": "תזכורות אוטומטיות בוואטסאפ ואישור הגעה בלחיצה נבנו בדיוק כדי להחזיר את הכסף הזה לקופה.", "cr4": "אני רוצה להפסיק להפסיד", "r1h": "הלקוחות קובעים לבד. 24/7.", "r1p": "קישור אחד של העסק – בביו, בוואטסאפ או על הדלפק. הלקוח בוחר שירות, יום ושעה, והתור נכנס ליומן שלך. בלי שיחה אחת.", "r1a": "דף עסק ממותג עם הלוגו והצבעים שלך", "r1b": "בלי להוריד אפליקציה – עובד מכל טלפון", "r1c": "שירותים, מחירים ושעות פעילות במקום אחד", "r2h": "וואטסאפ שעובד בשבילך", "r2p": "אישור מיידי, תזכורת לפני התור, ושינוי או ביטול בלחיצה – הכול נשלח אוטומטית, בשפה של הלקוח.", "r2a": "אישור תור מיידי", "r2b": "תזכורת אוטומטית לפני התור", "r2c": "בוט שעונה וקובע תורים בצ'אט", "c1": "✅ התור שלך נקבע: תספורת + זקן, יום ב׳ ב-10:30.", "c2": "⏰ תזכורת: מחר ב-10:30 בסטודיו נועה.", "c3": "מאשר, נתראה 👍", "c4": "מעולה! מחכים לך 🙌", "r3h": "לקוחות שחוזרים שוב ושוב", "r3p": "מועדון לקוחות, כרטיסיות וחבילות – עם כרטיס דיגיטלי שנשמר בארנק של הטלפון. הלקוח רואה כמה נשאר לו, וחוזר.", "r3a": "ניקובים והטבות אוטומטיות", "r3b": "חבילות וכרטיסיות שנמכרות מראש", "r3c": "כרטיס לקוח ב-Google Wallet", "gft": "🎁 עוד 3 ביקורים – והבא עלינו", "ccl": "כרטיס מועדון", "cnm": "דני", "gw": "שמירה ב-Google Wallet", "r4h": "כל העסק – בכף היד", "r4p": "יומן, לקוחות, הכנסות ודוחות במסך אחד. בכל רגע יודעים מה קורה בעסק, מכל מקום.", "r4a": "יומן חכם ליום, לשבוע ולחודש", "r4b": "כרטיס לכל לקוח עם כל ההיסטוריה", "r4c": "דוחות הכנסות ואי-הגעות", "kf": "ועוד הרבה", "hf": "כל מה שהעסק צריך.<br>בלי עוד חמש אפליקציות.", "vp": "ככה זה נראה מהצד של הלקוח ומהצד שלך. 30 שניות, ותבינו למה עסקים מחכים להשקה.", "pn3": "שעות על ניהול במקום על לקוחות", "gn3": "דוחות שמראים מה באמת עובד", "pk4": "עזרה אישית בהקמת העסק במערכת", "spt": "מספר המקומות בהשקה מוגבל", "dmB2": "סטודיו נועה", "dmB3": "סטודיו נועה", "sv2b": "תספורת + זקן", "waY2": "✓ מאשר הגעה", "waN2": "שינוי מועד", "cta1b": "הצטרפו לרשימת ההמתנה"}, "ar": {"navcta": "للوصول المبكر", "eb": "الإطلاق قرّب · التسجيل المبكر مفتوح", "h1": "مصلحتك،<br><span class=\"gold\">على الطيار الآلي.</span>", "sl": "بتحجز. بتدير. بتكبر.", "d": "نظام واحد لكل مصلحة بتشتغل بالمواعيد: الزباين بيحجزوا لحالهم، الواتساب بيأكد وبيذكّر، وإنت بتشوف كل الشغل – بالتلفون.", "cta1": "انضم لقائمة الانتظار", "cta2": "شوف الفيديو", "tr1": "بدون التزام", "tr2": "عبري وعربي", "tr3": "بدون تنزيل إشي", "k1": "ليش TorLink", "h2a": "تلفونات أقل. زباين أكثر.", "pgx": "بدون TorLink", "pn0": "التلفون بيرن بنص الشغل", "pn1": "زباين بنسوا وما بيجوا", "pn2": "دفتر ورق ورسائل بكل مكان", "pgv": "مع TorLink", "gn0": "الزباين بيحجزوا لحالهم ٢٤/٧", "gn1": "تذكير أوتوماتيك قبل بيوم", "gn2": "كل شي بمكان واحد، بالتلفون", "k2": "شوفه وهو شغّال", "h2b": "٣٠ ثانية بتغيّر شغلك", "snd": "شغّل الصوت", "k3": "كيف بيشتغل", "h2c": "ثلاث خطوات، وخلص.", "sh0": "بتسجّل وبتنزّل اللوغو", "sd0": "بدقائق المصلحة جاهزة – خدمات، ساعات، أسعار وتصميم حسب المجال.", "sh1": "بتشارك رابط واحد", "sd1": "بالواتساب، بالإنستغرام، بجوجل أو عالكاونتر.", "sh2": "TorLink بيعمل الباقي", "sd2": "أدوار، تأكيدات، تذكيرات، نادي وتقارير – أوتوماتيك.", "k4": "كل شي بنظام واحد", "h2d": "شغلك كله – بمكان واحد", "bt0": "حجز أونلاين ٢٤/٧", "bd0": "الزباين بيحجزوا لحالهم بدون تلفونات", "bt1": "واتساب أوتوماتيك", "bd1": "تأكيد، تغيير وإلغاء – لحاله", "bt2": "تذكير قبل الدور", "bd2": "أقل \"نسيت\"، أقل فراغات بالجدول", "bt3": "بوت ذكي بالواتساب", "bd3": "بيرد عالزباين وبيحجز أدوار", "bt4": "نادي زباين", "bd4": "نقاط، هدايا وعيد ميلاد", "bt5": "بطاقات ورزم", "bd5": "بطاقة ديجيتال مع QR ومحفظة", "bt6": "متجر منتجات", "bd6": "اطلب مسبقًا واستلم بالمحل", "bt7": "كتالوج 3D", "bd7": "قائمة أسعار بتقلّبها، مع صوت", "bt8": "تقارير ودخل", "bd8": "دخل، زباين وغيابات", "bt9": "ستاند NFC للكاونتر", "bd9": "لمسة بالتلفون وبتحجز", "bt10": "تصميم حسب المجال", "bd10": "صالون، عيادة، نادي وغيرهم", "bt11": "عبري وعربي", "bd11": "كل زبون بلغته", "k5": "نظرة عالنظام", "h2e": "مصمّم متل تطبيق ماركة عالمية", "gc0": "صفحة الحجز للمصلحة", "gc1": "لوحة الإدارة", "gc2": "بطاقة الزبون الديجيتال", "gc3": "كتالوج 3D", "k6": "لمين بيناسب", "h2f": "لكل مصلحة بتشتغل بالمواعيد", "sec0": "صالونات وحلاقين", "sec1": "أطباء أسنان", "sec2": "نوادي رياضية ومدربين", "sec3": "عيادات وعلاجات", "sec4": "أظافر وتجميل", "sec5": "علاج طبيعي", "sec6": "معلمين خصوصيين", "sec7": "كراجات وخدمات", "k7": "وصول مبكر", "h2g": "كون الأول ببلدك", "lp": "الأماكن بالإطلاق محدودة. اترك تفاصيلك ومنرجعلك قبل الكل.", "pk1": "وصول قبل الكل", "pk2": "هدية للمنضمين الأوائل", "pk3": "بدون التزام", "pn": "الاسم الكامل", "pb": "اسم المصلحة", "pp": "رقم الهاتف", "pt": "نوع المصلحة", "ty0": "صالون / حلاق", "ty1": "استوديو أظافر", "ty2": "تجميل / رموش", "ty3": "طبيب أسنان", "ty4": "نادي رياضي / مدرب", "ty5": "عيادة / علاجات", "ty6": "علاج طبيعي", "ty7": "معلم خصوصي", "ty8": "كراج / خدمة", "ty9": "غير ذلك", "pc": "المدينة", "join2": "احجزلي مكان", "ok": "تم التسجيل! منرجعلك قبل الإطلاق.", "er": "صار خطأ، جرّب كمان مرة", "priv": "تفاصيلك محفوظة عنا بس ومنستعملها للتواصل بس.", "k8": "أسئلة شائعة", "fq0": "إيمتى الإطلاق؟", "fa0": "قريب كتير. اللي بيسجّل هلأ بياخد وصول أول ورسالة شخصية قبل الكل.", "fq1": "لازم أنزّل إشي؟", "fa1": "لا. كل شي بيشتغل من المتصفح بأي تلفون أو كمبيوتر، وفيك تضيفه للشاشة متل تطبيق.", "fq2": "بيناسب مصلحتي؟", "fa2": "إذا مصلحتك بتشتغل بالمواعيد – صالون، عيادة، طبيب أسنان، نادي، معلم أو كراج – أكيد.", "fq3": "زباينّي بيحكوا عبري", "fa3": "ممتاز. كل النظام بالعربي والعبري، وكل زبون بيختار لغته.", "fq4": "التسجيل ملزم؟", "fa4": "لا. التسجيل المبكر مجاني وبدون التزام.", "ft": "بتحجز. بتدير. بتكبر.", "stk": "انضم لقائمة الانتظار", "lkh": "وكمان مفاجآت بنكشفها بالإطلاق", "lkd": "ميزات ما شفتها بأي نظام مواعيد. سجّل بكير – بتشوفها أول.", "cdl": "الإطلاق بعد", "cdd": "أيام", "cdh": "ساعات", "cdm": "دقائق", "cds": "ثواني", "nt1": "دور جديد انحجز", "nt2": "التذكير انبعت", "nt3": "+1 بالنادي", "s1": "حجز أدوار، حتى وإنت نايم", "s2": "لغتين – عربي وعبري", "s3": "تطبيقات للتنزيل", "s4": "نظام واحد لكل المصلحة", "fh": "جاهز تخلّي المصلحة تشتغل عنك؟", "fp": "التسجيل المبكر مفتوح هلأ – بدون التزام، ومع هدية للمنضمين الأوائل.", "fc": "احجزلي مكان بالإطلاق", "dmB": "ستوديو نور", "dmS": "حجز دور أونلاين · ٢٤/٧", "dm1": "اختار خدمة", "sv1": "قصة شعر", "sv1t": "30 دقيقة", "sv2": "قصة + لحية", "sv2t": "45 دقيقة", "sv3": "صبغة وهايلايت", "sv3t": "60 دقيقة", "sv4": "ترتيب حواجب", "sv4t": "15 دقيقة", "dm2": "اختار يوم وساعة", "dy1": "أحد", "dy2": "اثنين", "dy3": "ثلاثاء", "dy4": "أربعاء", "dy5": "خميس", "dm3": "تم حجز الدور!", "dm3p": "التأكيد انبعتلك عالواتساب", "smS": "الخدمة", "smD": "الموعد", "smDv": "اثنين 7 · 10:30", "smP": "السعر", "wa1": "أهلا داني 👋 منذكّرك إنه بكرا الساعة 10:30 عندك دور قصة + لحية بستوديو نور. منشوفك! ✂️", "waY": "✓ بأكّد الحضور", "waN": "تغيير الموعد", "nt1s": "داني · بكرا 10:30", "nt2s": "بالواتساب، أوتوماتيك", "nt3s": "ختم 7 من 10", "kc": "الرقم اللي ما حدا بيحسبه", "hc": "قديش بتكلّفك المواعيد<br><span class=\"gold\">اللي ما بيجوا عليها؟</span>", "pc0": "حرّك المؤشرات وشوف قديش مصاري بتطلع من الصندوق كل شهر.", "cl1": "معدل سعر الدور", "cl2": "مواعيد ما إجوا عليها بالأسبوع", "cr1": "هاد اللي بتخسره بالشهر:", "cr2": "وبالسنة:", "cr3": "تذكيرات أوتوماتيك بالواتساب وتأكيد حضور بكبسة – انعملوا بالزبط ليرجّعوا هالمصاري للصندوق.", "cr4": "بدّي أوقف الخسارة", "r1h": "الزباين بيحجزوا لحالهم. ٢٤/٧.", "r1p": "رابط واحد للمصلحة – بالبايو، بالواتساب أو عالكاونتر. الزبون بيختار خدمة، يوم وساعة، والدور بيفوت عالجدول تبعك. بدون ولا تلفون.", "r1a": "صفحة للمصلحة باللوغو والألوان تبعك", "r1b": "بدون تنزيل تطبيق – بيشتغل من أي تلفون", "r1c": "خدمات، أسعار وساعات دوام بمكان واحد", "r2h": "واتساب بيشتغل عنك", "r2p": "تأكيد فوري، تذكير قبل الدور، وتغيير أو إلغاء بكبسة – كل شي بينبعت أوتوماتيك، بلغة الزبون.", "r2a": "تأكيد دور فوري", "r2b": "تذكير أوتوماتيك قبل الدور", "r2c": "بوت بيرد وبيحجز أدوار بالشات", "c1": "✅ دورك انحجز: قصة + لحية، يوم الاثنين الساعة 10:30.", "c2": "⏰ تذكير: بكرا الساعة 10:30 بستوديو نور.", "c3": "أكيد، منشوفكم 👍", "c4": "ممتاز! منستناك 🙌", "r3h": "زباين بيرجعوا مرّة ومرّة", "r3p": "نادي زباين، بطاقات ورزم – مع بطاقة ديجيتال بتنحفظ بمحفظة التلفون. الزبون بيشوف قديش ضايلّه، وبيرجع.", "r3a": "أختام وهدايا أوتوماتيك", "r3b": "رزم وبطاقات بتنباع مسبقًا", "r3c": "بطاقة زبون بـ Google Wallet", "gft": "🎁 كمان 3 زيارات – والجاي علينا", "ccl": "بطاقة نادي", "cnm": "داني", "gw": "حفظ بـ Google Wallet", "r4h": "كل المصلحة – بكف إيدك", "r4p": "جدول، زباين، دخل وتقارير بشاشة وحدة. كل لحظة بتعرف شو صاير بالمصلحة، من أي مكان.", "r4a": "جدول ذكي لليوم، للأسبوع وللشهر", "r4b": "ملف لكل زبون مع كل التاريخ", "r4c": "تقارير دخل وغيابات", "kf": "وكمان كتير", "hf": "كل اللي بتحتاجه المصلحة.<br>بدون خمس تطبيقات كمان.", "vp": "هيك بيبيّن من جهة الزبون ومن جهتك. ٣٠ ثانية، وبتفهم ليش المصالح مستنية الإطلاق.", "pn3": "ساعات عالإدارة بدل عالزباين", "gn3": "تقارير بتورجيك شو اللي فعلًا ماشي", "pk4": "مساعدة شخصية بتجهيز المصلحة عالنظام", "spt": "عدد الأماكن بالإطلاق محدود", "dmB2": "ستوديو نور", "dmB3": "ستوديو نور", "sv2b": "قصة + لحية", "waY2": "✓ بأكّد الحضور", "waN2": "تغيير الموعد", "cta1b": "انضم لقائمة الانتظار"}};
 function setLang(l){document.documentElement.lang=l;document.querySelectorAll('[data-t]').forEach(e=>{const v=T[l][e.dataset.t];if(v!=null)e.innerHTML=v});
  document.querySelectorAll('[data-ph]').forEach(e=>e.placeholder=T[l][e.dataset.ph]);document.querySelectorAll('.lsw button').forEach(b=>b.classList.toggle('on',b.dataset.lang===l));
- document.getElementById('flang').value=l;document.querySelectorAll('[data-img]').forEach(i=>i.src='/media/shot-'+l+'-'+i.dataset.img+'.jpg');const vv=document.getElementById('vd');if(vv&&!vv.src.endsWith('-'+l+'.mp4')){const pl=!vv.paused;vv.src='/media/torlink-teaser-'+l+'.mp4';vv.poster='/media/poster-'+l+'.jpg';if(pl)vv.play().catch(()=>{})}document.title=l==='ar'?'TorLink · بتحجز. بتدير. بتكبر.':'TorLink · קובעים. מנהלים. גדלים.';try{localStorage.setItem('tl-lang',l)}catch(_){}}
+ document.getElementById('flang').value=l;document.querySelectorAll('[data-img]').forEach(i=>i.src='/media/shot-'+l+'-'+i.dataset.img+'.jpg');
+ const vv=document.getElementById('vd');if(vv&&!vv.src.endsWith('-'+l+'.mp4')){const pl=!vv.paused;vv.src='/media/torlink-teaser-'+l+'.mp4';vv.poster='/media/poster-'+l+'.jpg';if(pl)vv.play().catch(()=>{})}
+ document.title=l==='ar'?'TorLink · بتحجز. بتدير. بتكبر.':'TorLink · קובעים. מנהלים. גדלים.';try{localStorage.setItem('tl-lang',l)}catch(_){}calc()}
 document.querySelectorAll('.lsw button').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
+const rP=document.getElementById('rP'),rN=document.getElementById('rN');
+function calc(){const p=+rP.value,n=+rN.value,m=Math.round(p*n*52/12),loc=document.documentElement.lang==='ar'?'ar-u-nu-latn':'he-IL';
+ document.getElementById('vP').textContent=p;document.getElementById('vN').textContent=n;
+ document.getElementById('vM').textContent=m.toLocaleString(loc);document.getElementById('vY').textContent=(m*12).toLocaleString(loc);
+ [rP,rN].forEach(r=>r.style.setProperty('--p',((r.value-r.min)/(r.max-r.min)*100)+'%'))}
+rP.oninput=rN.oninput=calc;
 let L0='he';try{L0=localStorage.getItem('tl-lang')||((navigator.language||'').startsWith('ar')?'ar':'he')}catch(_){}
-if(new URLSearchParams(location.search).get('lang')==='ar')L0='ar';
+const qs=new URLSearchParams(location.search).get('lang');if(qs==='ar'||qs==='he')L0=qs;
 setLang(L0);
-(()=>{const end=Date.parse('2027-01-01T00:00:00+02:00'),el=document.getElementById('cd');if(!el)return;const z=n=>String(n).padStart(2,'0');
+(()=>{const end=Date.parse('2027-01-01T00:00:00+02:00'),el=document.getElementById('cd');const z=n=>String(n).padStart(2,'0');
 const tick=()=>{let t=Math.max(0,end-Date.now());if(!t){el.style.display='none';return}const d=Math.floor(t/864e5);t%=864e5;const h=Math.floor(t/36e5);t%=36e5;
 document.getElementById('cdD').textContent=z(d);document.getElementById('cdH').textContent=z(h);document.getElementById('cdM').textContent=z(Math.floor(t/6e4));document.getElementById('cdS').textContent=z(Math.floor(t%6e4/1e3))};tick();setInterval(tick,1000)})();
-
-const v=document.getElementById('vd'),b=document.getElementById('snd');
+(()=>{const d=document.getElementById('demo');let s=0;setInterval(()=>{s=(s+1)%4;d.dataset.s=s},3200)})();
 const io=('IntersectionObserver' in window);
+const v=document.getElementById('vd'),b=document.getElementById('snd');
 if(io){new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)v.play().catch(()=>{});else v.pause()}),{threshold:.35}).observe(v)}else v.play().catch(()=>{});
 b.onclick=()=>{v.muted=false;v.currentTime=0;v.play();b.classList.add('off')};
 v.addEventListener('volumechange',()=>b.classList.toggle('off',!v.muted));
@@ -292,6 +501,7 @@ lf.addEventListener('submit',async e=>{e.preventDefault();const bt=lf.querySelec
   try{const r=await fetch('/soon.html',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData(lf)).toString()});
     if(!r.ok)throw 0;[...lf.querySelectorAll('input:not([type=hidden]),select,button')].forEach(x=>x.hidden=true);document.getElementById('lok').hidden=false}
   catch(_){bt.disabled=false;document.getElementById('ler').hidden=false}});
+
 </script>
 </body>
 </html>
