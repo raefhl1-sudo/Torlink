@@ -339,6 +339,28 @@ body.noscroll{overflow:hidden}
 .sp-stage.hang .sp-swing{inset:30px 0 0;transform-origin:50% 0;animation:rlSwing 4.6s ease-in-out infinite}
 .sp-stage.hang .sp-floor{opacity:.5}
 .sp-cta.adding .ic{animation:spin .8s linear infinite}
+/*scr*/
+/* ===== scratch cards ===== */
+.scr-wrap{display:grid;gap:12px}
+.scr-card{position:relative;aspect-ratio:1.75;border-radius:20px;overflow:hidden;background:radial-gradient(circle at 50% 30%,#fff8e6,#f3e2bd 60%,#e8cf98);box-shadow:0 18px 40px -16px rgba(0,0,0,.7),inset 0 0 0 1px rgba(255,255,255,.5);user-select:none;-webkit-user-select:none;touch-action:none}
+.scr-prize{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:14px;color:#3a2a10}
+.scr-prize .em{font-size:40px;line-height:1}
+.scr-prize b{font-size:22px;font-weight:900;line-height:1.2}
+.scr-prize small{font-size:12px;color:#7a6440;font-weight:700}
+.scr-cv{position:absolute;inset:0;width:100%;height:100%;cursor:grab;transition:opacity .6s}
+.scr-cv.gone{opacity:0;pointer-events:none}
+.scr-hint{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:12px;font-weight:800;color:#3a2a10;pointer-events:none;animation:scrHint 1.6s ease-in-out infinite;text-shadow:0 1px 0 rgba(255,255,255,.6)}
+@keyframes scrHint{50%{opacity:.45;translate:0 -3px}}
+.scr-card.done .scr-hint{display:none}
+.scr-card.win{animation:scrWin .7s cubic-bezier(.34,1.6,.64,1)}@keyframes scrWin{40%{scale:1.04}}
+.scr-done{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;border:1px solid var(--line2);background:var(--card2,rgba(255,255,255,.03))}
+.scr-done .em{font-size:26px}.scr-done b{display:block}.scr-done.used{opacity:.55}
+.cfx{position:fixed;inset:0;pointer-events:none;z-index:9999;overflow:hidden}
+.cfx i{position:absolute;width:8px;height:12px;border-radius:2px;animation:cfx 1.4s cubic-bezier(.2,.7,.4,1) forwards}
+@keyframes cfx{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+.scp{display:grid;grid-template-columns:1fr 1fr 62px 36px 30px;gap:6px;align-items:center;margin-bottom:6px}
+.scp label{display:flex;align-items:center;justify-content:center}
+
 .prod .pic .sp-badge .ic,.b3-cimg .sp-badge .ic{width:11px!important;height:11px!important}
 .opt .tile img{width:100%;height:100%;object-fit:contain;border-radius:inherit}
 .copt{display:grid;grid-template-columns:34px 1fr 1fr 44px 30px;gap:6px;align-items:center;margin-top:6px}
@@ -1082,6 +1104,53 @@ async function submitBooking(){
 /* ===================== manage (personal link) ===================== */
 /* ===================== wallet card page (/c/<token>) ===================== */
 let CD=null;
+
+/* ===================== scratch cards ===================== */
+const scrEm=k=>k.none?'🍀':/%/.test(tx(k.label))?'💸':'🎁';
+function scrCardHtml(k,ctx){
+  if(!k.scratched)return `<div class="scr-card" data-scr="${k.id}" data-ctx="${ctx}"><div class="scr-prize"><span class="em">🎁</span><b>…</b></div><canvas class="scr-cv"></canvas><div class="scr-hint">✨ ${lang==='ar'?'اكشط بإصبعك':'גרדו עם האצבע'} ✨</div></div>`;
+  return scrDoneHtml(k);
+}
+function scrDoneHtml(k,owner){
+  const st=k.used?(lang==='ar'?'تم الاستعمال':'מומש'):k.none?'':`${lang==='ar'?'صالح لغاية':'בתוקף עד'} ${fmtShort(k.exp)}`;
+  return `<div class="scr-done ${k.used?'used':''}"><span class="em">${scrEm(k)}</span><div style="flex:1;min-width:0"><b>${esc(tx(k.label))}</b><div class="note">${st}${!k.none&&!k.used?` · ${lang==='ar'?'ورجيها بالزيارة':'הציגו בביקור'}`:''}</div></div>${owner&&!k.none&&!k.used?`<button class="btn sm" data-scuse="${k.id}">${ic('check','sm')}${lang==='ar'?'استعمال':'מימוש'}</button>`:''}</div>`;
+}
+function confetti(n=70){
+  const box=document.createElement('div');box.className='cfx';const cs=['#f6d9a0','#d6a35c','#fff0cc','#5fd394','#ff8a78','#7ab8ff'];
+  for(let i=0;i<n;i++){const e=document.createElement('i'),a=Math.random()*Math.PI*2,d=160+Math.random()*320;
+    e.style.cssText=`left:50%;top:45%;background:${cs[i%cs.length]};--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d+220}px;--r:${Math.random()*720-360}deg;animation-delay:${Math.random()*.15}s`;box.appendChild(e)}
+  document.body.appendChild(box);setTimeout(()=>box.remove(),1800);
+}
+/** draws the gold foil on every unscratched card on screen and wires up scratching */
+function scrInit(){
+  document.querySelectorAll('.scr-card:not([data-ok])').forEach(card=>{
+    card.dataset.ok=1;const cv=card.querySelector('.scr-cv'),r=card.getBoundingClientRect(),dpr=devicePixelRatio||1;
+    cv.width=r.width*dpr;cv.height=r.height*dpr;const x=cv.getContext('2d',{willReadFrequently:true});x.scale(dpr,dpr);
+    const g=x.createLinearGradient(0,0,r.width,r.height);g.addColorStop(0,'#fbe8b8');g.addColorStop(.35,'#d6a35c');g.addColorStop(.55,'#f6d9a0');g.addColorStop(.8,'#b98a3e');g.addColorStop(1,'#e8c47e');
+    x.fillStyle=g;x.fillRect(0,0,r.width,r.height);
+    for(let i=0;i<260;i++){x.fillStyle=`rgba(255,255,255,${Math.random()*.35})`;x.fillRect(Math.random()*r.width,Math.random()*r.height,1.5,1.5)}
+    x.strokeStyle='rgba(90,60,20,.18)';x.lineWidth=1;for(let i=-r.height;i<r.width;i+=14){x.beginPath();x.moveTo(i,0);x.lineTo(i+r.height,r.height);x.stroke()}
+    x.fillStyle='rgba(58,42,16,.85)';x.font=`900 ${Math.round(r.width/12)}px Rubik,Heebo,sans-serif`;x.textAlign='center';x.textBaseline='middle';
+    x.fillText(lang==='ar'?'اكشط واربح':'גרדו וגלו',r.width/2,r.height/2-8);x.font=`700 ${Math.round(r.width/24)}px Rubik,sans-serif`;x.fillText('★ '+tx(S.biz.name)+' ★',r.width/2,r.height/2+r.width/14);
+    x.globalCompositeOperation='destination-out';
+    let down=false,last=null,moves=0,done=false,asked=false;
+    const reveal=async()=>{if(asked)return;asked=true;
+      try{let k;if(card.dataset.ctx==='demo'){const ps=(A.biz||S.biz).club.scratch.prizes,tot=ps.reduce((a,p)=>a+p.weight,0)||1;let rr=Math.random()*tot;k=ps.find(p=>(rr-=p.weight)<0)||ps[0];k={...k,label:k.label}}
+        else k=(await api('POST',`/card/${encodeURIComponent(KEY)}/scratch`,{id:card.dataset.scr})).card;
+        card._k=k;card.querySelector('.scr-prize').innerHTML=`<span class="em">${scrEm(k)}</span><b>${esc(tx(k.label))}</b>${k.none?'':`<small>${k.exp?(lang==='ar'?'صالح لغاية ':'בתוקף עד ')+fmtShort(k.exp):''}</small>`}`}
+      catch(e){asked=false}};
+    const pt=e=>{const b=cv.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top]};
+    const scratch=(p)=>{x.lineWidth=Math.max(26,r.width/9);x.lineCap='round';x.beginPath();x.moveTo(...(last||p));x.lineTo(...p);x.stroke();x.beginPath();x.arc(p[0],p[1],x.lineWidth/2,0,7);x.fill();last=p;
+      if(++moves%6===0){SND.tap?.();buzz(3);check()}};
+    const check=()=>{if(done)return;const d=x.getImageData(0,0,cv.width,cv.height).data;let c=0,t=0;for(let i=3;i<d.length;i+=64){t++;if(d[i]<40)c++}
+      if(c/t>.5&&card._k){done=true;cv.classList.add('gone');card.classList.add('done','win');if(!card._k.none){confetti();SND.add?.();buzz([20,60,20,60,40])}else buzz(30);
+        setTimeout(()=>{if(card.dataset.ctx==='card'){const i=CD.scratch.findIndex(z=>z.id===card._k.id);if(i>=0)CD.scratch[i]=card._k}},400)}};
+    cv.addEventListener('pointerdown',e=>{down=true;last=null;cv.setPointerCapture(e.pointerId);reveal();scratch(pt(e))});
+    cv.addEventListener('pointermove',e=>{if(down)scratch(pt(e))});
+    const up=()=>{down=false;last=null;check()};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  });
+}
+
 function renderCardPage(){
   const B=S.biz,c=CD.client,club=CD.club,live=CD.packs.filter(k=>k.live),main=live[0];
   const url=SITE+'/c/'+KEY,owner=store.sget('tl-pin-'+B.slug);
@@ -1105,6 +1174,8 @@ function renderCardPage(){
      <div class="note">${!k.live?(k.left?t('cardExpired'):t('cardUsedUp')):k.expires?`${t('cardExp')} ${fmtShort(k.expires)}`:''}${k.last?` · ${t('cardLast')} ${fmtShort(new Date(k.last).toISOString().slice(0,10))}`:''}</div>
      ${owner&&k.live?`<button class="btn sm full" style="margin-top:10px" data-cuse="${k.id}">${ic('check','sm')}${t('cardUse1')}</button>`:''}</div>`).join('')}
      ${owner?`<div class="note" style="margin-top:10px">${ic('shield','sm')} ${t('cardOwner')}</div>`:''}</div>`;
+  const sc=CD.scratch||[];
+  if(sc.length){h+=`<div class="card"><h3 style="margin-top:0">🎟️ ${lang==='ar'?'كروت الهدايا':'כרטיסי גירוד'}</h3><div class="scr-wrap">${sc.map(k=>k.scratched?scrDoneHtml(k,owner):scrCardHtml(k,'card')).join('')}</div></div>`;setTimeout(scrInit,0)}
   if(club.enabled)h+=`<div style="margin-bottom:14px">${clubCardHtml(club)}</div>`;
   return h+`</div>`;
 }
@@ -1813,11 +1884,22 @@ function clientProfile(c){
   ${A.biz.club.enabled?`<div style="margin-bottom:14px">${clubCardHtml({enabled:true,visits:c.visits,every:a.every,progress:a.progress,available:a.avail,reward:A.biz.club.reward,tier:a.tier,name:c.name})}
     ${a.avail?`<button class="btn full" style="margin-top:10px" data-redeem="${esc(c.phone)}">${ic('gift','sm')}${t('redeem')} (${a.avail})</button>`:''}</div>`:''}
   ${clientPacksHtml(c)}
+  ${A.biz.club.scratch?.prizes?.length?clientScratchHtml(c):''}
   <div class="card"><h3 style="margin-top:0">${t('favServices')}</h3>${a.fav.length?a.fav.map(([id,n])=>`<div class="bar"><span>${esc(svcName(id))}</span><div class="tr"><i style="width:${n*100/mx}%"></i></div><b class="num">${n}</b></div>`).join(''):'<div class="note">—</div>'}
    <h3>${t('visitHistory')}</h3><div class="timeline">${(c.visitDates||[]).slice().reverse().slice(0,24).map(d=>`<span>${fmtShort(d)}</span>`).join('')||'<span>—</span>'}</div></div>
   <div class="card"><label class="f"><span>${t('notes')}</span><textarea id="cNotes" data-cphone="${esc(c.phone)}" placeholder="${t('notesPh')}">${esc(c.notes||'')}</textarea></label>
    <label class="f"><span>${t('tags')}</span></label><div class="tags" style="margin-bottom:14px">${TAGS.map(g=>`<button class="tagb ${(c.tags||[]).includes(g)?'on':''}" data-tag="${g}" data-cphone="${esc(c.phone)}">${ic('tag','sm')} ${t('tg_'+g)}</button>`).join('')}</div>
    <label class="f"><span>${t('birthday')}</span><input type="text" id="cBday" data-cphone="${esc(c.phone)}" value="${esc(c.birthday||'')}" placeholder="15-03" dir="ltr" style="max-width:140px"></label></div>`;
+}
+function clientScratchHtml(c){
+  const today=A.today||new Date().toISOString().slice(0,10),list=(c.scratch||[]).slice().reverse().slice(0,10);
+  return `<div class="card"><h3 style="margin-top:0">🎟️ ${lang==='ar'?'كروت الكشط':'כרטיסי גירוד'}</h3>
+   ${list.length?list.map(k=>`<div class="scr-done ${k.used||k.exp<today?'used':''}" style="margin-bottom:8px"><span class="em">${k.scratched?scrEm(k):'🎁'}</span><div style="flex:1;min-width:0"><b>${esc(tx(k.label))}</b>
+     <div class="note">${fmtShort(new Date(k.at).toISOString().slice(0,10))} · ${k.used?(lang==='ar'?'تم الاستعمال':'מומש'):!k.scratched?(lang==='ar'?'لسا ما انكشط':'עוד לא גורד'):k.none?'—':k.exp<today?(lang==='ar'?'منتهي':'פג תוקף'):(lang==='ar'?'صالح لغاية ':'בתוקף עד ')+fmtShort(k.exp)}</div></div>
+     ${!k.none&&k.exp>=today?(k.used?`<button class="btn sm ghost" data-scundo="${k.id}">${ic('undo-2','sm')}</button>`:`<button class="btn sm" data-scuse="${k.id}">${ic('check','sm')}${lang==='ar'?'استعمال':'מימוש'}</button>`):''}</div>`).join('')
+    :`<div class="note" style="margin-bottom:10px">${lang==='ar'?'لسا ما في كروت.':'עדיין אין כרטיסים.'}</div>`}
+   <button class="btn full dark" data-a="scGive">${ic('gift','sm')}${lang==='ar'?'إعطاء كرت كشط هدية':'מתן כרטיס גירוד במתנה'}</button>
+   ${c.card?`<div class="note" style="margin-top:8px">${lang==='ar'?'الزبون بيكشط الكرت من رابط البطاقة تبعه.':'הלקוח מגרד את הכרטיס דרך קישור הכרטיס שלו.'}</div>`:''}</div>`;
 }
 function clientPacksHtml(c){
   const B=A.biz,packs=(c.packs||[]).slice().reverse(),today=A.today||S.today||new Date().toISOString().slice(0,10);
@@ -2046,6 +2128,19 @@ function admSettings(){
      <label class="f"><span>${t('rewardHe')}</span><input type="text" data-club="he" value="${esc(B.club.reward.he)}"></label>
      <label class="f"><span>${t('rewardAr')}</span><input type="text" data-club="ar" value="${esc(B.club.reward.ar)}"></label>
      <p class="note">${t('clubNote')}</p>${clubCardHtml({enabled:true,visits:7,every:B.club.rewardEvery,progress:7%B.club.rewardEvery,available:0,reward:B.club.reward,tier:'silver',name:lang==='ar'?'مثال':'דוגמה'})}`;
+    const sc=B.club.scratch||{enabled:false,every:3,welcome:true,days:60,prizes:[]},tot=sc.prizes.reduce((a,p)=>a+p.weight,0)||1;
+    h+=`<h3 style="margin-top:22px">🎟️ ${lang==='ar'?'كروت كشط بهدايا':'כרטיסי גירוד עם מתנות'}</h3>
+     <label class="row between f"><span style="margin:0;font-size:14px;color:var(--ink)">${lang==='ar'?'تفعيل كروت الكشط':'הפעלת כרטיסי גירוד'}</span><input type="checkbox" class="sw" data-scf="enabled" ${sc.enabled?'checked':''}></label>
+     <label class="row between f"><span style="margin:0;font-size:14px;color:var(--ink)">${lang==='ar'?'كرت ترحيب بأول زيارة':'כרטיס ברוכים הבאים בביקור הראשון'}</span><input type="checkbox" class="sw" data-scf="welcome" ${sc.welcome?'checked':''}></label>
+     <div class="row" style="gap:10px"><label class="f" style="flex:1"><span>${lang==='ar'?'كرت كل كم زيارة':'כרטיס כל כמה ביקורים'}</span><input type="number" min="1" max="50" data-scf="every" value="${sc.every}"></label>
+     <label class="f" style="flex:1"><span>${lang==='ar'?'صلاحية (أيام)':'תוקף (ימים)'}</span><input type="number" min="7" max="365" data-scf="days" value="${sc.days}"></label></div>
+     <div class="note" style="margin:6px 0 8px">${lang==='ar'?'الجوائز – الاسم بالعبري والعربي، والفرصة (كل ما الرقم أعلى، بتطلع أكتر). علّم 🍀 على "حظ أوفر".':'הפרסים – שם בעברית ובערבית, והסיכוי (ככל שהמספר גבוה יותר, הפרס יוצא יותר). סמנו 🍀 ל"בפעם הבאה".'}</div>
+     ${sc.prizes.map(p=>`<div class="scp"><input type="text" data-scp="${p.id}" data-f="he" value="${esc(p.label.he)}" placeholder="${lang==='ar'?'عبري':'עברית'}"><input type="text" data-scp="${p.id}" data-f="ar" value="${esc(p.label.ar)}" placeholder="${lang==='ar'?'عربي':'ערבית'}"><input type="number" min="0" max="100" data-scp="${p.id}" data-f="weight" value="${p.weight}" title="${Math.round(p.weight*100/tot)}%"><label title="🍀"><input type="checkbox" data-scp="${p.id}" data-f="none" ${p.none?'checked':''}>🍀</label><button class="x" data-scpdel="${p.id}">${ic('trash-2','sm')}</button></div>`).join('')}
+     <div class="note" style="margin-bottom:8px">${sc.prizes.map(p=>`${esc(tx(p.label)||'—')}: ${Math.round(p.weight*100/tot)}%`).join(' · ')}</div>
+     <button class="btn sm ghost" data-a="scAddPrize">${ic('plus','sm')}${lang==='ar'?'جائزة جديدة':'פרס חדש'}</button>
+     <h3>${lang==='ar'?'جرّب – اكشط بإصبعك':'נסו בעצמכם – גרדו עם האצבע'}</h3><div class="scr-wrap" style="max-width:360px">${scrCardHtml({id:'demo',scratched:false},'demo')}</div>
+     <button class="btn sm ghost" style="margin-top:8px" data-a="scAgain">${ic('refresh-cw','sm')}${lang==='ar'?'كرت جديد للتجربة':'כרטיס חדש לניסיון'}</button>`;
+    setTimeout(scrInit,0);
   }
   return h+`</div>`;
 }
@@ -2270,6 +2365,18 @@ document.addEventListener('click',async e=>{
   if(d.pkuse||d.pkundo){const c=clientOf(A.client);if(!c)return;
     try{const r=await api('POST',`/admin/${A.biz.slug}/pack-use`,{phone:c.phone,packId:d.pkuse||d.pkundo,undo:!!d.pkundo},A.pin);Object.assign(c,r.client);toast(d.pkundo?t('saved'):t('cardUsed'))}catch(err){toast(errMsg(err.code))}
     render();return}
+  if(d.a==='scGive'){const c=clientOf(A.client);if(!c)return;el.disabled=true;
+    try{const r=await api('POST',`/admin/${A.biz.slug}/scratch-give`,{phone:c.phone},A.pin);Object.assign(c,r.client);toast(lang==='ar'?'الكرت انضاف للزبون 🎟️':'הכרטיס נוסף ללקוח 🎟️')}catch(err){toast(errMsg(err.code))}
+    render();return}
+  if((d.scuse||d.scundo)&&MODE==='admin'){const c=clientOf(A.client);if(!c)return;
+    try{const r=await api('POST',`/admin/${A.biz.slug}/scratch-use`,{phone:c.phone,id:d.scuse||d.scundo,undo:!!d.scundo},A.pin);Object.assign(c,r.client);toast(t('saved'))}catch(err){toast(errMsg(err.code))}
+    render();return}
+  if(d.scuse&&MODE==='card'){const pin=store.sget('tl-pin-'+S.biz.slug);el.disabled=true;
+    try{await api('POST',`/admin/${S.biz.slug}/scratch-use`,{card:KEY,id:d.scuse},pin);toast(t('saved'));const r=await api('GET','/card/'+encodeURIComponent(KEY));CD={...r,tip:CD.tip}}catch(err){toast(errMsg(err.code))}
+    render();return}
+  if(d.a==='scAddPrize'){const sc=A.biz.club.scratch;sc.prizes.push({id:rid().slice(0,5),label:{he:'',ar:''},weight:10});render();saveConfig();return}
+  if(d.scpdel){const sc=A.biz.club.scratch;sc.prizes=sc.prizes.filter(p=>p.id!==d.scpdel);render();saveConfig();return}
+  if(d.a==='scAgain'){render();return}
   if(d.a==='mkCard'){const c=clientOf(A.client);if(!c)return;
     try{const r=await api('POST',`/admin/${A.biz.slug}/card-link`,{phone:c.phone},A.pin);c.card=r.token}catch(err){toast(errMsg(err.code))}
     render();return}
@@ -2307,6 +2414,8 @@ document.addEventListener('input',e=>{
   if(d.tag2){A.biz.tagline[d.tag2]=el.value;saveConfig();return}
   if(d.soc){A.biz.social[d.soc]=el.value.trim();saveConfig();return}
   if(el.id==='colorPick'){A.biz.theme.accent=el.value;applyTheme(A.biz.theme,A.biz.type);saveConfig();return}
+  if(d.scf){const sc=A.biz.club.scratch;if(el.type==='checkbox')sc[d.scf]=el.checked;else sc[d.scf]=Math.max(1,+el.value||1);saveConfig(el.type==='checkbox');return}
+  if(d.scp){const p=A.biz.club.scratch.prizes.find(x=>x.id===d.scp);if(!p)return;if(d.f==='none')p.none=el.checked;else if(d.f==='weight')p.weight=Math.max(0,Math.min(100,+el.value||0));else p.label[d.f]=el.value;saveConfig(el.type==='checkbox');return}
   if(el.id==='clubEvery'){A.biz.club.rewardEvery=Math.max(2,Math.min(50,+el.value||10));saveConfig();return}
 });
 document.addEventListener('change',async e=>{

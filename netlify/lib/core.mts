@@ -21,7 +21,11 @@ export interface Closure { id: string; from: string; to: string; staff: string; 
 export interface Notify { phone: string; lang: "he" | "ar"; onBook: boolean; onCancel: boolean; daily: boolean }
 export interface PColor { id: string; hex: string; name: L; img?: number }
 export interface Product { id: string; name: L; desc: L; price: number; stock: number; icon: string; active: boolean; img?: number; spin?: number; spinN?: number; sizes?: string[]; colors?: PColor[] }
-export interface Club { enabled: boolean; rewardEvery: number; reward: L }
+export interface SPrize { id: string; label: L; weight: number; none?: boolean }
+export interface Scratch { enabled: boolean; every: number; welcome: boolean; days: number; prizes: SPrize[] }
+/** a scratch card a client won; the prize is drawn when the card is given and shown only once it is scratched */
+export interface SCard { id: string; at: number; visit: number; auto?: boolean; pid: string; label: L; none: boolean; scratched: number; used: number; exp: string }
+export interface Club { enabled: boolean; rewardEvery: number; reward: L; scratch?: Scratch }
 /** prepaid package the business sells, e.g. "10 haircuts" */
 export interface Package { id: string; name: L; serviceId: string; count: number; price: number; validDays: number; active: boolean }
 /** a package a client bought; `uses` is the redeem log */
@@ -44,7 +48,7 @@ export interface Client {
   bookings: number; visits: number; noshows: number; cancels: number; spend: number; productSpend: number;
   last: string; visitDates: string[]; services: Record<string, number>;
   notes: string; tags: string[]; birthday: string; rewardsUsed: number;
-  packs?: Pack[]; card?: string; gw?: boolean;
+  packs?: Pack[]; card?: string; gw?: boolean; scratch?: SCard[];
 }
 export interface OrderItem { id: string; name: L; price: number; qty: number; icon: string; opt?: string }
 export interface Order { id: string; code: string; slug: string; items: OrderItem[]; total: number; name: string; phone: string; note: string; status: "new" | "ready" | "picked" | "cancelled"; created: number; lang: "he" | "ar" }
@@ -136,12 +140,73 @@ export const PRESETS: Record<string, { icon: string; name: L; services: PSvc[]; 
 export const TYPE_ACCENT: Record<string, string> = { barber: "#c9a45c", nails: "#d58fa6", beauty: "#c8a27a", cosmetics: "#7fa58b", lashes: "#b07c9e" };
 export const ICONS = ["scissors", "crown", "sparkles", "smile", "wind", "gem", "repeat", "droplet", "hand", "footprints", "flask-conical", "align-justify", "spray-can", "palette", "brush", "package", "star", "heart", "flame", "leaf", "zap", "shield"];
 const safeIcon = (s: any, d = "package") => (ICONS.includes(s) ? s : d);
+export const defaultScratch = (): Scratch => ({ enabled: false, every: 3, welcome: true, days: 60, prizes: [
+  { id: "p10", label: { he: "10% הנחה בביקור הבא", ar: "خصم 10% بالزيارة الجاية" }, weight: 40 },
+  { id: "p20", label: { he: "20% הנחה בביקור הבא", ar: "خصم 20% بالزيارة الجاية" }, weight: 15 },
+  { id: "pgf", label: { he: "מוצר מתנה 🎁", ar: "منتج هدية 🎁" }, weight: 10 },
+  { id: "pfr", label: { he: "טיפול חינם 🎉", ar: "خدمة مجانية 🎉" }, weight: 3 },
+  { id: "pno", label: { he: "בפעם הבאה 🍀", ar: "المرّة الجاية 🍀" }, weight: 32, none: true },
+] });
+function sanitizeScratch(x: any, prev?: Scratch): Scratch {
+  const d = prev || defaultScratch();
+  if (!x || typeof x !== "object") return d;
+  const L30 = (o: any): L => ({ he: String(o?.he || "").slice(0, 40), ar: String(o?.ar || "").slice(0, 40) });
+  const prizes = Array.isArray(x.prizes) ? x.prizes.slice(0, 8).map((p: any) => ({ id: /^[A-Za-z0-9]{3,8}$/.test(p?.id) ? p.id : rid(5), label: L30(p?.label), weight: Math.max(0, Math.min(100, Math.round(+p?.weight || 0))), ...(p?.none ? { none: true } : {}) })) : d.prizes;
+  return { enabled: !!x.enabled, every: Math.max(1, Math.min(50, Math.floor(+x.every || 3))), welcome: x.welcome !== false, days: Math.max(7, Math.min(365, Math.floor(+x.days || 60))), prizes };
+}
+/** draws a prize by weight (server side, so the client cannot pick its own) */
+function drawPrize(prizes: SPrize[]): SPrize | null {
+  const total = prizes.reduce((a, p) => a + Math.max(0, p.weight), 0);
+  if (!total) return null;
+  let r = (crypto.getRandomValues(new Uint32Array(1))[0] / 2 ** 32) * total;
+  for (const p of prizes) { r -= Math.max(0, p.weight); if (r < 0) return p }
+  return prizes[prizes.length - 1];
+}
+export function grantScratch(biz: Biz, c: Client, auto = false): SCard | null {
+  const s = biz.club.scratch; if (!s) return null;
+  const p = drawPrize(s.prizes); if (!p) return null;
+  const card: SCard = { id: rid(8), at: Date.now(), visit: c.visits, auto, pid: p.id, label: { ...p.label }, none: !!p.none, scratched: 0, used: 0, exp: addDays(ilNow().date, s.days) };
+  (c.scratch ||= []).push(card);
+  if (c.scratch.length > 30) c.scratch = c.scratch.slice(-30);
+  return card;
+}
+/** after a visit is marked "arrived": a welcome card on the first visit, then one every N visits */
+export function maybeScratch(biz: Biz, c: Client) {
+  const s = biz.club.scratch;
+  if (!biz.club.enabled || !s?.enabled) return;
+  const v = c.visits;
+  if (!((s.welcome && v === 1) || (v > 0 && v % s.every === 0))) return;
+  if ((c.scratch || []).some(k => k.auto && k.visit === v)) return;
+  grantScratch(biz, c, true);
+}
+export function publicScratch(c: Client, today: string) {
+  return (c.scratch || []).filter(k => (!k.used && k.exp >= today) || (k.used && k.used > Date.now() - 14 * 864e5))
+    .map(k => k.scratched ? { id: k.id, scratched: true, label: k.label, none: k.none, used: k.used, exp: k.exp } : { id: k.id, scratched: false, exp: k.exp });
+}
+export async function scratchReveal(kv: KV, token: string, id: string) {
+  const { c, save } = await cardClient(kv, token);
+  const k = (c.scratch || []).find(x => x.id === id);
+  if (!k) throw new HttpError(404, "not_found");
+  if (!k.scratched) { k.scratched = Date.now(); await save() }
+  return { id: k.id, scratched: true, label: k.label, none: k.none, used: k.used, exp: k.exp };
+}
+export async function adminScratch(kv: KV, biz: Biz, input: any, action: "give" | "use") {
+  let phone = cleanPhone(input.phone);
+  if (input.card && /^[A-Za-z0-9]{10,20}$/.test(String(input.card))) { const idx = await kv.get(`card/${input.card}`, { type: "json" }); if (!idx || idx.slug !== biz.slug) throw new HttpError(404, "not_found"); phone = idx.phone }
+  const items = await getClients(kv, biz.slug), c = items[phone];
+  if (!c) throw new HttpError(404, "not_found");
+  if (action === "give") { if (!grantScratch(biz, c)) throw new HttpError(400, "bad_input"); await ensureCard(kv, biz.slug, c) }
+  else { const k = (c.scratch || []).find(x => x.id === input.id); if (!k) throw new HttpError(404, "not_found"); k.used = input.undo ? 0 : Date.now(); if (!k.scratched) k.scratched = Date.now() }
+  await saveClients(kv, biz.slug, items);
+  return c;
+}
 const defaultClub = (type: string): Club => ({ enabled: true, rewardEvery: 10, reward: { ...(PRESETS[type] || PRESETS.barber).reward } });
 /** fills fields added in later versions so older saved businesses keep working */
 export function normalizeBiz(b: Biz): Biz {
   const p = PRESETS[b.type] || PRESETS.barber;
   if (!Array.isArray(b.products)) b.products = [];
   if (!b.club) b.club = defaultClub(b.type);
+  if (!b.club.scratch) b.club.scratch = defaultScratch();
   if (!b.theme) b.theme = { accent: TYPE_ACCENT[b.type] || "#c9a45c", mode: "dark" };
   if (!b.theme.skin) b.theme.skin = "auto";
   if (!b.social) b.social = { instagram: "", facebook: "", tiktok: "", whatsapp: "", waze: "" };
@@ -432,7 +497,7 @@ export const saveDay = (kv: KV, slug: string, date: string, bookings: Booking[])
 
 export function publicBiz(b: Biz) {
   const { pin, blocked, waPhoneId, owner, notify, paidUntil, ...rest } = b;
-  return { ...rest, live: isLive(b), closed: b.closed.map(c => ({ from: c.from, to: c.to, staff: c.staff })), products: b.products.filter(p => p.active).map(p => ({ ...p, stock: Math.min(p.stock, 10) })) };
+  return { ...rest, club: { ...b.club, scratch: b.club.scratch ? { enabled: b.club.scratch.enabled, every: b.club.scratch.every, welcome: b.club.scratch.welcome, days: b.club.scratch.days, prizes: b.club.scratch.prizes.map(p => ({ id: p.id, label: p.label, weight: 0, ...(p.none ? { none: true } : {}) })) } : undefined }, live: isLive(b), closed: b.closed.map(c => ({ from: c.from, to: c.to, staff: c.staff })), products: b.products.filter(p => p.active).map(p => ({ ...p, stock: Math.min(p.stock, 10) })) };
 }
 export function publicBooking(b: Booking) {
   const { phone, ...rest } = b; return { ...rest, phoneTail: phone.slice(-4) };
@@ -699,7 +764,7 @@ export async function adminSetStatus(kv: KV, env: Env, biz: Biz, date: string, i
   if (!b) throw new HttpError(404, "not_found");
   const prev = b.status;
   b.status = status as Booking["status"];
-  if (prev !== status) await touchClient(kv, biz.slug, b.phone, c => applyStatus(c, b, prev === "confirmed" ? null : prev, status === "confirmed" ? null : status), b.name);
+  if (prev !== status) await touchClient(kv, biz.slug, b.phone, c => { applyStatus(c, b, prev === "confirmed" ? null : prev, status === "confirmed" ? null : status); if (status === "arrived" && prev !== "arrived") maybeScratch(biz, c) }, b.name);
   let message = null;
   if (status === "cancelled" && prev !== "cancelled") {
     (b.history ||= []).push({ type: "cancelled", at: Date.now() });
@@ -717,7 +782,7 @@ export function sanitizeConfig(biz: Biz, c: any): Biz {
   if (Array.isArray(c.products)) out.products = c.products.slice(0, 60).map((p: any) => ({ id: okId(p.id), name: L(p.name), desc: L(p.desc), price: Math.max(0, Math.round(+p.price || 0)), stock: Math.max(0, Math.floor(+p.stock || 0)), icon: safeIcon(p.icon), active: p.active !== false, img: biz.products.find(o => o.id === p.id)?.img || 0, spin: biz.products.find(o => o.id === p.id)?.spin || 0, spinN: biz.products.find(o => o.id === p.id)?.spinN || 0,
     sizes: Array.isArray(p.sizes) ? [...new Set(p.sizes.map((x: any) => String(x || "").trim().slice(0, 8)).filter(Boolean))].slice(0, 10) as string[] : [],
     colors: Array.isArray(p.colors) ? p.colors.slice(0, 8).map((c: any) => { const id = /^[A-Za-z0-9]{3,8}$/.test(c?.id) ? c.id : rid(5); return { id, hex: /^#[0-9a-fA-F]{6}$/.test(c?.hex) ? c.hex.toLowerCase() : "#c9a45c", name: { he: String(c?.name?.he || "").slice(0, 30), ar: String(c?.name?.ar || "").slice(0, 30) }, img: biz.products.find(o => o.id === p.id)?.colors?.find(o => o.id === id)?.img || 0 } }) : [] }));
-  if (c.club) out.club = { enabled: c.club.enabled !== false, rewardEvery: Math.min(50, Math.max(2, Math.floor(+c.club.rewardEvery || 10))), reward: L(c.club.reward) };
+  if (c.club) out.club = { enabled: c.club.enabled !== false, rewardEvery: Math.min(50, Math.max(2, Math.floor(+c.club.rewardEvery || 10))), reward: L(c.club.reward), scratch: c.club.scratch ? sanitizeScratch(c.club.scratch, biz.club.scratch) : biz.club.scratch };
   if (c.theme) out.theme = { accent: /^#[0-9a-fA-F]{6}$/.test(c.theme.accent) ? c.theme.accent.toLowerCase() : out.theme.accent, mode: c.theme.mode === "light" ? "light" : "dark", logoBg: ["light", "dark"].includes(c.theme.logoBg) ? c.theme.logoBg : "", skin: ["auto", "noir", "blush", "luxe", "fresh"].includes(c.theme.skin) ? c.theme.skin : "auto", shop: ["grid", "shelf", "rail"].includes(c.theme.shop) ? c.theme.shop : (out.theme.shop || "shelf") };
   if (c.tagline) out.tagline = L(c.tagline);
   if (c.social) {
@@ -850,6 +915,7 @@ export async function getCard(kv: KV, token: string) {
     biz: publicBiz(biz), today,
     client: { name: c.name, since: c.first, phoneTail: c.phone.slice(-4), visits: c.visits },
     club: clubCard(biz, c),
+    scratch: publicScratch(c, today),
     packs: (c.packs || []).filter(k => packLive(k, today) || k.bought > Date.now() - 90 * 864e5)
       .map(({ id, name, serviceId, total, left, expires, uses, bought }) => ({ id, name, serviceId, total, left, expires, bought, last: uses[uses.length - 1]?.at || 0, live: packLive({ left, expires } as Pack, today) })),
     next: next ? { token: next.id, date: next.date, time: next.time, service: next.serviceName, staffId: next.staffId } : null,

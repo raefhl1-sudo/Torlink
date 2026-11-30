@@ -5,7 +5,7 @@ import {
   changeState, reschedule, cancelByClient, adminBookings, adminSetStatus, sanitizeConfig, adminMessages,
   sendWhatsApp, logMsg, buildBiz, ilNow, addDays, getClients, clubCard, createOrder, adminOrders, adminOrderStatus,
   adminUpdateClient, setLogo, setItemImage, setSpin, getSpin, addGalleryImage, removeGalleryImage, getImage, decodeDataUrl, getReviews, addReview, publicReviews,
-  getInbox, inboxDone, sellPack, redeemPack, cardLink, getCard, cardClient,
+  getInbox, inboxDone, sellPack, redeemPack, cardLink, getCard, cardClient, scratchReveal, adminScratch,
   type KV, type Env, type Booking,
 } from "../lib/core.mts";
 import { gwConfigured, saveUrl, syncPass } from "../lib/gwallet.mts";
@@ -97,6 +97,7 @@ export default async (req: Request, context: Context) => {
       const order = await createOrder(kv, biz, body);
       return json({ order });
     }
+    if (parts[0] === "card" && parts[1] && parts[2] === "scratch" && req.method === "POST") return json({ card: await scratchReveal(kv, parts[1], String(body.id || "")) });
     if (parts[0] === "card" && parts[1] && parts[2] === "google" && req.method === "GET") {
       if (!gwConfigured(env)) throw new HttpError(404, "wallet_off");
       const { biz, c, save } = await cardClient(kv, parts[1]);
@@ -181,6 +182,7 @@ export default async (req: Request, context: Context) => {
         await syncPass(env, biz, client, siteUrl);
         return json({ client });
       }
+      if ((action === "scratch-give" || action === "scratch-use") && req.method === "POST") return json({ client: await adminScratch(kv, biz, body, action === "scratch-give" ? "give" : "use") });
       if (action === "card-link" && req.method === "POST") return json({ token: await cardLink(kv, biz.slug, String(body.phone || "")) });
       if (action === "orders" && req.method === "GET") return json({ orders: await adminOrders(kv, biz.slug, +(url.searchParams.get("months") || 3)) });
       if (action === "order-status" && req.method === "POST") return json({ order: await adminOrderStatus(kv, biz, String(body.id), String(body.status)) });
