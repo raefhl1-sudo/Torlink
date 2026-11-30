@@ -19,7 +19,8 @@ export interface Staff { id: string; name: L; hours?: Hours[] | null }
 export interface Hours { open: boolean; from: string; to: string; bFrom?: string; bTo?: string }
 export interface Closure { id: string; from: string; to: string; staff: string; note: string }
 export interface Notify { phone: string; lang: "he" | "ar"; onBook: boolean; onCancel: boolean; daily: boolean }
-export interface Product { id: string; name: L; desc: L; price: number; stock: number; icon: string; active: boolean; img?: number; spin?: number; spinN?: number }
+export interface PColor { id: string; hex: string; name: L; img?: number }
+export interface Product { id: string; name: L; desc: L; price: number; stock: number; icon: string; active: boolean; img?: number; spin?: number; spinN?: number; sizes?: string[]; colors?: PColor[] }
 export interface Club { enabled: boolean; rewardEvery: number; reward: L }
 /** prepaid package the business sells, e.g. "10 haircuts" */
 export interface Package { id: string; name: L; serviceId: string; count: number; price: number; validDays: number; active: boolean }
@@ -34,7 +35,7 @@ export interface Biz {
   status: "pending" | "active" | "suspended"; paidUntil: string; plan: string; owner: { name: string; phone: string };
   closed: Closure[]; notify: Notify; packages: Package[];
 }
-export interface Theme { accent: string; mode: "dark" | "light"; logoBg?: "light" | "dark" | ""; skin?: string }
+export interface Theme { accent: string; mode: "dark" | "light"; logoBg?: "light" | "dark" | ""; skin?: string; shop?: string }
 export interface Social { instagram: string; facebook: string; tiktok: string; whatsapp: string; waze: string }
 export interface Review { id: string; name: string; stars: number; text: string; at: number; service: L; reply?: string }
 /** Customer-club record, kept up to date as bookings/orders change status */
@@ -45,7 +46,7 @@ export interface Client {
   notes: string; tags: string[]; birthday: string; rewardsUsed: number;
   packs?: Pack[]; card?: string; gw?: boolean;
 }
-export interface OrderItem { id: string; name: L; price: number; qty: number; icon: string }
+export interface OrderItem { id: string; name: L; price: number; qty: number; icon: string; opt?: string }
 export interface Order { id: string; code: string; slug: string; items: OrderItem[]; total: number; name: string; phone: string; note: string; status: "new" | "ready" | "picked" | "cancelled"; created: number; lang: "he" | "ar" }
 export interface Booking {
   id: string; slug: string; date: string; time: string; dur: number;
@@ -298,9 +299,10 @@ export async function removeGalleryImage(kv: KV, biz: Biz, id: string) {
 }
 /** photo of a product (kind "p") or service (kind "s"); best as a transparent PNG cut-out for the 3D catalog */
 export async function setItemImage(kv: KV, biz: Biz, kind: string, id: string, dataUrl: string) {
-  const list: (Product | Service)[] = kind === "p" ? biz.products : kind === "s" ? biz.services : [];
-  const it = list.find(x => x.id === id);
-  if (!it) throw new HttpError(404, "not_found");
+  let it: { img?: number } | undefined;
+  if (kind === "c") { const [pid, cid] = id.split("-"); it = biz.products.find(x => x.id === pid)?.colors?.find(c => c.id === cid) }
+  else { const list: (Product | Service)[] = kind === "p" ? biz.products : kind === "s" ? biz.services : []; it = list.find(x => x.id === id) }
+  if (!it || !/^[A-Za-z0-9-]{3,22}$/.test(id)) throw new HttpError(404, "not_found");
   const key = `media/${biz.slug}/${kind}/${id}`;
   if (dataUrl === "") { await kv.delete(key); it.img = 0 }
   else {
@@ -326,7 +328,7 @@ export async function getSpin(kv: KV, slug: string, id: string) {
   return (await kv.get(`media/${slug}/r/${id}`, { type: "json" }))?.frames || null;
 }
 export async function getImage(kv: KV, slug: string, which: string): Promise<string | null> {
-  if (!/^(logo|g\/[A-Za-z0-9]{6,14}|[ps]\/[A-Za-z0-9]{3,12})$/.test(which)) return null;
+  if (!/^(logo|g\/[A-Za-z0-9]{6,14}|[ps]\/[A-Za-z0-9]{3,12}|c\/[A-Za-z0-9]{3,12}-[A-Za-z0-9]{3,8})$/.test(which)) return null;
   return (await kv.get(`media/${slug}/${which}`, { type: "json" }))?.src || null;
 }
 export function decodeDataUrl(src: string) {
@@ -366,12 +368,18 @@ export async function createOrder(kv: KV, biz: Biz, input: any) {
   if (!/^05\d{8}$/.test(phone)) throw new HttpError(400, "bad_phone");
   if (!Array.isArray(input.items) || !input.items.length) throw new HttpError(400, "empty_cart");
   const items: OrderItem[] = [];
+  const used: Record<string, number> = {};
+  const ol = input.lang === "ar" ? "ar" : "he";
   for (const it of input.items.slice(0, 30)) {
     const p = biz.products.find(x => x.id === it.id && x.active);
     const qty = Math.max(1, Math.min(20, Math.floor(+it.qty || 1)));
     if (!p) throw new HttpError(400, "bad_product");
-    if (p.stock < qty) throw new HttpError(409, "out_of_stock");
-    items.push({ id: p.id, name: { ...p.name }, price: p.price, qty, icon: p.icon });
+    used[p.id] = (used[p.id] || 0) + qty;
+    if (p.stock < used[p.id]) throw new HttpError(409, "out_of_stock");
+    const opts: string[] = [];
+    if (p.sizes?.length) { const sz = String(it.size || ""); if (!p.sizes.includes(sz)) throw new HttpError(400, "bad_product"); opts.push(sz) }
+    if (p.colors?.length) { const c = p.colors.find(x => x.id === it.color); if (!c) throw new HttpError(400, "bad_product"); opts.push(c.name[ol] || c.name.he || c.name.ar || c.hex) }
+    items.push({ id: p.id, name: { ...p.name }, price: p.price, qty, icon: p.icon, ...(opts.length ? { opt: opts.join(" · ") } : {}) });
   }
   items.forEach(it => { biz.products.find(x => x.id === it.id)!.stock -= it.qty });
   await saveBiz(kv, biz);
@@ -706,9 +714,11 @@ export function sanitizeConfig(biz: Biz, c: any): Biz {
   if (c.name) out.name = L(c.name);
   const okId = (id: any) => /^[A-Za-z0-9]{3,12}$/.test(id) ? id : rid(6);
   if (Array.isArray(c.services) && c.services.length) out.services = c.services.slice(0, 40).map((s: any) => ({ id: okId(s.id), name: L(s.name), dur: Math.min(480, Math.max(5, Math.round(+s.dur / 5) * 5 || 30)), price: Math.max(0, Math.round(+s.price || 0)), icon: safeIcon(s.icon, "scissors"), img: biz.services.find(o => o.id === s.id)?.img || 0 }));
-  if (Array.isArray(c.products)) out.products = c.products.slice(0, 60).map((p: any) => ({ id: okId(p.id), name: L(p.name), desc: L(p.desc), price: Math.max(0, Math.round(+p.price || 0)), stock: Math.max(0, Math.floor(+p.stock || 0)), icon: safeIcon(p.icon), active: p.active !== false, img: biz.products.find(o => o.id === p.id)?.img || 0, spin: biz.products.find(o => o.id === p.id)?.spin || 0, spinN: biz.products.find(o => o.id === p.id)?.spinN || 0 }));
+  if (Array.isArray(c.products)) out.products = c.products.slice(0, 60).map((p: any) => ({ id: okId(p.id), name: L(p.name), desc: L(p.desc), price: Math.max(0, Math.round(+p.price || 0)), stock: Math.max(0, Math.floor(+p.stock || 0)), icon: safeIcon(p.icon), active: p.active !== false, img: biz.products.find(o => o.id === p.id)?.img || 0, spin: biz.products.find(o => o.id === p.id)?.spin || 0, spinN: biz.products.find(o => o.id === p.id)?.spinN || 0,
+    sizes: Array.isArray(p.sizes) ? [...new Set(p.sizes.map((x: any) => String(x || "").trim().slice(0, 8)).filter(Boolean))].slice(0, 10) as string[] : [],
+    colors: Array.isArray(p.colors) ? p.colors.slice(0, 8).map((c: any) => { const id = /^[A-Za-z0-9]{3,8}$/.test(c?.id) ? c.id : rid(5); return { id, hex: /^#[0-9a-fA-F]{6}$/.test(c?.hex) ? c.hex.toLowerCase() : "#c9a45c", name: { he: String(c?.name?.he || "").slice(0, 30), ar: String(c?.name?.ar || "").slice(0, 30) }, img: biz.products.find(o => o.id === p.id)?.colors?.find(o => o.id === id)?.img || 0 } }) : [] }));
   if (c.club) out.club = { enabled: c.club.enabled !== false, rewardEvery: Math.min(50, Math.max(2, Math.floor(+c.club.rewardEvery || 10))), reward: L(c.club.reward) };
-  if (c.theme) out.theme = { accent: /^#[0-9a-fA-F]{6}$/.test(c.theme.accent) ? c.theme.accent.toLowerCase() : out.theme.accent, mode: c.theme.mode === "light" ? "light" : "dark", logoBg: ["light", "dark"].includes(c.theme.logoBg) ? c.theme.logoBg : "", skin: ["auto", "noir", "blush", "luxe", "fresh"].includes(c.theme.skin) ? c.theme.skin : "auto" };
+  if (c.theme) out.theme = { accent: /^#[0-9a-fA-F]{6}$/.test(c.theme.accent) ? c.theme.accent.toLowerCase() : out.theme.accent, mode: c.theme.mode === "light" ? "light" : "dark", logoBg: ["light", "dark"].includes(c.theme.logoBg) ? c.theme.logoBg : "", skin: ["auto", "noir", "blush", "luxe", "fresh"].includes(c.theme.skin) ? c.theme.skin : "auto", shop: ["grid", "shelf", "rail"].includes(c.theme.shop) ? c.theme.shop : (out.theme.shop || "shelf") };
   if (c.tagline) out.tagline = L(c.tagline);
   if (c.social) {
     // keep only plain https links / handles; anything else is dropped
