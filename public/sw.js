@@ -1,7 +1,7 @@
 /* TorLink app shell: business, booking and admin pages open instantly from the phone,
    and the newest version is fetched in the background for the next visit. Data (/api) is never cached here,
    except images whose address carries a version (?v=), which never change. */
-const SHELL = "tl-shell-v1", ASSETS = "tl-assets-v1";
+const SHELL = "tl-shell-v2", ASSETS = "tl-assets-v1";
 const APP = /^\/(b|admin|c|m)\/[^/]+\/?$/;
 self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(SHELL).then(c => c.add(new Request("/index.html", { cache: "reload" }))).catch(() => {})) });
 self.addEventListener("activate", e => e.waitUntil((async () => {
@@ -9,17 +9,21 @@ self.addEventListener("activate", e => e.waitUntil((async () => {
   await self.clients.claim();
 })()));
 async function shell(event) {
+  // network first, so a new version shows up right away; the saved copy is used only when the network is slow (1.5s) or offline
   const cache = await caches.open(SHELL), hit = await cache.match("/index.html");
   const fresh = fetch("/index.html", { cache: "no-cache" }).then(async r => {
     if (r.ok) {
       const old = hit ? await hit.clone().text() : "", txt = await r.clone().text();
       await cache.put("/index.html", r.clone());
-      if (hit && old !== txt) for (const c of await self.clients.matchAll({ type: "window" })) c.postMessage({ type: "tl-updated" });
+      if (hit && old !== txt && late) for (const c of await self.clients.matchAll({ type: "window" })) c.postMessage({ type: "tl-updated" });
     }
     return r;
   }).catch(() => null);
-  if (hit) { event.waitUntil(fresh); return hit }
-  return (await fresh) || Response.error();
+  let late = false;
+  if (!hit) return (await fresh) || Response.error();
+  const r = await Promise.race([fresh, new Promise(ok => setTimeout(() => ok("slow"), 1500))]);
+  if (r && r !== "slow" && r.ok) return r;
+  late = true; event.waitUntil(fresh); return hit;
 }
 self.addEventListener("fetch", event => {
   const req = event.request;
