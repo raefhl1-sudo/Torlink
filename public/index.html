@@ -3,8 +3,8 @@
 <head>
 <link rel="icon" href="/icon-192.png">
 <script>/* business pages get the business's own app name + icon from the first byte, before iOS/Android read them */
-(function(){var m=location.pathname.match(/^\/b\/([a-z0-9-]{2,40})\/?$/i),s=m?m[1].toLowerCase():'';
-document.write(s?'<link rel="manifest" id="mf" href="/api/manifest/'+s+'"><link rel="apple-touch-icon" id="ati" href="/api/img/'+s+'/logo">'
+(function(){var m=location.pathname.match(/^\/(b|admin)\/([a-z0-9-]{2,40})\/?$/i),s=m?m[2].toLowerCase():'',ad=!!m&&m[1].toLowerCase()==='admin';
+document.write(s?'<link rel="manifest" id="mf" href="/api/manifest/'+s+(ad?'?admin=1':'')+'"><link rel="apple-touch-icon" id="ati" href="/api/img/'+s+'/logo">'
  :'<link rel="manifest" id="mf" href="/manifest.webmanifest"><link rel="apple-touch-icon" id="ati" href="/apple-touch-icon.png">');
 if(s)window.__bizP=fetch('/api/biz/'+s).then(function(r){return r.ok?r.json():null}).catch(function(){return null})})();</script>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" id="amt" content="TorLink"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -2912,7 +2912,12 @@ if(PREVIEW){
 async function boot(){
   render();
   try{
-    if(MODE==='admin'){const p=store.sget('tl-pin-'+KEY);if(p)login(p);else render();return}
+    if(MODE==='admin'){
+      const p=store.sget('tl-pin-'+KEY);if(p)login(p);else render();
+      if(!PREVIEW){const pre=window.__bizP?await window.__bizP:null;window.__bizP=null;const pb=pre?.biz;
+        if(pb){const am=document.getElementById('amt');if(am)am.content=tx(pb.name).slice(0,20);document.title=tx(pb.name)+' · '+LL('ניהול','إدارة');
+          if(pb.logoV){if(!S.biz)S.biz=pb;setLink('ati','/api/img/'+pb.slug+'/logo?v='+pb.logoV);const ob=S.biz;S.biz=pb;makeBizIcon();S.biz=ob}}}
+      return}
     if(MODE==='join'){const r=await api('GET','/platform');J.plans=r.plans;J.payInfo=r.payInfo;J.contact=r.contact;J.plan=J.plan||r.plans[r.plans.length-1].id;render();return}
     if(MODE==='super'){if(SU.key)suLoad();else render();return}
     if(MODE==='card'){
