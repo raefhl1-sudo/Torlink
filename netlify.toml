@@ -75,3 +75,14 @@
   for = "/manifest.webmanifest"
   [headers.values]
     Cache-Control = "public, max-age=86400"
+
+# browsers ask for these by default; serve the real icons instead of a 404
+[[redirects]]
+  from = "/favicon.ico"
+  to = "/icon-192.png"
+  status = 200
+
+[[redirects]]
+  from = "/apple-touch-icon-precomposed.png"
+  to = "/apple-touch-icon.png"
+  status = 200

@@ -2,7 +2,7 @@ import type { Config, Context } from "@netlify/functions";
 import { getStore } from "@netlify/blobs";
 import {
   HttpError, getBiz, ensureDemo, ensureSeed, DEMOS, saveBiz, getDay, publicBiz, publicBooking, slotsFor, createBooking, findByToken,
-  changeState, reschedule, cancelByClient, adminBookings, adminSetStatus, sanitizeConfig, adminMessages,
+  changeState, reschedule, cancelByClient, adminBookings, adminSetStatus, adminApprove, sanitizeConfig, adminMessages,
   sendWhatsApp, logMsg, buildBiz, ilNow, addDays, getClients, clubCard, createOrder, adminOrders, adminOrderStatus,
   adminUpdateClient, setLogo, setItemImage, setSpin, getSpin, addGalleryImage, removeGalleryImage, getImage, decodeDataUrl, getReviews, addReview, publicReviews,
   getInbox, inboxDone, sellPack, redeemPack, cardLink, getCard, cardClient, scratchReveal, adminScratch,
@@ -91,7 +91,7 @@ export default async (req: Request, context: Context) => {
     if (parts[0] === "book" && req.method === "POST") {
       const biz = await getBiz(kv, String(body.slug || ""));
       if (!biz) return json({ error: "not_found" }, 404);
-      return json(await createBooking(kv, env, biz, body, siteUrl));
+      return json(await createBooking(kv, env, biz, { ...body, via: "web" }, siteUrl));
     }
     if (parts[0] === "order" && req.method === "POST") {
       const biz = await getBiz(kv, String(body.slug || ""));
@@ -162,6 +162,7 @@ export default async (req: Request, context: Context) => {
         const to = url.searchParams.get("to") || addDays(today, 14);
         return json({ bookings: await adminBookings(kv, biz.slug, from, to) });
       }
+      if (action === "approve" && req.method === "POST") return json(await adminApprove(kv, env, biz, String(body.date), String(body.id), siteUrl));
       if (action === "status" && req.method === "POST")
         return json(await adminSetStatus(kv, env, biz, String(body.date), String(body.id), String(body.status), siteUrl));
       if (action === "logo" && req.method === "PUT") return json({ biz: await setLogo(kv, biz, String(body.src ?? "")) });

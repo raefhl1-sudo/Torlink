@@ -40,6 +40,8 @@ export interface Biz {
   closed: Closure[]; notify: Notify; packages: Package[];
   /** owner switches: false = online booking paused / shop closed (undefined = on) */
   bookOn?: boolean; shopOn?: boolean;
+  /** "approve" = a first booking from a number that never visited waits for the owner's OK; maxOpen = upcoming bookings allowed per phone */
+  verify?: "off" | "approve"; maxOpen?: number;
 }
 export interface Theme { accent: string; mode: "dark" | "light"; logoBg?: "light" | "dark" | ""; skin?: string; shop?: string }
 export interface Social { instagram: string; facebook: string; tiktok: string; whatsapp: string; waze: string }
@@ -58,7 +60,7 @@ export interface Booking {
   id: string; slug: string; date: string; time: string; dur: number;
   serviceId: string; serviceName: L; staffId: string; name: string; phone: string; price: number;
   status: "confirmed" | "arrived" | "noshow" | "cancelled"; lang: "he" | "ar";
-  created: number; reminderSent?: boolean; history?: { type: string; at: number }[];
+  created: number; reminderSent?: boolean; pending?: boolean; history?: { type: string; at: number }[];
 }
 export type MsgType = "confirm" | "reminder" | "changed" | "cancelled" | "owner" | "daily";
 export interface MsgLog { id: string; at: number; type: MsgType; bookingId: string; name: string; phone: string; status: "sent" | "demo" | "failed"; text: string; error?: string }
@@ -292,21 +294,24 @@ export const SEEDS: Record<string, { type: string; name: L; staff: L; pinEnv: st
 /** one time only: give a seeded business its logo and colour (the owner can change both later) */
 async function seedLook(kv: KV, env: Env, b: Biz) {
   const s = SEEDS[b.slug], v = (b as any).seedLook || 0;
-  if (!s?.logo || v >= 2) return b;
-  (b as any).seedLook = 2;
+  if (!s?.logo || v >= 3) return b;
+  (b as any).seedLook = 3;
   try {
-    if (!b.logoV || v === 1) {
+    // v2 stored a heavy 200 KB logo; swap it for the light one unless the owner has uploaded their own since
+    let swap = !b.logoV || v === 1;
+    if (!swap && v === 2) { const cur = await kv.get(`media/${b.slug}/logo`, { type: "json" }); swap = String(cur?.src || "").length === 22 + Math.ceil(199789 / 3) * 4 }
+    if (swap) {
       const r = await fetch((env("PUBLIC_URL") || "https://torlink.app") + s.logo);
       if (r.ok) { const buf = Buffer.from(await r.arrayBuffer()); await kv.setJSON(`media/${b.slug}/logo`, { src: "data:image/png;base64," + buf.toString("base64") }); b.logoV = Date.now() }
     }
-    b.theme = { ...b.theme, ...(s.accent && !v ? { accent: s.accent } : {}), logoBg: "light" };
+    if (v < 2) b.theme = { ...b.theme, ...(s.accent && !v ? { accent: s.accent } : {}), logoBg: "light" };
   } catch (e) { console.error("seedLook", e) }
   await kv.setJSON(`biz/${b.slug}`, b);
   return b;
 }
 export async function ensureSeed(kv: KV, env: Env, slug: string) {
   const b0 = await getBiz(kv, slug);
-  if (b0 && SEEDS[slug] && ((b0 as any).seedLook || 0) < 2) return seedLook(kv, env, b0);
+  if (b0 && SEEDS[slug] && ((b0 as any).seedLook || 0) < 3) return seedLook(kv, env, b0);
   if (b0 || !SEEDS[slug]) return b0;
   const s = SEEDS[slug], pin = String(env(s.pinEnv) || "");
   if (!/^\d{4,8}$/.test(pin)) return null;
@@ -692,8 +697,15 @@ export async function createBooking(kv: KV, env: Env, biz: Biz, input: any, site
   if (!name) throw new HttpError(400, "bad_name");
   if (!/^05\d{8}$/.test(phone)) throw new HttpError(400, "bad_phone");
   if (biz.blocked.includes(phone)) throw new HttpError(403, "blocked");
+  // a hidden field that people never see; form-filling bots do
+  if (input.hp) throw new HttpError(400, "bad_input");
   const today = ilNow().date;
   if (input.date < today || input.date > addDays(today, 60)) throw new HttpError(400, "bad_time");
+  {
+    const nowMin = ilNow().min;
+    const open = (await clientBookings(kv, biz.slug, phone)).filter(x => x.status === "confirmed" && (x.date > today || x.date === today && toMin(x.time) >= nowMin)).length;
+    if (open >= (biz.maxOpen || 2)) throw new HttpError(429, "too_many");
+  }
   const day = await getDay(kv, biz.slug, input.date);
   const free = slotsFor(biz, day, input.date, svc.dur, input.staffId || "any");
   const slot = free.find(s => s.time === input.time && (!input.staffId || input.staffId === "any" || s.staffId === input.staffId));
@@ -703,13 +715,14 @@ export async function createBooking(kv: KV, env: Env, biz: Biz, input: any, site
     serviceId: svc.id, serviceName: { ...svc.name }, staffId: slot.staffId, name, phone, price: svc.price,
     status: "confirmed", lang: input.lang === "ar" ? "ar" : "he", created: Date.now(), history: [{ type: "confirm", at: Date.now() }],
   };
+  const c = await touchClient(kv, biz.slug, phone, c => { c.bookings++; if (!c.name) c.name = name }, name, b.lang);
+  if (biz.verify === "approve" && !c.visits) b.pending = true;
   day.push(b);
   await saveDay(kv, biz.slug, b.date, day);
   await kv.setJSON(`tok/${b.id}`, { slug: biz.slug, date: b.date });
   await indexBooking(kv, biz.slug, phone, b.id);
-  const c = await touchClient(kv, biz.slug, phone, c => { c.bookings++; if (!c.name) c.name = name }, name, b.lang);
-  // the WhatsApp bot answers inside the open chat itself, so no template is needed
-  const message = input.via === "bot" ? null : await notify(kv, env, b, biz, "confirm", siteUrl, fetchImpl);
+  // the WhatsApp bot answers inside the open chat itself, so no template is needed; a pending booking is confirmed to the client only once the owner approves it
+  const message = input.via === "bot" || b.pending ? null : await notify(kv, env, b, biz, "confirm", siteUrl, fetchImpl);
   await notifyOwner(kv, env, biz, "new", b, fetchImpl);
   return { booking: publicBooking(b), message, club: clubCard(biz, c) };
 }
@@ -792,6 +805,17 @@ export async function adminBookings(kv: KV, slug: string, from: string, to: stri
   const days = await Promise.all(dates.map(d => getDay(kv, slug, d)));
   return days.flat();
 }
+/** owner approves a booking that was waiting for approval: the client now gets the normal confirmation */
+export async function adminApprove(kv: KV, env: Env, biz: Biz, date: string, id: string, siteUrl: string, fetchImpl?: typeof fetch) {
+  const day = await getDay(kv, biz.slug, date);
+  const b = day.find(x => x.id === id);
+  if (!b) throw new HttpError(404, "not_found");
+  if (!b.pending) return { booking: b, message: null };
+  b.pending = false; (b.history ||= []).push({ type: "approved", at: Date.now() });
+  await saveDay(kv, biz.slug, date, day);
+  const message = b.status === "confirmed" ? await notify(kv, env, b, biz, "confirm", siteUrl, fetchImpl) : null;
+  return { booking: b, message };
+}
 export async function adminSetStatus(kv: KV, env: Env, biz: Biz, date: string, id: string, status: string, siteUrl: string, fetchImpl?: typeof fetch) {
   if (!["confirmed", "arrived", "noshow", "cancelled"].includes(status)) throw new HttpError(400, "bad_status");
   const day = await getDay(kv, biz.slug, date);
@@ -845,6 +869,8 @@ export function sanitizeConfig(biz: Biz, c: any): Biz {
   if (typeof c.pin === "string" && /^\d{4,8}$/.test(c.pin)) out.pin = c.pin;
   if (typeof c.bookOn === "boolean") out.bookOn = c.bookOn;
   if (typeof c.shopOn === "boolean") out.shopOn = c.shopOn;
+  if (c.verify === "approve" || c.verify === "off") out.verify = c.verify;
+  if (c.maxOpen != null) out.maxOpen = Math.min(5, Math.max(1, Math.round(+c.maxOpen) || 2));
   return out;
 }
 export async function adminUpdateClient(kv: KV, slug: string, input: any) {
@@ -996,7 +1022,7 @@ export async function runReminders(kv: KV, env: Env, siteUrl: string, nowTs = Da
     if (now.hour >= remindHour) {
       let changed = false;
       for (const b of day) {
-        if (b.status !== "confirmed" || b.reminderSent) continue;
+        if (b.status !== "confirmed" || b.reminderSent || b.pending) continue;
         b.reminderSent = true; changed = true;
         if (nowTs - b.created < 3 * 3600e3) continue; // just booked — the confirmation is enough
         const m = await sendWhatsApp(env, b, biz, "reminder", siteUrl, fetchImpl);
