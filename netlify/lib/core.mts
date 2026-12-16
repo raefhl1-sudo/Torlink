@@ -283,6 +283,21 @@ export async function getBiz(kv: KV, slug: string): Promise<Biz | null> {
 }
 /** one live demo per industry: /b/demo, /b/demo-nails, /b/demo-beauty, /b/demo-cosmetics, /b/demo-lashes */
 export const DEMOS: Record<string, string> = { demo: "barber", "demo-nails": "nails", "demo-beauty": "beauty", "demo-cosmetics": "cosmetics", "demo-lashes": "lashes" };
+/** real pilot businesses created on first visit; the PIN comes from a secret env var, never from the code */
+export const SEEDS: Record<string, { type: string; name: L; staff: L; pinEnv: string }> = {
+  ayah: { type: "nails", name: { he: "AYAH Nails Studio", ar: "آية – ستوديو أظافر" }, staff: { he: "איה", ar: "آية" }, pinEnv: "AYAH_PIN" },
+};
+export async function ensureSeed(kv: KV, env: Env, slug: string) {
+  const b0 = await getBiz(kv, slug);
+  if (b0 || !SEEDS[slug]) return b0;
+  const s = SEEDS[slug], pin = String(env(s.pinEnv) || "");
+  if (!/^\d{4,8}$/.test(pin)) return null;
+  const b = buildBiz(slug, s.type, pin, { ...s.name });
+  if (b.staff[0]) b.staff[0].name = { ...s.staff };
+  b.status = "active";
+  await kv.setJSON(`biz/${slug}`, b);
+  return b;
+}
 export async function ensureDemo(kv: KV, env: Env, slug = "demo") {
   if (!DEMOS[slug]) slug = "demo";
   let b = await getBiz(kv, slug);
