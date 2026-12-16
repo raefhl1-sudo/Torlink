@@ -33,4 +33,8 @@ export default async (req: Request, context: Context) => {
   return new Response(html, { status: page.status, headers });
 };
 
-export const config = { path: "/b/*" };
+// runs only for link-preview crawlers; people never pass through this function
+export const config = {
+  path: "/b/*",
+  header: { "user-agent": "(WhatsApp|facebookexternalhit|Facebot|Twitterbot|TelegramBot|Slackbot|LinkedInBot|Discordbot|SkypeUriPreview|Googlebot|bingbot|Applebot|Pinterest|vkShare|redditbot|Embedly|Snapchat|Instagram|Viber)" },
+};

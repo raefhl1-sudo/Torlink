@@ -706,6 +706,29 @@ body.light .opt:hover,body.light .card{box-shadow:0 1px 2px rgba(0,0,0,.04)}
 .pdfs{position:fixed;inset:0;z-index:80;background:rgba(10,8,10,.45);backdrop-filter:blur(4px);display:flex;align-items:flex-end;justify-content:center;animation:pgIn .25s ease both}
 .pdfs-in{background:var(--card);color:var(--ink);width:100%;max-width:440px;border-radius:26px 26px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));text-align:center;box-shadow:0 -20px 50px -20px rgba(0,0,0,.4)}
 .pdfs-in .okc{margin:0 auto}
+/* business header 2.0: cover, overlapping logo, status pills, quick actions */
+.hx{position:relative;margin:14px 0 16px;border-radius:30px;overflow:hidden;background:var(--card);box-shadow:var(--sh2,0 20px 40px -24px rgba(0,0,0,.4));border:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+.hx-cover{position:relative;height:150px;overflow:hidden;background:radial-gradient(120% 140% at 100% 0%,color-mix(in srgb,var(--gold) 70%,#fff) 0,transparent 55%),radial-gradient(100% 120% at 0% 100%,color-mix(in srgb,var(--gold) 45%,#000),transparent 70%),linear-gradient(135deg,color-mix(in srgb,var(--gold) 80%,#000),color-mix(in srgb,var(--gold) 35%,#000))}
+.hx-cover img{width:100%;height:100%;object-fit:cover;display:block}
+.hx-cover i{position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(0,0,0,.28)),repeating-linear-gradient(115deg,rgba(255,255,255,.06) 0 2px,transparent 2px 22px)}
+.hx-cover:has(img) i{background:linear-gradient(180deg,rgba(0,0,0,.05) 30%,rgba(0,0,0,.35))}
+.hx-body{padding:0 20px 20px;text-align:center;display:flex;flex-direction:column;align-items:center}
+.hx .logo.hx-logo{width:104px;height:104px;margin-top:-56px;border:0;background:#fff;box-shadow:0 0 0 5px var(--card),0 18px 36px -14px rgba(0,0,0,.45);position:relative}
+.hx h1{margin:12px 0 0;font-size:28px;line-height:1.15;font-weight:800;letter-spacing:-.025em}
+.hx .tagline{margin-top:4px;font-size:15px}
+.hx-meta{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:12px}
+.hx-p{display:inline-flex;align-items:center;gap:6px;background:var(--card2);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-radius:999px;padding:5px 11px;font-size:12.5px;color:var(--muted)}
+.hx-p b{color:var(--ink)}.hx-p .ic{color:var(--gold2)}.hx-p.ok{color:var(--ok)}.hx-p.off{color:var(--red)}
+.hx-acts{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 4px;margin-top:16px}
+.hx-a{display:flex;flex-direction:column;align-items:center;gap:5px;text-decoration:none;color:var(--ink);background:none;border:0;padding:0;width:58px;flex:none}
+.hx-a span{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--gold-soft);color:var(--gold2);transition:transform .15s}
+.hx-a:active span{transform:scale(.92)}.hx-a small{font-size:11.5px;color:var(--muted);font-weight:600}
+.a2h.slim{padding:9px 12px;gap:10px;border-radius:16px}.a2h.slim .ai{width:36px;height:36px;border-radius:10px}.a2h.slim small{display:none}.a2h.slim b{font-size:13.5px;font-weight:700}
+.bz-info .bh{display:flex;justify-content:space-between;padding:9px 2px;border-bottom:1px solid var(--line);font-size:14px}
+.bz-info .bh:last-of-type{border-bottom:0}.bz-info .bh.td{color:var(--gold2);font-weight:700}.bz-info .bh em{font-style:normal;font-size:11px;background:var(--gold-soft);padding:1px 7px;border-radius:999px;margin-inline-start:6px}
+.bh-addr{display:flex;align-items:center;gap:8px;margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--card2);text-decoration:none;color:var(--ink);font-size:14px}.bh-addr span{flex:1}.bh-addr .ic:last-child{color:var(--gold2)}
+.opt .pr{background:var(--gold-soft);padding:5px 11px;border-radius:999px;font-size:14.5px}
+.upd{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:70;display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:11px 18px;background:var(--ink);color:var(--bg);font-weight:700;box-shadow:0 14px 30px -12px rgba(0,0,0,.5)}
 /* ===== TorLink 2.0 — one modern, premium design language for every business ===== */
 html body,html body[data-skin]{--display:'Heebo','Cairo',system-ui,sans-serif;--dw:800;--r:22px;
  --sh1:0 1px 2px rgba(16,12,8,.05),0 8px 24px -14px rgba(16,12,8,.22);--sh2:0 2px 6px rgba(16,12,8,.06),0 28px 56px -28px rgba(16,12,8,.42);--ease:cubic-bezier(.2,.8,.2,1)}
@@ -1151,16 +1174,26 @@ const stf=id=>S.biz.staff.find(x=>x.id===id);
 const spin='<div class="spin"></div>';
 const emptyBox=(icn,txt)=>`<div class="empty">${ic(icn)}${txt}</div>`;
 function hero(){
-  const B=S.biz,soc=socialLinks(B);
+  const B=S.biz,soc=socialLinks(B),G=B.gallery||[];
   const h={...B.hours[wd(S.today)]};if(!openOn(S.today))h.open=false;
-  return `<header class="hero"><div class="pole ${B.type==='barber'?'':'accent'}"></div><div class="hero-in">${logoHtml(B)}<div style="min-width:0">
-    <h1>${esc(tx(B.name))}</h1>${tx(B.tagline)?`<div class="tagline">${esc(tx(B.tagline))}</div>`:''}<div class="meta">
-    ${B.rating?.count?`<span class="rating">${ic('star','sm fill')}${B.rating.avg.toFixed(1)} <span class="note">(${B.rating.count})</span></span>`:''}
-    <span><i class="dot ${h.open?'':'off'}"></i>${h.open?`${t('openToday')} <b dir="ltr">${h.from}–${h.to}</b>`:t('closedToday')}</span>
-    ${B.address?`<span>${ic('map-pin','sm')}${esc(B.address)}</span>`:''}</div></div></div>
-    ${soc.length?`<div class="socials">${soc.map(([i,u,l])=>`<a class="soc" href="${esc(u)}" target="_blank" rel="noopener" title="${esc(l)}" aria-label="${esc(l)}">${ic(i)}</a>`).join('')}</div>`:''}</header>`;
+  const lbl={phone:LL('חיוג','اتصال'),'message-circle':'WhatsApp',navigation:LL('ניווט','تنقّل'),instagram:'Instagram',facebook:'Facebook',video:'TikTok'};
+  const acts=soc.map(([i,u,l])=>`<a class="hx-a" href="${esc(u)}" ${i==='phone'?'':'target="_blank" rel="noopener"'} aria-label="${esc(l)}"><span>${ic(i)}</span><small>${lbl[i]||esc(l)}</small></a>`).join('')+
+    `<button class="hx-a" data-a="bizShare"><span>${ic('share')}</span><small>${LL('שיתוף','مشاركة')}</small></button>`;
+  return `<header class="hx">
+    <div class="hx-cover">${G.length?img(B.slug,'g/'+G[0],1):''}<i></i></div>
+    <div class="hx-body">${logoHtml(B,'hx-logo')}
+     <h1>${esc(tx(B.name))}</h1>${tx(B.tagline)?`<div class="tagline">${esc(tx(B.tagline))}</div>`:''}
+     <div class="hx-meta"><span class="hx-p ${h.open?'ok':'off'}"><i class="dot ${h.open?'':'off'}"></i>${h.open?`${t('openToday')} <b dir="ltr">${h.from}–${h.to}</b>`:t('closedToday')}</span>
+      ${B.rating?.count?`<span class="hx-p">${ic('star','sm fill')}<b>${B.rating.avg.toFixed(1)}</b> <span class="note">(${B.rating.count})</span></span>`:''}
+      ${B.address?`<span class="hx-p">${ic('map-pin','sm')}${esc(B.address)}</span>`:''}</div>
+     <div class="hx-acts">${acts}</div></div></header>`;
 }
-
+/** opening hours for the week, today highlighted, under the services */
+function infoHtml(){
+  const B=S.biz,td=wd(S.today);
+  return `<div class="card bz-info"><h2>${LL('שעות פתיחה','ساعات الدوام')}</h2>${B.hours.map((x,i)=>`<div class="bh ${i===td?'td':''}"><span>${t('days')[i]}${i===td?` <em>${LL('היום','اليوم')}</em>`:''}</span><b dir="ltr">${x.open?`${x.from}–${x.to}`:`<span class="note">${LL('סגור','مسكّر')}</span>`}</b></div>`).join('')}
+   ${B.address?`<a class="bh-addr" href="${esc(B.social?.waze||'https://waze.com/ul?q='+encodeURIComponent(B.address)+'&navigate=yes')}" target="_blank" rel="noopener">${ic('map-pin','sm')}<span>${esc(B.address)}</span>${ic('navigation','sm')}</a>`:''}</div>`;
+}
 function render(){
   document.documentElement.lang=lang;
   document.querySelectorAll('#langSeg button').forEach(b=>b.classList.toggle('on',b.dataset.l===lang));
@@ -1243,6 +1276,7 @@ function renderBook(){
     if(G.length)h+=`<div class="sect-h"><h2>${t('ourWork')}</h2></div><div class="gal">${G.map(id=>`<button data-gal="${id}">${img(S.biz.slug,'g/'+id,1)}</button>`).join('')}</div>`;
     if(R.length)h+=`<div class="sect-h"><h2>${t('reviewsT')}</h2><span class="rating">${ic('star','sm fill')}${S.biz.rating.avg.toFixed(1)} <span class="note">· ${S.biz.rating.count} ${t('reviewsN')}</span></span></div>
       <div class="revs">${R.map(r=>`<div class="rev"><div class="st">${starsHtml(r.stars)}</div><p>${esc(r.text)}</p><div class="who">${esc(r.name)} · ${esc(tx(r.service))}</div>${r.reply?`<div class="rp"><b>${esc(tx(S.biz.name))}:</b> ${esc(r.reply)}</div>`:''}</div>`).join('')}</div>`;
+    h+=infoHtml();
     return h;
   }else if(cb.step===1){
     h+=`<h2>${t('chooseStaff')}</h2><div class="list"><button class="opt" data-stf="any"><div class="tile">${ic('zap')}</div><div><div class="n">${t('anyStaff')}</div><div class="m">${t('anyStaffD')}</div></div></button>`+
@@ -1347,7 +1381,7 @@ function a2hBanner(force){
   const B=S.biz;if(!B||isStandalone())return '';
   let st='';try{st=localStorage.getItem('tl-a2h-'+B.slug)||''}catch(_){}
   if(st&&!force)return '';
-  return `<div class="a2h"><div class="ai">${a2hIcon()}</div><div style="flex:1;min-width:0"><b>${lang==='ar'?'احفظ':'שמרו את'} ${esc(tx(B.name))} ${lang==='ar'?'على الشاشة الرئيسية':'במסך הבית'}</b><small>${lang==='ar'?'أيقونة مع اللوغو – لحجز دور بكبسة وحدة':'אייקון עם הלוגו – לקביעת תור בלחיצה אחת'}</small></div>
+  return `<div class="a2h ${force?'big':'slim'}"><div class="ai">${a2hIcon()}</div><div style="flex:1;min-width:0"><b>${lang==='ar'?'احفظ':'שמרו את'} ${esc(tx(B.name))} ${lang==='ar'?'على الشاشة الرئيسية':'במסך הבית'}</b><small>${lang==='ar'?'أيقونة مع اللوغو – لحجز دور بكبسة وحدة':'אייקון עם הלוגו – לקביעת תור בלחיצה אחת'}</small></div>
    <button class="btn sm" data-a="a2h">${ic('smartphone','sm')}${lang==='ar'?'حفظ':'שמירה'}</button>${force?'':`<button class="x" data-a="a2hNo" aria-label="close">${ic('x','sm')}</button>`}</div>`;
 }
 function a2hSheetHtml(){
@@ -2624,7 +2658,10 @@ function saveConfig(now){
 }
 async function login(pin){
   A.loading=true;A.err='';render();
-  try{const r=await api('POST',`/admin/${KEY}/login`,{},pin);A.pin=pin;A.biz=r.biz;A.wa=r.waConnected;A.waBot=r.waBot||'';A.botAi=!!r.botAi;A.sub=r.sub||null;S.biz=r.biz;S.today=r.today;store.sset('tl-pin-'+KEY,pin);A.loading=false;loadTab()}
+  const td=ilToday(null),rf=addDaysK(td,-3),rt=addDaysK(td,14),soft=p=>p.catch(()=>null);
+  const pre=A.tab==='cal'?[soft(api('GET',`/admin/${KEY}/bookings?from=${rf}&to=${rt}`,null,pin)),soft(api('GET',`/admin/${KEY}/clients`,null,pin)),soft(api('GET',`/admin/${KEY}/orders?months=3`,null,pin))]:null;
+  try{const r=await api('POST',`/admin/${KEY}/login`,{},pin);
+    if(pre){const [b,c,o]=await Promise.all(pre);if(b&&r.today===td)A.cache[rf+'_'+rt]=b.bookings;if(c)A.clients=c.clients;if(o)A.orders=o.orders}A.pin=pin;A.biz=r.biz;A.wa=r.waConnected;A.waBot=r.waBot||'';A.botAi=!!r.botAi;A.sub=r.sub||null;S.biz=r.biz;S.today=r.today;store.sset('tl-pin-'+KEY,pin);A.loading=false;loadTab()}
   catch(e){A.loading=false;store.sset('tl-pin-'+KEY,null);A.err=errMsg(e.code);render()}
 }
 function logout(){store.sset('tl-pin-'+KEY,null);A.biz=null;A.pin=null;A.cache={};A.clients=null;A.orders=null;render()}
@@ -2704,6 +2741,7 @@ document.addEventListener('click',async e=>{
   if(d.a==='login'){const v=document.getElementById('pinIn').value.trim();if(v)login(v);return}
   if(d.a==='logout'){logout();return}
   if(d.jgpct){const g=A.biz.joinGift=A.biz.joinGift||JG0();g.label=d.jgpct==='free'?{he:'טיפול מתנה בביקור הראשון',ar:'خدمة هدية بأول زيارة'}:{he:`${d.jgpct}% הנחה בטיפול הראשון`,ar:`خصم ${d.jgpct}% على أول خدمة`};if(!tx(g.teaser))g.teaser=d.jgpct==='free'?{he:'טיפול מתנה בתור הראשון',ar:'خدمة هدية بأول دور'}:{he:`עד ${d.jgpct}% הנחה בתור הראשון`,ar:`خصم لغاية ${d.jgpct}% بأول دور`};render();saveConfig(true);return}
+  if(d.a==='bizShare'){const u=SITE+'/b/'+S.biz.slug;if(navigator.share)navigator.share({title:tx(S.biz.name),text:LL('לקביעת תור ב־','للحجز في ')+tx(S.biz.name),url:u}).catch(()=>{});else copyText(u);return}
   if(d.a==='pdfReport'){reportPdf(el);return}
   if(d.a==='pdfSave'){pdfSave();return}
   if(d.a==='pdfOpen'){pdfOpen();return}
@@ -2909,6 +2947,17 @@ if(PREVIEW){
   const _render=render;render=function(){_render();paintNav()};
   window.addEventListener('hashchange',()=>{P=parseRoute();setMode();resetState();window.scrollTo(0,0);boot()});
 }
+/* app shell on the phone: instant open, newest version fetched in the background */
+if(!PREVIEW&&'serviceWorker' in navigator&&/^\/(b|admin|c|m)\//.test(location.pathname)){
+  navigator.serviceWorker.register('/sw.js').catch(()=>{});
+  const t0=Date.now();let typed=false;addEventListener('input',()=>{typed=true},{once:true});
+  navigator.serviceWorker.addEventListener('message',e=>{
+    if(e.data?.type!=='tl-updated')return;
+    if(Date.now()-t0<6000&&!typed&&!(cb&&cb.step)&&!A.pin)return location.reload();
+    if(document.querySelector('.upd'))return;
+    const u=document.createElement('button');u.className='upd';u.innerHTML=`${ic('refresh-cw','sm')}${LL('גרסה חדשה – לרענון','نسخة جديدة – تحديث')}`;u.onclick=()=>location.reload();document.body.appendChild(u);
+  });
+}
 async function boot(){
   render();
   try{
@@ -2927,20 +2976,30 @@ async function boot(){
       const r=await api('GET','/booking/'+encodeURIComponent(KEY));
       S.biz=r.biz;S.today=r.today;mg.data=r;
     }else{
+      const ck='tl-bz-'+KEY.toLowerCase();let old=null;
+      try{old=JSON.parse(localStorage.getItem(ck)||'null')}catch(_){}
+      if(MODE==='book'&&old?.r?.biz&&Date.now()-old.at<14*864e5&&!PREVIEW){S.biz=old.r.biz;S.today=ilToday(null);S.waBot=old.r.waBot||'';cb=freshCb();bizHead();render()}
       const pre=window.__bizP&&MODE==='book'?await window.__bizP:null;window.__bizP=null;
       const r=pre&&pre.biz&&pre.biz.slug===KEY.toLowerCase()?pre:await api('GET','/biz/'+encodeURIComponent(KEY));
-      S.biz=r.biz;S.today=ilToday(r.today);S.waBot=r.waBot||'';cb=freshCb();
+      try{localStorage.setItem(ck,JSON.stringify({at:Date.now(),r:{biz:r.biz,waBot:r.waBot}}))}catch(_){}
+      const same=old?.r?.biz&&JSON.stringify(old.r.biz)===JSON.stringify(r.biz)&&S.biz===old.r.biz;
+      S.today=ilToday(r.today);S.waBot=r.waBot||'';
+      if(!same){S.biz=r.biz;if(!cb||cb.step===0||!S.biz.services.some(x=>x.id===cb.serviceId))cb=freshCb()}else S.biz=r.biz;
       api('GET','/extras/'+encodeURIComponent(KEY)).then(x=>{S.reviews=x.reviews;if(cb&&cb.step===0&&!cb.done)render()}).catch(()=>{});
     }
-    if(!PREVIEW&&S.biz){
+    bizHead();
+  }catch(e){if(!S.biz)S.loadErr=e.code}
+  render();
+}
+/** "install as app" with the business' own name, colors and logo */
+function bizHead(){
+    if(!PREVIEW&&S.biz&&bizHead.k!==S.biz.slug+(S.biz.logoV||0)){bizHead.k=S.biz.slug+(S.biz.logoV||0);
       // "install as app" with the business' own name, colors and logo
       // business logo when there is one, otherwise the TorLink icon stays
       setLink('mf','/api/manifest/'+S.biz.slug+(MODE==='card'?'?card='+encodeURIComponent(KEY):''));
       {const am=document.getElementById('amt');if(am)am.content=tx(S.biz.name).slice(0,20)}
       if(S.biz.logoV){setLink('ati','/api/img/'+S.biz.slug+'/logo?v='+S.biz.logoV);makeBizIcon();const l=document.createElement('link');l.rel='icon';l.href='/api/img/'+S.biz.slug+'/logo?v='+S.biz.logoV;document.head.appendChild(l)}
     }
-  }catch(e){S.loadErr=e.code}
-  render();
 }
 /** Israel's date now; the edge-cached reply may carry yesterday's date for a few seconds after midnight */
 function ilToday(t){try{const d=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jerusalem'}).format(new Date());return !t||d>t?d:t}catch(_){return t}}
