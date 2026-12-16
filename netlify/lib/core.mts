@@ -38,6 +38,8 @@ export interface Biz {
   bot: { enabled: boolean; ai: boolean }; waPhoneId?: string;
   status: "pending" | "active" | "suspended"; paidUntil: string; plan: string; owner: { name: string; phone: string };
   closed: Closure[]; notify: Notify; packages: Package[];
+  /** owner switches: false = online booking paused / shop closed (undefined = on) */
+  bookOn?: boolean; shopOn?: boolean;
 }
 export interface Theme { accent: string; mode: "dark" | "light"; logoBg?: "light" | "dark" | ""; skin?: string; shop?: string }
 export interface Social { instagram: string; facebook: string; tiktok: string; whatsapp: string; waze: string }
@@ -458,6 +460,7 @@ export const publicReviews = (items: Review[]) => items.filter(r => r.text && r.
 
 /* ---------------- store ---------------- */
 export async function createOrder(kv: KV, biz: Biz, input: any) {
+  if (biz.shopOn === false) throw new HttpError(403, "shop_closed");
   const name = String(input.name || "").trim().slice(0, 60);
   const phone = cleanPhone(input.phone);
   if (!name) throw new HttpError(400, "bad_name");
@@ -528,7 +531,7 @@ export const saveDay = (kv: KV, slug: string, date: string, bookings: Booking[])
 
 export function publicBiz(b: Biz) {
   const { pin, blocked, waPhoneId, owner, notify, paidUntil, ...rest } = b;
-  return { ...rest, club: { ...b.club, scratch: b.club.scratch ? { enabled: b.club.scratch.enabled, every: b.club.scratch.every, welcome: b.club.scratch.welcome, days: b.club.scratch.days, prizes: b.club.scratch.prizes.map(p => ({ id: p.id, label: p.label, weight: 0, ...(p.none ? { none: true } : {}) })) } : undefined }, live: isLive(b), closed: b.closed.map(c => ({ from: c.from, to: c.to, staff: c.staff })), products: b.products.filter(p => p.active).map(p => ({ ...p, stock: Math.min(p.stock, 10) })) };
+  return { ...rest, club: { ...b.club, scratch: b.club.scratch ? { enabled: b.club.scratch.enabled, every: b.club.scratch.every, welcome: b.club.scratch.welcome, days: b.club.scratch.days, prizes: b.club.scratch.prizes.map(p => ({ id: p.id, label: p.label, weight: 0, ...(p.none ? { none: true } : {}) })) } : undefined }, live: isLive(b), bookOn: b.bookOn !== false, shopOn: b.shopOn !== false, closed: b.closed.map(c => ({ from: c.from, to: c.to, staff: c.staff })), products: b.shopOn === false ? [] : b.products.filter(p => p.active).map(p => ({ ...p, stock: Math.min(p.stock, 10) })) };
 }
 export function publicBooking(b: Booking) {
   const { phone, ...rest } = b; return { ...rest, phoneTail: phone.slice(-4) };
@@ -680,6 +683,7 @@ export const cleanPhone = (p: any) => String(p || "").replace(/\D/g, "").replace
 
 export async function createBooking(kv: KV, env: Env, biz: Biz, input: any, siteUrl: string, fetchImpl?: typeof fetch) {
   if (!isLive(biz)) throw new HttpError(403, "inactive");
+  if (biz.bookOn === false) throw new HttpError(403, "booking_paused");
   const svc = biz.services.find(s => s.id === input.serviceId);
   if (!svc) throw new HttpError(400, "bad_service");
   if (!isDate(input.date) || !isTime(input.time)) throw new HttpError(400, "bad_time");
@@ -839,6 +843,8 @@ export function sanitizeConfig(biz: Biz, c: any): Biz {
   if (c.cutoff != null) out.cutoff = Math.min(72, Math.max(0, +c.cutoff || 0));
   if (Array.isArray(c.blocked)) out.blocked = c.blocked.map(cleanPhone).filter((p: string) => /^05\d{8}$/.test(p)).slice(0, 500);
   if (typeof c.pin === "string" && /^\d{4,8}$/.test(c.pin)) out.pin = c.pin;
+  if (typeof c.bookOn === "boolean") out.bookOn = c.bookOn;
+  if (typeof c.shopOn === "boolean") out.shopOn = c.shopOn;
   return out;
 }
 export async function adminUpdateClient(kv: KV, slug: string, input: any) {
