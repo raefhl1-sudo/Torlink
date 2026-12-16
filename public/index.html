@@ -4,6 +4,7 @@
 <link rel="icon" href="/icon-192.png">
 <link rel="manifest" id="mf" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" id="ati" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" id="amt" content="TorLink"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0e0e10">
@@ -340,6 +341,22 @@ body.noscroll{overflow:hidden}
 .sp-stage.hang .sp-floor{opacity:.5}
 .sp-cta.adding .ic{animation:spin .8s linear infinite}
 /*scr*/
+/* ===== save to home screen ===== */
+.a2h{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;margin-bottom:14px;background:linear-gradient(160deg,rgba(214,170,92,.16),rgba(214,170,92,.04));border:1px solid rgba(214,170,92,.4);animation:spUp .4s both}
+.a2h .ai{width:52px;height:52px;border-radius:14px;overflow:hidden;flex:none;box-shadow:0 6px 16px rgba(0,0,0,.35);background:#111;display:grid;place-items:center}
+.a2h .ai img{width:100%;height:100%;object-fit:cover}
+.a2h b{display:block;font-size:15px}.a2h small{color:var(--muted);font-size:12.5px;line-height:1.4;display:block}
+.a2h .x{flex:none}
+.a2s{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;animation:fadeIn .2s}
+.a2s .sh{width:min(480px,100%);background:var(--card,#16161a);border-radius:26px 26px 0 0;padding:22px 20px calc(24px + env(safe-area-inset-bottom));animation:spUp .35s both}
+.a2s .hd{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.a2s .hd .ai{width:64px;height:64px;border-radius:16px;overflow:hidden;box-shadow:0 8px 20px rgba(0,0,0,.4)}.a2s .hd .ai img{width:100%;height:100%;object-fit:cover}
+.a2s ol{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.a2s li{display:flex;gap:12px;align-items:center;padding:12px;border-radius:14px;background:var(--sv-glass,rgba(255,255,255,.04));border:1px solid var(--line2);font-size:15px}
+.a2s li i{font-style:normal;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--gold2);color:#1b120a;flex:none}
+.a2s li .ic{width:20px;height:20px;color:#4ea3ff;flex:none}
+@keyframes fadeIn{from{opacity:0}}
+
 /* ===== scratch cards ===== */
 .scr-wrap{display:grid;gap:12px}
 .scr-card{position:relative;aspect-ratio:1.75;border-radius:20px;overflow:hidden;background:radial-gradient(circle at 50% 30%,#fff8e6,#f3e2bd 60%,#e8cf98);box-shadow:0 18px 40px -16px rgba(0,0,0,.7),inset 0 0 0 1px rgba(255,255,255,.5);user-select:none;-webkit-user-select:none;touch-action:none}
@@ -982,7 +999,7 @@ function render(){
     html+=S.view==='cat3d'?renderBook3D():S.view==='shop'?renderShop():S.view==='club'?`<div class="card">${clubCardHtml(mg.data.club)}</div>`:(MODE==='manage'&&!cb)?renderManage():renderBook();
   }
   {const TB=(MODE==='admin'?A.biz:MODE==='join'||MODE==='super'?null:S.biz);applyTheme(TB?.theme,MODE==='join'&&J.step==='form'?J.f.type:TB?.type)}
-  $app.innerHTML=html;
+  $app.innerHTML=html+(S.biz&&(MODE==='book'||MODE==='card'||MODE==='manage')?a2hSheetHtml():'');
   renderCartBar();
   
 }
@@ -1010,7 +1027,7 @@ function clubCardHtml(c){
 function renderBook(){
   if(cb.done){
     const b=cb.done.booking;
-    return `<div class="card"><div class="okc">${ic('check')}</div><h2 class="center">${cb.resched?t('changedOk'):t('booked')}</h2>
+    return `${a2hBanner(true)}<div class="card"><div class="okc">${ic('check')}</div><h2 class="center">${cb.resched?t('changedOk'):t('booked')}</h2>
       ${summary(b.serviceName,b.staffId,b.date,b.time,null,b.price)}
       <a class="cal-add" href="${esc(gcalLink(b))}" target="_blank" rel="noopener">${ic('calendar-plus','sm')}${t('addCal')}</a>${msgBox(cb.done.message)}
       ${cb.done.club?`<div style="margin-top:14px">${clubCardHtml(cb.done.club)}</div>`:''}
@@ -1019,7 +1036,7 @@ function renderBook(){
   }
   if(S.biz.live===false)return `<div class="card">${emptyBox('calendar-x',t('inactiveBiz'))}${S.biz.phone?`<a class="btn full" href="tel:${esc(S.biz.phone)}">${ic('phone','sm')}${t('callBiz')}</a>`:''}</div>`;
   const seq=cb.resched?[2,3]:single()?[0,2,3]:[0,1,2,3];
-  let h=`<div class="steps">${seq.map(i=>`<i class="${i<=cb.step?'on':''}"></i>`).join('')}</div><div class="card">`;
+  let h=`${cb.step===0&&!cb.resched?a2hBanner():''}<div class="steps">${seq.map(i=>`<i class="${i<=cb.step?'on':''}"></i>`).join('')}</div><div class="card">`;
   if(cb.step>0)h+=`<button class="back" data-a="back">${ic('chevron-right','sm')}${t('back')}</button>`;
   if(cb.step===0){
     h+=`<h2>${t('chooseService')}</h2><div class="list">`+S.biz.services.map(x=>
@@ -1104,6 +1121,40 @@ async function submitBooking(){
 /* ===================== manage (personal link) ===================== */
 /* ===================== wallet card page (/c/<token>) ===================== */
 let CD=null;
+
+
+/* ===================== save the business to the home screen ===================== */
+let A2H=null,a2hSheet=false;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();A2H=e;if(MODE==='book'||MODE==='card')render()});
+addEventListener('appinstalled',()=>{try{localStorage.setItem('tl-a2h-'+S.biz?.slug,'done')}catch(_){}A2H=null;render()});
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let BIZICON='';
+/** square home-screen icon made from the business logo (iOS ignores the web manifest) */
+function makeBizIcon(){
+  const B=S.biz;if(!B?.logoV)return;const im=new Image();
+  im.onload=()=>{try{const n=180,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');
+    x.fillStyle=B.theme?.logoBg==='light'?'#ffffff':B.theme?.mode==='light'?'#f7f5f1':'#0e0e10';x.fillRect(0,0,n,n);
+    const r=Math.min(n/im.width,n/im.height)*.92,w=im.width*r,h=im.height*r;x.drawImage(im,(n-w)/2,(n-h)/2,w,h);
+    BIZICON=c.toDataURL('image/png');setLink('ati',BIZICON);document.querySelectorAll('.a2h .ai img,.a2s .ai img').forEach(e=>e.src=BIZICON)}catch(_){}};
+  im.src='/api/img/'+B.slug+'/logo?v='+B.logoV;
+}
+function a2hIcon(){const B=S.biz;return B.logoV?`<img src="${BIZICON||'/api/img/'+B.slug+'/logo?v='+B.logoV}" alt="">`:`<img src="/icon-192.png" alt="">`}
+function a2hBanner(force){
+  const B=S.biz;if(!B||isStandalone())return '';
+  let st='';try{st=localStorage.getItem('tl-a2h-'+B.slug)||''}catch(_){}
+  if(st&&!force)return '';
+  return `<div class="a2h"><div class="ai">${a2hIcon()}</div><div style="flex:1;min-width:0"><b>${lang==='ar'?'احفظ':'שמרו את'} ${esc(tx(B.name))} ${lang==='ar'?'على الشاشة الرئيسية':'במסך הבית'}</b><small>${lang==='ar'?'أيقونة مع اللوغو – لحجز دور بكبسة وحدة':'אייקון עם הלוגו – לקביעת תור בלחיצה אחת'}</small></div>
+   <button class="btn sm" data-a="a2h">${ic('smartphone','sm')}${lang==='ar'?'حفظ':'שמירה'}</button>${force?'':`<button class="x" data-a="a2hNo" aria-label="close">${ic('x','sm')}</button>`}</div>`;
+}
+function a2hSheetHtml(){
+  if(!a2hSheet)return '';const B=S.biz,ios=isIOS(),ar=lang==='ar';
+  const steps=ios?[[ic('share','sm'),ar?'اكبس على زر المشاركة تحت (المربع مع السهم ⬆︎)':'לחצו על כפתור השיתוף למטה (הריבוע עם החץ ⬆︎)'],[ic('plus','sm'),ar?'انزل واختار «إضافة إلى الشاشة الرئيسية»':'גללו ובחרו "הוספה למסך הבית"'],[ic('check','sm'),ar?'اكبس «إضافة» – الأيقونة مع اللوغو رح تظهر':'לחצו "הוסף" – האייקון עם הלוגו יופיע']]
+    :[[ic('more-vertical','sm'),ar?'اكبس على ⋮ فوق بالمتصفح':'לחצו על ⋮ למעלה בדפדפן'],[ic('plus','sm'),ar?'اختار «إضافة للشاشة الرئيسية» أو «تثبيت التطبيق»':'בחרו "הוספה למסך הבית" או "התקנת אפליקציה"'],[ic('check','sm'),ar?'أكّد – الأيقونة مع اللوغو رح تظهر':'אשרו – האייקון עם הלוגו יופיע']];
+  return `<div class="a2s" data-a="a2hClose"><div class="sh" onclick="event.stopPropagation()"><div class="hd"><div class="ai">${a2hIcon()}</div><div><b style="font-size:18px">${esc(tx(B.name))}</b><div class="note">${ar?'على الشاشة الرئيسية – مثل تطبيق':'במסך הבית – כמו אפליקציה'}</div></div></div>
+   <ol>${steps.map(([i,t],n)=>`<li><i>${n+1}</i>${i}<span>${t}</span></li>`).join('')}</ol>
+   <button class="btn full" style="margin-top:16px" data-a="a2hClose">${ar?'تمام':'הבנתי'}</button></div></div>`;
+}
 
 /* ===================== scratch cards ===================== */
 const scrEm=k=>k.none?'🍀':/%/.test(tx(k.label))?'💸':'🎁';
@@ -2212,7 +2263,7 @@ document.addEventListener('click',async e=>{
   const d=el.dataset;
   if(d.l){lang=d.l;store.set('tl-lang',lang);render();return}
   if(d.gal){const im=el.querySelector('img');if(im&&im.src)lightbox(im.src);return}
-  if(d.a==='cardHome'){CD.tip=!CD.tip;render();return}
+  if(d.a==='cardHome'){if(A2H){A2H.prompt();A2H.userChoice.finally(()=>{A2H=null});return}a2hSheet=true;render();return}
   if(d.a==='cardShare'){cardShare();return}
   if(d.a==='gwSave'){el.disabled=true;try{const r=await api('GET','/card/'+encodeURIComponent(KEY)+'/google');location.href=r.url}catch(err){el.disabled=false;toast(errMsg(err.code))}return}
   if(d.cuse){const pin=store.sget('tl-pin-'+S.biz.slug);el.disabled=true;
@@ -2365,6 +2416,9 @@ document.addEventListener('click',async e=>{
   if(d.pkuse||d.pkundo){const c=clientOf(A.client);if(!c)return;
     try{const r=await api('POST',`/admin/${A.biz.slug}/pack-use`,{phone:c.phone,packId:d.pkuse||d.pkundo,undo:!!d.pkundo},A.pin);Object.assign(c,r.client);toast(d.pkundo?t('saved'):t('cardUsed'))}catch(err){toast(errMsg(err.code))}
     render();return}
+  if(d.a==='a2h'){if(A2H){A2H.prompt();A2H.userChoice.then(r=>{if(r.outcome==='accepted'){try{localStorage.setItem('tl-a2h-'+S.biz.slug,'done')}catch(_){}}A2H=null;render()});return}a2hSheet=true;render();return}
+  if(d.a==='a2hClose'){a2hSheet=false;render();return}
+  if(d.a==='a2hNo'){try{localStorage.setItem('tl-a2h-'+S.biz.slug,'no')}catch(_){}render();return}
   if(d.a==='scGive'){const c=clientOf(A.client);if(!c)return;el.disabled=true;
     try{const r=await api('POST',`/admin/${A.biz.slug}/scratch-give`,{phone:c.phone},A.pin);Object.assign(c,r.client);toast(lang==='ar'?'الكرت انضاف للزبون 🎟️':'הכרטיס נוסף ללקוח 🎟️')}catch(err){toast(errMsg(err.code))}
     render();return}
@@ -2475,7 +2529,8 @@ async function boot(){
       // "install as app" with the business' own name, colors and logo
       // business logo when there is one, otherwise the TorLink icon stays
       setLink('mf','/api/manifest/'+S.biz.slug+(MODE==='card'?'?card='+encodeURIComponent(KEY):''));
-      if(S.biz.logoV){setLink('ati','/api/img/'+S.biz.slug+'/logo?v='+S.biz.logoV);const l=document.createElement('link');l.rel='icon';l.href='/api/img/'+S.biz.slug+'/logo?v='+S.biz.logoV;document.head.appendChild(l)}
+      {const am=document.getElementById('amt');if(am)am.content=tx(S.biz.name).slice(0,20)}
+      if(S.biz.logoV){setLink('ati','/api/img/'+S.biz.slug+'/logo?v='+S.biz.logoV);makeBizIcon();const l=document.createElement('link');l.rel='icon';l.href='/api/img/'+S.biz.slug+'/logo?v='+S.biz.logoV;document.head.appendChild(l)}
     }
   }catch(e){S.loadErr=e.code}
   render();
