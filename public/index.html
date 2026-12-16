@@ -703,6 +703,9 @@ body.light .opt:hover,body.light .card{box-shadow:0 1px 2px rgba(0,0,0,.04)}
 .pdoc .pf{color:#a39c90;font-size:11px;text-align:center;padding:22px 0 10px}
 .pdoc-print{display:none}
 @media print{body>*:not(.pdoc-print){display:none!important}.pdoc-print{display:block}.pdoc-print .pdoc{width:auto;padding:0}.pdoc .pb{break-inside:avoid}@page{size:A4;margin:14mm}}
+.pdfs{position:fixed;inset:0;z-index:80;background:rgba(10,8,10,.45);backdrop-filter:blur(4px);display:flex;align-items:flex-end;justify-content:center;animation:pgIn .25s ease both}
+.pdfs-in{background:var(--card);color:var(--ink);width:100%;max-width:440px;border-radius:26px 26px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));text-align:center;box-shadow:0 -20px 50px -20px rgba(0,0,0,.4)}
+.pdfs-in .okc{margin:0 auto}
 /* ===== TorLink 2.0 — one modern, premium design language for every business ===== */
 html body,html body[data-skin]{--display:'Heebo','Cairo',system-ui,sans-serif;--dw:800;--r:22px;
  --sh1:0 1px 2px rgba(16,12,8,.05),0 8px 24px -14px rgba(16,12,8,.22);--sh2:0 2px 6px rgba(16,12,8,.06),0 28px 56px -28px rgba(16,12,8,.42);--ease:cubic-bezier(.2,.8,.2,1)}
@@ -2260,7 +2263,7 @@ function reportDocHtml(R,list){
   const tbl=(head,body)=>`<table><tr>${head.map((h,i)=>`<th${i?' class="n"':''}>${h}</th>`).join('')}</tr>${body}</table>`;
   const mx=Math.max(1,...R.byDay);
   return `<div class="pdoc" dir="${lang==='ar'?'rtl':'rtl'}" style="--a:${a}">
-   <div class="ph pb"><div class="plg">${B.logoV?img(B.slug,'logo',B.logoV):''}</div><div style="flex:1"><h1>${esc(tx(B.name))}</h1><div class="pm">${LL('דוח פעילות','تقرير نشاط')} · ${fmtDate(R.from)} – ${fmtDate(R.to)}</div></div><div class="pdt">${LL('הופק','صدر')}: ${fmtDate(S.today)}</div></div>
+   <div class="ph pb"><div class="plg">${B.logoV?img(B.slug,'logo',B.logoV).replace(' loading="lazy"',''):''}</div><div style="flex:1"><h1>${esc(tx(B.name))}</h1><div class="pm">${LL('דוח פעילות','تقرير نشاط')} · ${fmtDate(R.from)} – ${fmtDate(R.to)}</div></div><div class="pdt">${LL('הופק','صدر')}: ${fmtDate(S.today)}</div></div>
    <div class="pks pb">${kp(t('rTotal'),money(R.revenue+R.prod),1)}${kp(t('rRevenue'),money(R.revenue))}${kp(t('rProducts'),money(R.prod))}${kp(t('rExpected'),money(R.expected))}</div>
    <div class="pks pb">${kp(t('rBookings'),R.total)}${kp(t('rArrived'),R.arrived)}${kp(t('rNoshow'),R.noshow)}${kp(t('rCancelled'),R.cancelled)}${kp(t('rNoshowRate'),R.rate+'%')}${kp(t('rAvg'),money(R.avg))}</div>
    <h2 class="pb">${t('rByService')}</h2><div class="pb">${tbl([t('service'),t('rCount'),t('rRevenue')],R.bySvc.map(x=>`<tr><td>${esc(x.name)}</td><td class="n">${x.n}</td><td class="n">${money(x.rev)}</td></tr>`).join('')||`<tr><td colspan="3">—</td></tr>`)}</div>
@@ -2272,6 +2275,21 @@ function reportDocHtml(R,list){
    ${rows.map(b=>`<table class="pb"><tr class="${b.status}"><td>${fmtShort(b.date)}</td><td dir="ltr">${b.time}</td><td>${esc(b.name)}</td><td>${esc(tx(b.serviceName))}</td><td class="n">${b.price}</td><td>${st[b.status]||''}</td></tr></table>`).join('')}
    <div class="pf pb">${esc(tx(B.name))} · ${LL('הופק במערכת','صدر من نظام')} TorLink</div></div>`;
 }
+let PDFREADY=null;
+function pdfSheet(){
+  document.querySelector('.pdfs')?.remove();if(!PDFREADY)return;
+  const d=document.createElement('div');d.className='pdfs';
+  d.innerHTML=`<div class="pdfs-in"><div class="okc" style="width:60px;height:60px">${ic('check')}</div><h2 style="margin:6px 0 4px">${LL('הדוח מוכן','التقرير جاهز')}</h2><p class="note" style="margin:0 0 14px" dir="ltr">${esc(PDFREADY.name)}</p>
+   <button class="btn full" data-a="pdfSave">${ic('upload','sm')}${LL('שמירה / שיתוף','حفظ / مشاركة')}</button><button class="btn ghost full" style="margin-top:8px" data-a="pdfOpen">${ic('eye','sm')}${LL('פתיחה לצפייה','فتح للعرض')}</button><button class="btn ghost full" style="margin-top:8px" data-a="pdfClose">${LL('סגירה','إغلاق')}</button></div>`;
+  document.body.appendChild(d);
+}
+function pdfDownload(){const u=URL.createObjectURL(PDFREADY.blob),a=document.createElement('a');a.href=u;a.download=PDFREADY.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+async function pdfSave(){
+  if(!PDFREADY)return;const f=new File([PDFREADY.blob],PDFREADY.name,{type:'application/pdf'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:PDFREADY.name});return}catch(e){if(e?.name==='AbortError')return}}
+  pdfDownload();
+}
+function pdfOpen(){if(!PDFREADY)return;const u=URL.createObjectURL(PDFREADY.blob);const w=window.open(u,'_blank');if(!w)location.href=u}
 async function reportPdf(btn){
   const old=btn.innerHTML;btn.disabled=true;btn.innerHTML=`${ic('loader','sm')}${LL('מכין PDF…','عم نجهّز PDF…')}`;
   let box;
@@ -2279,14 +2297,18 @@ async function reportPdf(btn){
     await Promise.all([lib('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'),lib('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')]);
     const R=reportData(tabData||[]);
     box=document.createElement('div');box.className='pdoc-wrap';box.innerHTML=reportDocHtml(R,tabData||[]);document.body.appendChild(box);
-    await Promise.all([...box.querySelectorAll('img')].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r})));
-    if(document.fonts?.ready)await document.fonts.ready;
+    // never wait forever: a picture that does not arrive within 4s is simply left out
+    const upTo=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(r,ms))]);
+    await upTo(Promise.all([...box.querySelectorAll('img')].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r}))),4000);
+    if(document.fonts?.ready)await upTo(document.fonts.ready,2000);
     const doc=box.firstElementChild,W=794,PH=1123,M=40;
     // page breaks fall between blocks, never through a row
     const top0=doc.getBoundingClientRect().top,cuts=[0];let pageStart=0;
     doc.querySelectorAll('.pb').forEach(el=>{const r=el.getBoundingClientRect(),t0=r.top-top0,b0=r.bottom-top0;if(b0-pageStart>PH-2*M&&t0>pageStart){cuts.push(t0);pageStart=t0}});
     const total=doc.scrollHeight;cuts.push(total);
-    const cv=await html2canvas(doc,{scale:2,backgroundColor:'#ffffff',useCORS:true,windowWidth:W});
+    // phones refuse very large canvases (~16M pixels on iPhone), so long reports are drawn a little smaller
+    const sc=Math.max(.8,Math.min(2,Math.sqrt(14e6/(W*total))));
+    const cv=await html2canvas(doc,{scale:sc,backgroundColor:'#ffffff',useCORS:true,windowWidth:W,logging:false});
     const k=cv.width/W,{jsPDF}=window.jspdf,pdf=new jsPDF({unit:'px',format:[W,PH],hotfixes:['px_scaling']});
     for(let i=0;i<cuts.length-1;i++){
       const y0=cuts[i],h=Math.min(cuts[i+1]-y0,PH-2*M);if(h<=0)continue;
@@ -2295,9 +2317,9 @@ async function reportPdf(btn){
       pdf.addImage(pc.toDataURL('image/jpeg',.92),'JPEG',0,M,W,h);
       pdf.setFontSize(9);pdf.setTextColor(150);pdf.text(`${i+1} / ${cuts.length-1}`,W/2,PH-18,{align:'center'});
     }
-    const name=`${A.biz.slug}-report-${R.from}_${R.to}.pdf`,blob=pdf.output('blob'),file=new File([blob],name,{type:'application/pdf'});
-    if(navigator.canShare&&navigator.canShare({files:[file]})&&/iPhone|iPad|Android/i.test(navigator.userAgent)){try{await navigator.share({files:[file],title:name})}catch(e){if(e?.name!=='AbortError')pdf.save(name)}}
-    else pdf.save(name);
+    const name=`${A.biz.slug}-report-${R.from}_${R.to}.pdf`,blob=pdf.output('blob');
+    // the phone allows sharing/saving only right after a tap, so the finished file waits for one more tap
+    PDFREADY={name,blob};pdfSheet();
   }catch(e){console.error(e);
     // no PDF library (offline or blocked): open the same report in the print sheet, where "Save as PDF" is one tap
     try{const pw=document.createElement('div');pw.className='pdoc-print';pw.innerHTML=reportDocHtml(reportData(tabData||[]),tabData||[]);document.body.appendChild(pw);
@@ -2683,6 +2705,9 @@ document.addEventListener('click',async e=>{
   if(d.a==='logout'){logout();return}
   if(d.jgpct){const g=A.biz.joinGift=A.biz.joinGift||JG0();g.label=d.jgpct==='free'?{he:'טיפול מתנה בביקור הראשון',ar:'خدمة هدية بأول زيارة'}:{he:`${d.jgpct}% הנחה בטיפול הראשון`,ar:`خصم ${d.jgpct}% على أول خدمة`};if(!tx(g.teaser))g.teaser=d.jgpct==='free'?{he:'טיפול מתנה בתור הראשון',ar:'خدمة هدية بأول دور'}:{he:`עד ${d.jgpct}% הנחה בתור הראשון`,ar:`خصم لغاية ${d.jgpct}% بأول دور`};render();saveConfig(true);return}
   if(d.a==='pdfReport'){reportPdf(el);return}
+  if(d.a==='pdfSave'){pdfSave();return}
+  if(d.a==='pdfOpen'){pdfOpen();return}
+  if(d.a==='pdfClose'){PDFREADY=null;pdfSheet();return}
   if(d.a==='jgCopy'){copyText(jgText(A.biz));return}
   if(d.a==='jgStory'){try{const bl=await makeStory(A.biz),f=new File([bl],`${A.biz.slug}-story.png`,{type:'image/png'});
     if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],text:jgText(A.biz)});
