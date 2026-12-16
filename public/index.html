@@ -687,6 +687,22 @@ body.light .opt:hover,body.light .card{box-shadow:0 1px 2px rgba(0,0,0,.04)}
 .st-pv small{opacity:.8;font-weight:700}.st-pv b{font-size:22px;line-height:1.15;font-weight:900}.st-pv span{font-size:12px;padding:6px 12px;border-radius:10px;background:linear-gradient(135deg,#fbe8b8,#d6a35c);color:#3a2a10;font-weight:800;margin-top:6px}
 .st-pv em{font-style:normal;font-size:12px;opacity:.75;margin-top:8px}
 @media (prefers-reduced-motion:reduce){.jg-ic{animation:none}}
+.pdoc-wrap{position:fixed;left:-10000px;top:0;width:794px;z-index:-1}
+.pdoc{width:794px;background:#fff;color:#1c1a17;padding:0 40px;font-family:'Heebo','Cairo',sans-serif;font-size:13px;line-height:1.45}
+.pdoc .ph{display:flex;align-items:center;gap:16px;padding:6px 0 18px;border-bottom:3px solid var(--a);margin-bottom:18px}
+.pdoc .plg{width:72px;height:72px;border-radius:50%;overflow:hidden;flex:none;background:#fff;box-shadow:0 0 0 1px #eee}.pdoc .plg img{width:100%;height:100%;object-fit:contain}
+.pdoc h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.02em}.pdoc .pm{color:#6e685e;font-size:14px;margin-top:2px}.pdoc .pdt{color:#9a948a;font-size:12px;align-self:flex-start}
+.pdoc .pks{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-bottom:8px}
+.pdoc .pk{border:1px solid #ebe6dd;border-radius:10px;padding:9px 11px}.pdoc .pk span{display:block;color:#6e685e;font-size:11.5px}.pdoc .pk b{font-size:18px;font-weight:800}
+.pdoc .pk.hl{background:var(--a);border-color:var(--a);color:#fff}.pdoc .pk.hl span{color:rgba(255,255,255,.85)}
+.pdoc h2{font-size:15px;font-weight:800;margin:20px 0 8px;color:var(--a)}
+.pdoc table{width:100%;border-collapse:collapse;table-layout:fixed}.pdoc th{text-align:start;font-size:11.5px;color:#6e685e;font-weight:700;border-bottom:1.5px solid #ddd;padding:6px 8px;background:#faf8f4}
+.pdoc td{padding:6px 8px;border-bottom:1px solid #f0ece5;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pdoc .n{text-align:end}
+.pdoc tr.cancelled td{color:#a39c90;text-decoration:line-through}.pdoc tr.noshow td{color:#c0392b}
+.pdoc .pbars div{display:grid;grid-template-columns:70px 1fr 40px;gap:10px;align-items:center;padding:3px 0}.pdoc .pbars i{height:10px;border-radius:5px;background:#f0ece5;overflow:hidden;display:block}.pdoc .pbars em{display:block;height:100%;background:var(--a);border-radius:5px}.pdoc .pbars b{text-align:end}
+.pdoc .pf{color:#a39c90;font-size:11px;text-align:center;padding:22px 0 10px}
+.pdoc-print{display:none}
+@media print{body>*:not(.pdoc-print){display:none!important}.pdoc-print{display:block}.pdoc-print .pdoc{width:auto;padding:0}.pdoc .pb{break-inside:avoid}@page{size:A4;margin:14mm}}
 /* ===== TorLink 2.0 — one modern, premium design language for every business ===== */
 html body,html body[data-skin]{--display:'Heebo','Cairo',system-ui,sans-serif;--dw:800;--r:22px;
  --sh1:0 1px 2px rgba(16,12,8,.05),0 8px 24px -14px rgba(16,12,8,.22);--sh2:0 2px 6px rgba(16,12,8,.06),0 28px 56px -28px rgba(16,12,8,.42);--ease:cubic-bezier(.2,.8,.2,1)}
@@ -2227,12 +2243,67 @@ function admReport(){
   const mx=Math.max(1,...R.byDay);
   h+=`<h3>${t('rByDay')}</h3>`+R.byDay.map((n,i)=>A.biz.hours[i].open||n?`<div class="bar"><span>${t('days')[i]}</span><div class="tr"><i style="width:${n*100/mx}%"></i></div><b class="num">${n}</b></div>`:'').join('');
   if(R.top.length)h+=`<h3>${t('rTop')}</h3>`+R.top.map((c,i)=>`<button class="crow" data-client="${esc(c.phone)}"><div class="av">${i+1}</div><div class="mid"><div class="nm">${esc(c.name)}</div><div class="sm">${c.n} ${t('visits')}</div></div><div class="val"><b>${money(c.rev)}</b></div></button>`).join('');
-  h+=`<button class="btn wa full" style="margin-top:16px" data-a="copyReport">${ic('copy','sm')}${t('rCopy')}</button></div>`;
+  h+=`<div class="row" style="margin-top:16px;gap:8px"><button class="btn" style="flex:1" data-a="pdfReport">${ic('file','sm')}${LL('הורדת PDF','تنزيل PDF')}</button><button class="btn wa" style="flex:1" data-a="copyReport">${ic('copy','sm')}${t('rCopy')}</button></div></div>`;
   const RV=A.reviews;
   h+=`<div class="card"><div class="row between"><h2 style="margin:0">${t('reviewsT')}</h2>${A.biz.rating.count?`<span class="rating">${ic('star','sm fill')}${A.biz.rating.avg.toFixed(1)} <span class="note">· ${A.biz.rating.count}</span></span>`:''}</div>
    ${!RV?spin:!RV.length?emptyBox('star',t('noReviews')):RV.slice(0,40).map(r=>`<div class="msg" style="margin-top:10px"><div class="hd"><span class="rating">${starsHtml(r.stars)}</span><b>${esc(r.name)}</b><span class="note">${esc(tx(r.service))} · ${fmtStamp(r.at)}</span></div>
      ${r.text?`<div>${esc(r.text)}</div>`:''}<div class="row" style="margin-top:8px"><input type="text" data-reply="${r.id}" value="${esc(r.reply||'')}" placeholder="${t('replyPh')}"></div></div>`).join('')}</div>`;
   return h;
+}
+/** loads a script from the CDN once */
+const LIBS={};function lib(u){return LIBS[u]||(LIBS[u]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>{delete LIBS[u];no(new Error('lib'))};document.head.appendChild(s)}))}
+/** the report as a clean A4 document (white, business logo), turned into a PDF in the browser */
+function reportDocHtml(R,list){
+  const B=A.biz,a=B.theme.accent||'#b0475f',st={confirmed:t('st_confirmed'),arrived:t('st_arrived'),noshow:t('st_noshow'),cancelled:t('st_cancelled')};
+  const rows=list.slice().sort((x,y)=>(x.date+x.time).localeCompare(y.date+y.time));
+  const kp=(l,v,hl)=>`<div class="pk${hl?' hl':''}"><span>${l}</span><b>${v}</b></div>`;
+  const tbl=(head,body)=>`<table><tr>${head.map((h,i)=>`<th${i?' class="n"':''}>${h}</th>`).join('')}</tr>${body}</table>`;
+  const mx=Math.max(1,...R.byDay);
+  return `<div class="pdoc" dir="${lang==='ar'?'rtl':'rtl'}" style="--a:${a}">
+   <div class="ph pb"><div class="plg">${B.logoV?img(B.slug,'logo',B.logoV):''}</div><div style="flex:1"><h1>${esc(tx(B.name))}</h1><div class="pm">${LL('דוח פעילות','تقرير نشاط')} · ${fmtDate(R.from)} – ${fmtDate(R.to)}</div></div><div class="pdt">${LL('הופק','صدر')}: ${fmtDate(S.today)}</div></div>
+   <div class="pks pb">${kp(t('rTotal'),money(R.revenue+R.prod),1)}${kp(t('rRevenue'),money(R.revenue))}${kp(t('rProducts'),money(R.prod))}${kp(t('rExpected'),money(R.expected))}</div>
+   <div class="pks pb">${kp(t('rBookings'),R.total)}${kp(t('rArrived'),R.arrived)}${kp(t('rNoshow'),R.noshow)}${kp(t('rCancelled'),R.cancelled)}${kp(t('rNoshowRate'),R.rate+'%')}${kp(t('rAvg'),money(R.avg))}</div>
+   <h2 class="pb">${t('rByService')}</h2><div class="pb">${tbl([t('service'),t('rCount'),t('rRevenue')],R.bySvc.map(x=>`<tr><td>${esc(x.name)}</td><td class="n">${x.n}</td><td class="n">${money(x.rev)}</td></tr>`).join('')||`<tr><td colspan="3">—</td></tr>`)}</div>
+   ${!single()?`<h2 class="pb">${t('rByStaff')}</h2><div class="pb">${tbl([LL('עובד/ת','موظف'),t('rCount'),t('rRevenue')],R.byStaff.map(x=>`<tr><td>${esc(x.name)}</td><td class="n">${x.n}</td><td class="n">${money(x.rev)}</td></tr>`).join(''))}</div>`:''}
+   <h2 class="pb">${t('rByDay')}</h2><div class="pbars pb">${R.byDay.map((n,i)=>B.hours[i].open||n?`<div><span>${t('days')[i]}</span><i><em style="width:${n*100/mx}%"></em></i><b>${n}</b></div>`:'').join('')}</div>
+   ${R.top.length?`<h2 class="pb">${t('rTop')}</h2><div class="pb">${tbl([LL('לקוח','زبون'),t('visits'),t('rRevenue')],R.top.map(c=>`<tr><td>${esc(c.name)}</td><td class="n">${c.n}</td><td class="n">${money(c.rev)}</td></tr>`).join(''))}</div>`:''}
+   <h2 class="pb">${LL('כל התורים בתקופה','كل الأدوار بالفترة')} (${rows.length})</h2>
+   <table class="pb"><tr><th>${LL('תאריך','تاريخ')}</th><th>${LL('שעה','ساعة')}</th><th>${LL('לקוח','زبون')}</th><th>${t('service')}</th><th class="n">₪</th><th>${LL('סטטוס','حالة')}</th></tr></table>
+   ${rows.map(b=>`<table class="pb"><tr class="${b.status}"><td>${fmtShort(b.date)}</td><td dir="ltr">${b.time}</td><td>${esc(b.name)}</td><td>${esc(tx(b.serviceName))}</td><td class="n">${b.price}</td><td>${st[b.status]||''}</td></tr></table>`).join('')}
+   <div class="pf pb">${esc(tx(B.name))} · ${LL('הופק במערכת','صدر من نظام')} TorLink</div></div>`;
+}
+async function reportPdf(btn){
+  const old=btn.innerHTML;btn.disabled=true;btn.innerHTML=`${ic('loader','sm')}${LL('מכין PDF…','عم نجهّز PDF…')}`;
+  let box;
+  try{
+    await Promise.all([lib('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'),lib('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')]);
+    const R=reportData(tabData||[]);
+    box=document.createElement('div');box.className='pdoc-wrap';box.innerHTML=reportDocHtml(R,tabData||[]);document.body.appendChild(box);
+    await Promise.all([...box.querySelectorAll('img')].map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r})));
+    if(document.fonts?.ready)await document.fonts.ready;
+    const doc=box.firstElementChild,W=794,PH=1123,M=40;
+    // page breaks fall between blocks, never through a row
+    const top0=doc.getBoundingClientRect().top,cuts=[0];let pageStart=0;
+    doc.querySelectorAll('.pb').forEach(el=>{const r=el.getBoundingClientRect(),t0=r.top-top0,b0=r.bottom-top0;if(b0-pageStart>PH-2*M&&t0>pageStart){cuts.push(t0);pageStart=t0}});
+    const total=doc.scrollHeight;cuts.push(total);
+    const cv=await html2canvas(doc,{scale:2,backgroundColor:'#ffffff',useCORS:true,windowWidth:W});
+    const k=cv.width/W,{jsPDF}=window.jspdf,pdf=new jsPDF({unit:'px',format:[W,PH],hotfixes:['px_scaling']});
+    for(let i=0;i<cuts.length-1;i++){
+      const y0=cuts[i],h=Math.min(cuts[i+1]-y0,PH-2*M);if(h<=0)continue;
+      const pc=document.createElement('canvas');pc.width=cv.width;pc.height=Math.round(h*k);pc.getContext('2d').drawImage(cv,0,Math.round(y0*k),cv.width,pc.height,0,0,cv.width,pc.height);
+      if(i)pdf.addPage([W,PH]);
+      pdf.addImage(pc.toDataURL('image/jpeg',.92),'JPEG',0,M,W,h);
+      pdf.setFontSize(9);pdf.setTextColor(150);pdf.text(`${i+1} / ${cuts.length-1}`,W/2,PH-18,{align:'center'});
+    }
+    const name=`${A.biz.slug}-report-${R.from}_${R.to}.pdf`,blob=pdf.output('blob'),file=new File([blob],name,{type:'application/pdf'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})&&/iPhone|iPad|Android/i.test(navigator.userAgent)){try{await navigator.share({files:[file],title:name})}catch(e){if(e?.name!=='AbortError')pdf.save(name)}}
+    else pdf.save(name);
+  }catch(e){console.error(e);
+    // no PDF library (offline or blocked): open the same report in the print sheet, where "Save as PDF" is one tap
+    try{const pw=document.createElement('div');pw.className='pdoc-print';pw.innerHTML=reportDocHtml(reportData(tabData||[]),tabData||[]);document.body.appendChild(pw);
+      const done=()=>{pw.remove();removeEventListener('afterprint',done)};addEventListener('afterprint',done);setTimeout(()=>window.print(),300)}
+    catch(_){toast(LL('לא הצלחנו להכין את ה-PDF, נסו שוב','ما زبط تجهيز الـPDF، جرّب مرة ثانية'))}}
+  finally{box?.remove();btn.disabled=false;btn.innerHTML=old}
 }
 function reportText(){
   const R=reportData(tabData||[]);
@@ -2611,6 +2682,7 @@ document.addEventListener('click',async e=>{
   if(d.a==='login'){const v=document.getElementById('pinIn').value.trim();if(v)login(v);return}
   if(d.a==='logout'){logout();return}
   if(d.jgpct){const g=A.biz.joinGift=A.biz.joinGift||JG0();g.label=d.jgpct==='free'?{he:'טיפול מתנה בביקור הראשון',ar:'خدمة هدية بأول زيارة'}:{he:`${d.jgpct}% הנחה בטיפול הראשון`,ar:`خصم ${d.jgpct}% على أول خدمة`};if(!tx(g.teaser))g.teaser=d.jgpct==='free'?{he:'טיפול מתנה בתור הראשון',ar:'خدمة هدية بأول دور'}:{he:`עד ${d.jgpct}% הנחה בתור הראשון`,ar:`خصم لغاية ${d.jgpct}% بأول دور`};render();saveConfig(true);return}
+  if(d.a==='pdfReport'){reportPdf(el);return}
   if(d.a==='jgCopy'){copyText(jgText(A.biz));return}
   if(d.a==='jgStory'){try{const bl=await makeStory(A.biz),f=new File([bl],`${A.biz.slug}-story.png`,{type:'image/png'});
     if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],text:jgText(A.biz)});
