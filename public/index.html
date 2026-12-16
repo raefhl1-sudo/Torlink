@@ -5,7 +5,8 @@
 <script>/* business pages get the business's own app name + icon from the first byte, before iOS/Android read them */
 (function(){var m=location.pathname.match(/^\/b\/([a-z0-9-]{2,40})\/?$/i),s=m?m[1].toLowerCase():'';
 document.write(s?'<link rel="manifest" id="mf" href="/api/manifest/'+s+'"><link rel="apple-touch-icon" id="ati" href="/api/img/'+s+'/logo">'
- :'<link rel="manifest" id="mf" href="/manifest.webmanifest"><link rel="apple-touch-icon" id="ati" href="/apple-touch-icon.png">')})();</script>
+ :'<link rel="manifest" id="mf" href="/manifest.webmanifest"><link rel="apple-touch-icon" id="ati" href="/apple-touch-icon.png">');
+if(s)window.__bizP=fetch('/api/biz/'+s).then(function(r){return r.ok?r.json():null}).catch(function(){return null})})();</script>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" id="amt" content="TorLink"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -343,6 +344,16 @@ body.noscroll{overflow:hidden}
 .sp-stage.hang .sp-floor{opacity:.5}
 .sp-cta.adding .ic{animation:spin .8s linear infinite}
 /*scr*/
+.brand .mk.bz{background:#fff!important;box-shadow:0 0 0 1px var(--line);overflow:hidden;border-radius:50%;width:34px;height:34px;color:var(--gold2)}
+.brand .mk.bz img{width:100%;height:100%;object-fit:contain;padding:6%}
+.brand .bzn{font-weight:800;max-width:52vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.club .nmr{display:flex;align-items:center;gap:12px;margin-top:8px}
+.club .clg{width:46px;height:46px;border-radius:50%;background:#fff;flex:none;overflow:hidden;box-shadow:0 6px 16px rgba(0,0,0,.35),0 0 0 2px rgba(255,255,255,.25)}
+.club .clg img{width:100%;height:100%;object-fit:contain;padding:6%}
+.club .nmr .nm{margin:0}
+.pwr{display:block;text-align:center;margin:26px 0 6px;font-size:11.5px;letter-spacing:.06em;color:var(--muted);opacity:.7;text-decoration:none}
+.pwr b{font-weight:800}
+
 /* ===== save to home screen ===== */
 .a2h{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;margin-bottom:14px;background:linear-gradient(160deg,rgba(214,170,92,.16),rgba(214,170,92,.04));border:1px solid rgba(214,170,92,.4);animation:spUp .4s both}
 .a2h .ai{width:52px;height:52px;border-radius:14px;overflow:hidden;flex:none;box-shadow:0 6px 16px rgba(0,0,0,.25);background:#fff;display:grid;place-items:center}
@@ -1018,7 +1029,8 @@ function render(){
     html+=S.view==='cat3d'?renderBook3D():S.view==='shop'?renderShop():S.view==='club'?`<div class="card">${clubCardHtml(mg.data.club)}</div>`:(MODE==='manage'&&!cb)?renderManage():renderBook();
   }
   {const TB=(MODE==='admin'?A.biz:MODE==='join'||MODE==='super'?null:S.biz);applyTheme(TB?.theme,MODE==='join'&&J.step==='form'?J.f.type:TB?.type)}
-  $app.innerHTML=html+(S.biz&&(MODE==='book'||MODE==='card'||MODE==='manage')?a2hSheetHtml():'');
+  setBrand(MODE==='admin'?(A.pin?A.biz:null):MODE==='join'||MODE==='super'?null:S.biz);
+  $app.innerHTML=html+(S.biz&&(MODE==='book'||MODE==='card'||MODE==='manage')?`<a class="pwr" href="https://torlink.app" target="_blank" rel="noopener" dir="ltr">Powered by <b>TorLink</b></a>`+a2hSheetHtml():'');
   renderCartBar();
   
 }
@@ -1040,7 +1052,7 @@ function clubCardHtml(c){
   const r=tx(c.reward);
   const dots=Array.from({length:c.every},(_,i)=>`<i class="${i<c.progress?'on':''} ${i===c.every-1?'gift':''}">${i<c.progress?ic('check','sm'):i===c.every-1?ic('gift','sm'):''}</i>`).join('');
   return `<div class="club"><div class="row between"><span class="tier">${ic('crown','sm')} ${t('tier_'+c.tier)}</span><span class="tier" style="opacity:.8">${c.visits} ${t('clubVisits')}</span></div>
-   <div class="nm">${esc(c.name||t('myClub'))}</div><div class="punch">${dots}</div>
+   <div class="nmr">${(()=>{const B=MODE==='admin'?A.biz:S.biz;return B?.logoV?`<span class="clg"><img src="/api/img/${encodeURIComponent(B.slug)}/logo?v=${B.logoV}" alt=""></span>`:''})()}<div class="nm">${esc(c.name||t('myClub'))}</div></div><div class="punch">${dots}</div>
    <div class="hint">${c.available?tf('clubReady',{r}):c.visits||c.progress?tf('clubLeft',{n:c.every-c.progress,r}):t('clubJoin')}</div></div>`;
 }
 function renderBook(){
@@ -2540,8 +2552,9 @@ async function boot(){
       const r=await api('GET','/booking/'+encodeURIComponent(KEY));
       S.biz=r.biz;S.today=r.today;mg.data=r;
     }else{
-      const r=await api('GET','/biz/'+encodeURIComponent(KEY));
-      S.biz=r.biz;S.today=r.today;S.waBot=r.waBot||'';cb=freshCb();
+      const pre=window.__bizP&&MODE==='book'?await window.__bizP:null;window.__bizP=null;
+      const r=pre&&pre.biz&&pre.biz.slug===KEY.toLowerCase()?pre:await api('GET','/biz/'+encodeURIComponent(KEY));
+      S.biz=r.biz;S.today=ilToday(r.today);S.waBot=r.waBot||'';cb=freshCb();
       api('GET','/extras/'+encodeURIComponent(KEY)).then(x=>{S.reviews=x.reviews;if(cb&&cb.step===0&&!cb.done)render()}).catch(()=>{});
     }
     if(!PREVIEW&&S.biz){
@@ -2553,6 +2566,16 @@ async function boot(){
     }
   }catch(e){S.loadErr=e.code}
   render();
+}
+/** Israel's date now; the edge-cached reply may carry yesterday's date for a few seconds after midnight */
+function ilToday(t){try{const d=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jerusalem'}).format(new Date());return !t||d>t?d:t}catch(_){return t}}
+let BRAND0=null;
+/** the business's own logo + name in the top bar (TorLink only on TorLink's own pages) */
+function setBrand(B){
+  const br=document.querySelector('.top .brand');if(!br)return;if(BRAND0===null)BRAND0=br.innerHTML;
+  const k=B?B.slug+'|'+(B.logoV||0)+'|'+tx(B.name):'tl';if(br.dataset.k===k)return;br.dataset.k=k;
+  br.innerHTML=B?`<div class="mk bz">${B.logoV?`<img src="/api/img/${encodeURIComponent(B.slug)}/logo?v=${B.logoV}" alt="">`:ic(B.icon||'scissors','sm')}</div><span class="bzn">${esc(tx(B.name))}</span>`:BRAND0;
+  br.setAttribute('dir',B?'auto':'ltr');
 }
 function setLink(id,href){const l=document.getElementById(id);if(l)l.href=href}
 // owner installs the admin as "TorLink · <business>" and it opens straight to the dashboard

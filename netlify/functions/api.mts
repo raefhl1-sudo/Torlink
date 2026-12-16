@@ -15,6 +15,8 @@ import { isLive } from "../lib/core.mts";
 
 const env: Env = k => Netlify.env.get(k);
 const json = (data: unknown, status = 200) => Response.json(data, { status, headers: { "cache-control": "no-store" } });
+/** public, rarely-changing data: served from Netlify's edge near the visitor, refreshed in the background */
+const jsonEdge = (data: unknown, fresh = 20) => Response.json(data, { headers: { "cache-control": "public, max-age=0, must-revalidate", "netlify-cdn-cache-control": `public, s-maxage=${fresh}, stale-while-revalidate=86400, durable` } });
 
 export default async (req: Request, context: Context) => {
   const kv = getStore({ name: "torlink", consistency: "strong" }) as unknown as KV;
@@ -29,7 +31,7 @@ export default async (req: Request, context: Context) => {
       const biz = DEMOS[parts[1]] ? await ensureDemo(kv, env, parts[1]) : await ensureSeed(kv, env, parts[1]);
       if (!biz) return json({ error: "not_found" }, 404);
       const waBot = biz.bot.enabled && isLive(biz) && hasBot(await getPlatform(kv), biz) ? (env("WA_DISPLAY_NUMBER") || "").replace(/\D/g, "") : "";
-      return json({ biz: publicBiz(biz), today: ilNow().date, waBot });
+      return jsonEdge({ biz: publicBiz(biz), today: ilNow().date, waBot });
     }
     // ---------- sales page & sign-up ----------
     if (parts[0] === "platform" && req.method === "GET") {
@@ -43,7 +45,7 @@ export default async (req: Request, context: Context) => {
     if (parts[0] === "extras" && parts[1] && req.method === "GET") {
       const biz = await getBiz(kv, parts[1]);
       if (!biz) return json({ error: "not_found" }, 404);
-      return json({ reviews: publicReviews(await getReviews(kv, biz.slug)) });
+      return jsonEdge({ reviews: publicReviews(await getReviews(kv, biz.slug)) }, 120);
     }
     // images: /api/img/<slug>/logo  or  /api/img/<slug>/g/<id>   (?json=1 returns {src} for the in-browser preview)
     if (parts[0] === "img" && parts[1] && req.method === "GET") {
@@ -51,7 +53,7 @@ export default async (req: Request, context: Context) => {
       if (!src) return json({ error: "not_found" }, 404);
       if (url.searchParams.get("json")) return json({ src });
       const { type, bytes } = decodeDataUrl(src);
-      return new Response(bytes, { headers: { "content-type": type, "cache-control": url.searchParams.get("v") ? "public, max-age=31536000, immutable" : "public, max-age=300" } });
+      return new Response(bytes, { headers: { "content-type": type, "cache-control": url.searchParams.get("v") ? "public, max-age=31536000, immutable" : "public, max-age=300", "netlify-cdn-cache-control": url.searchParams.get("v") ? "public, max-age=31536000, immutable, durable" : "public, s-maxage=300, stale-while-revalidate=86400, durable" } });
     }
     if (parts[0] === "spin" && parts[1] && parts[2] && req.method === "GET") {
       const frames = await getSpin(kv, parts[1], parts[2]);
