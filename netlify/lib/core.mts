@@ -143,9 +143,9 @@ const safeIcon = (s: any, d = "package") => (ICONS.includes(s) ? s : d);
 export const defaultScratch = (): Scratch => ({ enabled: false, every: 3, welcome: true, days: 60, prizes: [
   { id: "p10", label: { he: "10% הנחה בביקור הבא", ar: "خصم 10% بالزيارة الجاية" }, weight: 40 },
   { id: "p20", label: { he: "20% הנחה בביקור הבא", ar: "خصم 20% بالزيارة الجاية" }, weight: 15 },
-  { id: "pgf", label: { he: "מוצר מתנה 🎁", ar: "منتج هدية 🎁" }, weight: 10 },
-  { id: "pfr", label: { he: "טיפול חינם 🎉", ar: "خدمة مجانية 🎉" }, weight: 3 },
-  { id: "pno", label: { he: "בפעם הבאה 🍀", ar: "المرّة الجاية 🍀" }, weight: 32, none: true },
+  { id: "pgf", label: { he: "מוצר מתנה", ar: "منتج هدية" }, weight: 10 },
+  { id: "pfr", label: { he: "טיפול חינם", ar: "خدمة مجانية" }, weight: 3 },
+  { id: "pno", label: { he: "בפעם הבאה", ar: "المرّة الجاية" }, weight: 32, none: true },
 ] });
 function sanitizeScratch(x: any, prev?: Scratch): Scratch {
   const d = prev || defaultScratch();

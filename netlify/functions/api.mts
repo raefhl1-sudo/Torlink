@@ -51,7 +51,7 @@ export default async (req: Request, context: Context) => {
       if (!src) return json({ error: "not_found" }, 404);
       if (url.searchParams.get("json")) return json({ src });
       const { type, bytes } = decodeDataUrl(src);
-      return new Response(bytes, { headers: { "content-type": type, "cache-control": "public, max-age=31536000, immutable" } });
+      return new Response(bytes, { headers: { "content-type": type, "cache-control": url.searchParams.get("v") ? "public, max-age=31536000, immutable" : "public, max-age=300" } });
     }
     if (parts[0] === "spin" && parts[1] && parts[2] && req.method === "GET") {
       const frames = await getSpin(kv, parts[1], parts[2]);
@@ -65,7 +65,7 @@ export default async (req: Request, context: Context) => {
       const name = admin ? `TorLink · ${biz.name.he || biz.name.ar}` : (biz.name.he || biz.name.ar);
       const tl = [{ src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" }, { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" }, { src: "/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" }];
       return new Response(JSON.stringify({
-        name, short_name: admin ? "TorLink" : name.slice(0, 12), start_url: admin ? `/admin/${biz.slug}` : /^[A-Za-z0-9]{10,20}$/.test(url.searchParams.get("card") || "") ? `/c/${url.searchParams.get("card")}` : `/b/${biz.slug}`, scope: "/", display: "standalone", dir: "rtl", lang: "he",
+        id: admin ? `/admin/${biz.slug}` : `/b/${biz.slug}`, name, short_name: admin ? "TorLink" : name.length <= 15 ? name : name.split(" ").slice(0, 2).join(" ").slice(0, 15), start_url: admin ? `/admin/${biz.slug}` : /^[A-Za-z0-9]{10,20}$/.test(url.searchParams.get("card") || "") ? `/c/${url.searchParams.get("card")}` : `/b/${biz.slug}`, scope: "/", display: "standalone", dir: "rtl", lang: "he",
         background_color: admin ? "#0B0A09" : biz.theme.mode === "light" ? "#f7f5f1" : "#0e0e10", theme_color: admin ? "#0B0A09" : biz.theme.accent,
         icons: !admin && biz.logoV ? [{ src: `/api/img/${biz.slug}/logo?v=${biz.logoV}`, sizes: "512x512", type: "image/png", purpose: "any" }] : tl,
       }), { headers: { "content-type": "application/manifest+json", "cache-control": "no-cache" } });
