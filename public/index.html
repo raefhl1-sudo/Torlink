@@ -651,6 +651,26 @@ body.light .opt:hover,body.light .card{box-shadow:0 1px 2px rgba(0,0,0,.04)}
   .ed{grid-template-columns:40px 1fr 1fr 54px 50px 24px}
 }
 @media (max-width:380px){.grid{grid-template-columns:1fr}}
+.sved{border:1px solid color-mix(in srgb,var(--line) 80%,transparent);border-radius:20px;padding:12px;margin-bottom:12px;background:var(--card2)}
+.sv-top{display:flex;gap:12px;align-items:center}
+.sv-ph{width:76px;height:76px;flex:none;border-radius:16px;display:grid;place-items:center;background:var(--card);border:1.5px dashed var(--line2);color:var(--muted);overflow:hidden;cursor:pointer}
+.sv-ph img{width:100%;height:100%;object-fit:cover}
+.sv-nm{flex:1;min-width:0;display:grid;gap:8px}
+.sv-nm input{min-height:42px;padding:9px 12px;background:var(--card)}
+.sv-nm input:first-child{font-weight:700}
+.sv-bot{display:flex;gap:8px;align-items:center;margin-top:10px}
+.sv-bot .icbtn{width:44px;height:44px;flex:none}
+.sv-n{flex:1;min-width:0;position:relative;display:block}
+.sv-n span{position:absolute;top:5px;inset-inline-start:12px;font-size:10.5px;color:var(--muted);font-weight:700;pointer-events:none}
+.sv-n em{position:absolute;bottom:9px;inset-inline-end:12px;font-style:normal;font-size:13px;color:var(--muted);pointer-events:none}
+.sv-n input{min-height:50px;padding:18px 12px 4px;font-weight:800;font-size:16px;background:var(--card);text-align:start;-moz-appearance:textfield}
+.sv-n input::-webkit-inner-spin-button,.sv-n input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.sv-del{width:40px;height:40px;flex:none}
+.sved.off{opacity:.6}
+.sv-desc{display:grid;gap:8px;margin-top:10px}.sv-desc input{min-height:42px;background:var(--card)}
+.sv-act{margin-top:10px;font-size:14px;font-weight:600}
+.sv-3 .sv-n span{inset-inline-start:10px}.sv-3 .sv-n input{padding-inline:10px}
+.sved details{margin-top:10px}
 /* ===== TorLink 2.0 — one modern, premium design language for every business ===== */
 html body,html body[data-skin]{--display:'Heebo','Cairo',system-ui,sans-serif;--dw:800;--r:22px;
  --sh1:0 1px 2px rgba(16,12,8,.05),0 8px 24px -14px rgba(16,12,8,.22);--sh2:0 2px 6px rgba(16,12,8,.06),0 28px 56px -28px rgba(16,12,8,.42);--ease:cubic-bezier(.2,.8,.2,1)}
@@ -2110,11 +2130,15 @@ function admStore(){
   let h=`<label class="cc wide ${so?'on':''}"><span class="cc-ic">${ic('shopping-bag')}</span><span class="cc-tx"><b>${so?LL('החנות פתוחה ללקוחות','المتجر فاتح للزباين'):LL('החנות סגורה','المتجر مسكّر')}</b><small>${so?LL('לקוחות רואים את המוצרים ויכולים להזמין','الزباين بشوفوا المنتجات وبقدروا يطلبوا'):LL('החנות מוסתרת מהלקוחות. ההזמנות הקיימות נשארות.','المتجر مخفي عن الزباين. الطلبات الموجودة بتضل.')}</small></span><input type="checkbox" class="sw" data-ctl="shopOn" ${so?'checked':''}></label><div class="pills"><button class="pill ${A.storeSub==='orders'?'on':''}" data-ssub="orders">${ic('receipt','sm')}${t('orders')}</button><button class="pill ${A.storeSub==='products'?'on':''}" data-ssub="products">${ic('package','sm')}${t('productsTab')}</button></div>`;
   if(A.storeSub==='products'){
     const stl=A.biz.theme?.shop||'shelf';
-    return h+`<div class="card"><div class="row between" style="margin-bottom:10px;flex-wrap:wrap;gap:8px"><b>${lang==='ar'?'شكل المتجر للزباين':'תצוגת החנות ללקוחות'}</b><div class="shv">${[['grid','list',lang==='ar'?'قائمة':'רשימה'],['shelf','box',lang==='ar'?'رفوف 3D':'מדפים 3D'],['rail','shirt',lang==='ar'?'علّاقة ملابس':'מתלה בגדים']].map(([k,i,l])=>`<button class="${stl===k?'on':''}" data-shopst="${k}">${ic(i,'sm')}${l}</button>`).join('')}</div></div><p class="note" style="margin-top:0">${lang==='ar'?'اضغط على الأيقونة لتغييرها':'לחץ על האייקון כדי להחליף אותו'}</p><p class="note">${ic('camera','sm')} ${t('photoTip')}</p>`+A.biz.products.map(p=>`<div style="border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:10px">
-      <div class="ed"><button class="icbtn" data-picon="${p.id}">${ic(p.icon)}</button><input type="text" data-pp="${p.id}" data-f="he" value="${esc(p.name.he)}" placeholder="${t('nameHe')}"><input type="text" data-pp="${p.id}" data-f="ar" value="${esc(p.name.ar)}" placeholder="${t('nameAr')}">
-      <input type="number" min="0" data-pp="${p.id}" data-f="price" value="${p.price}" title="₪"><input type="number" min="0" data-pp="${p.id}" data-f="stock" value="${p.stock}" title="${t('stock')}"><button class="x" data-delp="${p.id}">${ic('trash-2','sm')}</button></div>
-      <div class="ed" style="grid-template-columns:44px 1fr 1fr 118px"><label class="icbtn phup" title="📷">${p.img?img(A.biz.slug,'p/'+p.id,p.img):ic('camera','sm')}<input type="file" accept="image/png,image/jpeg,image/webp" data-itemimg="p:${p.id}" hidden></label><input type="text" data-pp="${p.id}" data-f="dhe" value="${esc(p.desc.he)}" placeholder="${t('pDesc')}"><input type="text" data-pp="${p.id}" data-f="dar" value="${esc(p.desc.ar)}" placeholder="${t('pDesc')}">
-      <label class="row note" style="gap:6px"><input type="checkbox" class="sw" data-pp="${p.id}" data-f="active" ${p.active?'checked':''}>${t('activeP')}</label></div>
+    return h+`<div class="card"><div class="row between" style="margin-bottom:10px;flex-wrap:wrap;gap:8px"><b>${lang==='ar'?'شكل المتجر للزباين':'תצוגת החנות ללקוחות'}</b><div class="shv">${[['grid','list',lang==='ar'?'قائمة':'רשימה'],['shelf','box',lang==='ar'?'رفوف 3D':'מדפים 3D'],['rail','shirt',lang==='ar'?'علّاقة ملابس':'מתלה בגדים']].map(([k,i,l])=>`<button class="${stl===k?'on':''}" data-shopst="${k}">${ic(i,'sm')}${l}</button>`).join('')}</div></div><p class="note" style="margin-top:0">${lang==='ar'?'اضغط على الأيقونة لتغييرها':'לחץ על האייקון כדי להחליף אותו'}</p><p class="note">${ic('camera','sm')} ${t('photoTip')}</p>`+A.biz.products.map(p=>`<div class="sved ${p.active?'':'off'}"><div class="sv-top">
+      <label class="sv-ph" title="${LL('תמונה','صورة')}">${p.img?img(A.biz.slug,'p/'+p.id,p.img):ic('camera')}<input type="file" accept="image/png,image/jpeg,image/webp" data-itemimg="p:${p.id}" hidden></label>
+      <div class="sv-nm"><input type="text" data-pp="${p.id}" data-f="he" value="${esc(p.name.he)}" placeholder="${t('nameHe')}" dir="rtl"><input type="text" data-pp="${p.id}" data-f="ar" value="${esc(p.name.ar)}" placeholder="${t('nameAr')}" dir="rtl"></div></div>
+      <div class="sv-bot"><button class="icbtn" data-picon="${p.id}">${ic(p.icon)}</button>
+      <label class="sv-n"><span>${t('price')}</span><input type="number" inputmode="numeric" min="0" data-pp="${p.id}" data-f="price" value="${p.price}"><em>₪</em></label>
+      <label class="sv-n"><span>${t('stock')}</span><input type="number" inputmode="numeric" min="0" data-pp="${p.id}" data-f="stock" value="${p.stock}"><em>${LL('יח׳','قطعة')}</em></label>
+      <button class="x sv-del" data-delp="${p.id}" aria-label="delete">${ic('trash-2','sm')}</button></div>
+      <div class="sv-desc"><input type="text" data-pp="${p.id}" data-f="dhe" value="${esc(p.desc.he)}" placeholder="${t('pDesc')} (${t('nameHe')})"><input type="text" data-pp="${p.id}" data-f="dar" value="${esc(p.desc.ar)}" placeholder="${t('pDesc')} (${t('nameAr')})"></div>
+      <label class="row between sv-act"><span>${t('activeP')}</span><input type="checkbox" class="sw" data-pp="${p.id}" data-f="active" ${p.active?'checked':''}></label>
       <div class="row" style="gap:8px;margin:-2px 0 4px"><label class="btn sm ghost" style="cursor:pointer">${ic('rotate-cw','sm')}${p.spin?(lang==='ar'?'360° ✓ تغيير الفيديو':'360° ✓ החלפת סרטון'):(lang==='ar'?'إضافة فيديو 360°':'הוספת סרטון 360°')}<input type="file" accept="video/*" data-spinup="${p.id}" hidden></label>${p.spin?`<button class="btn sm ghost" data-spindel="${p.id}">${ic('trash-2','sm')}</button>`:''}</div>
       <details ${p.sizes?.length||p.colors?.length?'open':''} style="margin-top:4px"><summary class="note" style="cursor:pointer">${ic('tags','sm')} ${lang==='ar'?'مقاسات وألوان (اختياري)':'מידות וצבעים (לא חובה)'}</summary>
        <label class="f" style="margin-top:6px"><span>${lang==='ar'?'مقاسات، مفصولة بفاصلة':'מידות, מופרדות בפסיק'}</span><input type="text" data-pp="${p.id}" data-f="sizes" value="${esc((p.sizes||[]).join(', '))}" placeholder="S, M, L, XL" dir="ltr"></label>
@@ -2122,7 +2146,7 @@ function admStore(){
        <button class="btn sm ghost" style="margin-top:8px" data-pcadd="${p.id}">${ic('plus','sm')}${lang==='ar'?'لون جديد':'צבע חדש'}</button>
        <p class="note">${lang==='ar'?'لكل لون فيك ترفع صورة خاصة – الزبون بيكبس عاللون والصورة بتتغيّر.':'לכל צבע אפשר להעלות תמונה משלו – הלקוח לוחץ על הצבע והתמונה מתחלפת.'}</p></details></div>`).join('')+
       `<p class="note">${ic('rotate-cw','sm')} ${lang==='ar'?'سيبوب 360°: صوّر فيديو 5–10 ثواني والمنتج بلف دورة كاملة (على صحن دوّار أو بإيدك)، خلفية سادة. النظام بقطّعه لـ 24 صورة والزبون بلفّه بإصبعه.':'סיבוב 360°: מצלמים סרטון של 5–10 שניות שבו המוצר מסתובב סיבוב שלם (על צלחת מסתובבת או ביד), על רקע חלק. המערכת חותכת אותו ל־24 תמונות, והלקוח מסובב את המוצר עם האצבע.'}</p>`+
-      `<div class="row note" style="gap:14px;margin-bottom:10px"><span>₪ = ${t('price')}</span><span>#= ${t('stock')}</span></div><button class="btn dark full" data-a="addProd">${ic('plus','sm')}${t('addProduct')}</button></div>`;
+      `<button class="btn dark full" data-a="addProd">${ic('plus','sm')}${t('addProduct')}</button></div>`;
   }
   if(!A.orders)return h+spin;
   if(!A.orders.length)return h+`<div class="card">${emptyBox('receipt',t('noOrders'))}</div>`;
@@ -2276,8 +2300,14 @@ function admSettings(){
      <p class="note">${t('linkNote')}</p>
      <label class="f" style="margin-top:16px"><span>${t('cutoff')}</span><select id="cutSel">${[0,1,2,3,6,12,24].map(n=>`<option value="${n}" ${B.cutoff===n?'selected':''}>${n}</option>`).join('')}</select></label>`;
   }else if(A.set==='services'){
-    h+=`<p class="note" style="margin-top:0">${ic('camera','sm')} ${t('photoTip')}</p><div class="ed note" style="grid-template-columns:44px 1fr 1fr 64px 64px 36px 30px"><span></span><span>${t('nameHe')}</span><span>${t('nameAr')}</span><span>${t('dur')}</span><span>₪</span><span></span><span></span></div>`+
-     B.services.map(x=>`<div class="ed" style="grid-template-columns:44px 1fr 1fr 64px 64px 36px 30px"><button class="icbtn" data-sicon="${x.id}">${ic(x.icon||'scissors')}</button><input type="text" data-sv="${x.id}" data-f="he" value="${esc(x.name.he)}"><input type="text" data-sv="${x.id}" data-f="ar" value="${esc(x.name.ar)}"><input type="number" min="5" step="5" data-sv="${x.id}" data-f="dur" value="${x.dur}"><input type="number" min="0" data-sv="${x.id}" data-f="price" value="${x.price}"><label class="icbtn phup sm" title="📷">${x.img?img(A.biz.slug,'s/'+x.id,x.img):ic('camera','sm')}<input type="file" accept="image/png,image/jpeg,image/webp" data-itemimg="s:${x.id}" hidden></label><button class="x" data-delsv="${x.id}" ${B.services.length<2?'disabled':''}>${ic('trash-2','sm')}</button></div>`).join('')+
+    h+=`<p class="note" style="margin-top:0">${ic('camera','sm')} ${t('photoTip')}</p>`+
+     B.services.map(x=>`<div class="sved"><div class="sv-top">
+      <label class="sv-ph" title="${LL('תמונה','صورة')}">${x.img?img(A.biz.slug,'s/'+x.id,x.img):ic('camera')}<input type="file" accept="image/png,image/jpeg,image/webp" data-itemimg="s:${x.id}" hidden></label>
+      <div class="sv-nm"><input type="text" data-sv="${x.id}" data-f="he" value="${esc(x.name.he)}" placeholder="${t('nameHe')}" dir="rtl"><input type="text" data-sv="${x.id}" data-f="ar" value="${esc(x.name.ar)}" placeholder="${t('nameAr')}" dir="rtl"></div></div>
+      <div class="sv-bot"><button class="icbtn" data-sicon="${x.id}" title="${LL('אייקון','أيقونة')}">${ic(x.icon||'scissors')}</button>
+      <label class="sv-n"><span>${LL('משך','المدة')}</span><input type="number" inputmode="numeric" min="5" step="5" data-sv="${x.id}" data-f="dur" value="${x.dur}"><em>${LL('דק׳','د')}</em></label>
+      <label class="sv-n"><span>${LL('מחיר','السعر')}</span><input type="number" inputmode="numeric" min="0" data-sv="${x.id}" data-f="price" value="${x.price}"><em>₪</em></label>
+      <button class="x sv-del" data-delsv="${x.id}" ${B.services.length<2?'disabled':''} aria-label="delete">${ic('trash-2','sm')}</button></div></div>`).join('')+
      `<button class="btn dark full" data-a="addSv">${ic('plus','sm')}${t('addSvc')}</button>`;
   }else if(A.set==='hours'){
     h+=`<p class="note" style="margin-top:0">${t('hoursNote')}</p>`+hoursEd(B.hours,'hr');
@@ -2301,11 +2331,15 @@ function admSettings(){
     const svOpts=k=>`<option value="any" ${k.serviceId==='any'?'selected':''}>${t('pkAny')}</option>`+B.services.map(x=>`<option value="${x.id}" ${k.serviceId===x.id?'selected':''}>${esc(tx(x.name))}</option>`).join('');
     h+=`<p class="note" style="margin-top:0">${ic('ticket','sm')} ${t('pkNote')}</p>`+(B.packages||[]).map(k=>{
       const base=(B.services.find(x=>x.id===k.serviceId)||{}).price||0,save=base*k.count-k.price;
-      return `<div style="border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:12px">
-      <div class="ed" style="grid-template-columns:1fr 1fr 30px"><input type="text" data-pk="${k.id}" data-f="he" value="${esc(k.name.he)}" placeholder="${t('pkName')} (${t('nameHe')})"><input type="text" data-pk="${k.id}" data-f="ar" value="${esc(k.name.ar)}" placeholder="${t('pkName')} (${t('nameAr')})"><button class="x" data-delpk="${k.id}">${ic('trash-2','sm')}</button></div>
-      <div class="ed" style="grid-template-columns:1.4fr 70px 80px 90px"><select data-pk="${k.id}" data-f="serviceId">${svOpts(k)}</select><input type="number" min="1" max="100" data-pk="${k.id}" data-f="count" value="${k.count}" title="${t('pkCount')}"><input type="number" min="0" data-pk="${k.id}" data-f="price" value="${k.price}" title="${t('pkPrice')}"><input type="number" min="0" data-pk="${k.id}" data-f="validDays" value="${k.validDays}" title="${t('pkDays')}"></div>
-      <div class="row between note"><span>${k.count} × · ${money(k.price/Math.max(1,k.count))} ${t('pkPer')}${save>0?` · <b style="color:var(--ok)">${t('pkSave')} ${money(save)}</b>`:''}</span><label class="row" style="gap:6px"><input type="checkbox" class="sw" data-pk="${k.id}" data-f="active" ${k.active?'checked':''}>${t('activeP')}</label></div></div>`}).join('')+
-     `<div class="row note" style="gap:12px;margin-bottom:10px;flex-wrap:wrap"><span>${t('pkSvc')} · ${t('pkCount')} · ${t('pkPrice')} · ${t('pkDays')}</span></div><button class="btn dark full" data-a="addPk">${ic('plus','sm')}${t('pkAdd')}</button>`;
+      return `<div class="sved ${k.active?'':'off'}">
+      <div class="sv-nm" style="grid-template-columns:1fr auto;align-items:center"><input type="text" data-pk="${k.id}" data-f="he" value="${esc(k.name.he)}" placeholder="${t('pkName')} (${t('nameHe')})"><button class="x sv-del" data-delpk="${k.id}">${ic('trash-2','sm')}</button></div>
+      <input type="text" style="margin-top:8px;background:var(--card)" data-pk="${k.id}" data-f="ar" value="${esc(k.name.ar)}" placeholder="${t('pkName')} (${t('nameAr')})">
+      <label class="f" style="margin:10px 0 0"><span>${t('pkSvc')}</span><select data-pk="${k.id}" data-f="serviceId">${svOpts(k)}</select></label>
+      <div class="sv-bot sv-3"><label class="sv-n"><span>${t('pkCount')}</span><input type="number" inputmode="numeric" min="1" max="100" data-pk="${k.id}" data-f="count" value="${k.count}"><em>×</em></label>
+      <label class="sv-n"><span>${t('pkPrice')}</span><input type="number" inputmode="numeric" min="0" data-pk="${k.id}" data-f="price" value="${k.price}"><em>₪</em></label>
+      <label class="sv-n"><span>${LL('תוקף','صلاحية')}</span><input type="number" inputmode="numeric" min="0" data-pk="${k.id}" data-f="validDays" value="${k.validDays}"><em>${LL('ימים','يوم')}</em></label></div>
+      <div class="row between note" style="margin-top:10px"><span>${money(k.price/Math.max(1,k.count))} ${t('pkPer')}${save>0?` · <b style="color:var(--ok)">${t('pkSave')} ${money(save)}</b>`:''}</span><label class="row" style="gap:8px">${t('activeP')}<input type="checkbox" class="sw" data-pk="${k.id}" data-f="active" ${k.active?'checked':''}></label></div></div>`}).join('')+
+     `<button class="btn dark full" data-a="addPk">${ic('plus','sm')}${t('pkAdd')}</button>`;
   }else if(A.set==='club'){
     h+=`<label class="row between f"><span style="margin:0;font-size:14px;color:var(--ink)">${t('clubOn')}</span><input type="checkbox" class="sw" id="clubOn" ${B.club.enabled?'checked':''}></label>
      <label class="f"><span>${t('rewardEvery')}</span><input type="number" min="2" max="50" id="clubEvery" value="${B.club.rewardEvery}"></label>
