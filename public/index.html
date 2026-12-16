@@ -675,6 +675,18 @@ body.light .opt:hover,body.light .card{box-shadow:0 1px 2px rgba(0,0,0,.04)}
 .badge.pend{background:rgba(224,168,62,.15);color:var(--warn)}
 .pendbar{display:flex;align-items:center;gap:10px;background:rgba(224,168,62,.1);border:1px solid rgba(224,168,62,.35);color:var(--ink);border-radius:16px;padding:11px 14px;margin-bottom:12px;font-weight:700;font-size:14px}
 .pendbar .ic{color:var(--warn)}
+.jg-ban{display:flex;align-items:center;gap:12px;border-radius:20px;padding:14px 16px;margin-bottom:14px;color:#fff;box-shadow:var(--sh2,0 10px 30px -14px rgba(0,0,0,.4));
+ background:radial-gradient(120% 160% at 100% 0%,rgba(255,255,255,.22),transparent 55%),linear-gradient(135deg,var(--gold),color-mix(in srgb,var(--gold) 55%,#000))}
+.jg-ban b{display:block;font-size:15px}.jg-ban small{display:block;opacity:.9;font-size:13px;margin-top:1px}
+.jg-ic{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:none;background:rgba(255,255,255,.18);animation:jgWig 2.8s ease-in-out infinite}
+@keyframes jgWig{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(-12deg)}90%{transform:rotate(10deg)}95%{transform:rotate(-6deg)}}
+.jg-h{display:flex;gap:12px;align-items:center;margin-bottom:14px}.jg-h>.ic{width:40px;height:40px;padding:9px;border-radius:13px;background:var(--gold-soft);color:var(--gold2);flex:none}.jg-h b{font-size:18px}
+.st-pv{aspect-ratio:9/16;max-width:220px;margin:0 auto;border-radius:22px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:18px;
+ background:radial-gradient(120% 80% at 90% 5%,color-mix(in srgb,var(--a) 80%,transparent),transparent 60%),linear-gradient(160deg,color-mix(in srgb,var(--a) 45%,#000),color-mix(in srgb,var(--a) 15%,#000));box-shadow:0 20px 40px -20px rgba(0,0,0,.6)}
+.st-lg{width:70px;height:70px;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden;color:var(--a);margin-bottom:6px}.st-lg img{width:80%;height:80%;object-fit:contain}
+.st-pv small{opacity:.8;font-weight:700}.st-pv b{font-size:22px;line-height:1.15;font-weight:900}.st-pv span{font-size:12px;padding:6px 12px;border-radius:10px;background:linear-gradient(135deg,#fbe8b8,#d6a35c);color:#3a2a10;font-weight:800;margin-top:6px}
+.st-pv em{font-style:normal;font-size:12px;opacity:.75;margin-top:8px}
+@media (prefers-reduced-motion:reduce){.jg-ic{animation:none}}
 /* ===== TorLink 2.0 — one modern, premium design language for every business ===== */
 html body,html body[data-skin]{--display:'Heebo','Cairo',system-ui,sans-serif;--dw:800;--r:22px;
  --sh1:0 1px 2px rgba(16,12,8,.05),0 8px 24px -14px rgba(16,12,8,.22);--sh2:0 2px 6px rgba(16,12,8,.06),0 28px 56px -28px rgba(16,12,8,.42);--ease:cubic-bezier(.2,.8,.2,1)}
@@ -1176,11 +1188,22 @@ function clubCardHtml(c){
    <div class="nmr">${(()=>{const B=MODE==='admin'?A.biz:S.biz;return B?.logoV?`<span class="clg"><img src="/api/img/${encodeURIComponent(B.slug)}/logo?v=${B.logoV}" alt=""></span>`:''})()}<div class="nm">${esc(c.name||t('myClub'))}</div></div><div class="punch">${dots}</div>
    <div class="hint">${c.available?tf('clubReady',{r}):c.visits||c.progress?tf('clubLeft',{n:c.every-c.progress,r}):t('clubJoin')}</div></div>`;
 }
+/** the sign-up gift that came with the first booking: scratch it right here */
+function giftHtml(){
+  const g=cb.done&&cb.done.gift;if(!g)return '';setTimeout(scrInit,0);
+  return `<div class="card jg-done"><div class="jg-h">${ic('gift')}<div><b>${LL('מתנת הצטרפות!','هدية انضمام!')}</b><div class="note">${LL('כי זו הפעם הראשונה שלך אצלנו. גרדו וגלו מה קיבלתם','لأنها أول مرة إلك عنّا. اكشط واكتشف شو ربحت')}</div></div></div>
+   <div class="scr-wrap">${scrCardHtml({id:g.id,scratched:false},'gift',g.tok)}</div>
+   <a class="btn ghost full" style="margin-top:12px" href="${href('/c/'+encodeURIComponent(g.tok))}">${ic('wallet','sm')}${LL('נשמר בכרטיס שלי – להציג בביקור','محفوظ بكرتي – بتورجيه بالزيارة')}</a></div>`;
+}
+function joinTeaser(){
+  const g=S.biz.joinGift;if(!g?.enabled)return '';
+  return `<div class="jg-ban"><span class="jg-ic">${ic('gift')}</span><div style="flex:1;min-width:0"><b>${LL('הטבת הצטרפות ללקוחות חדשים','هدية انضمام للزباين الجداد')}</b><small>${esc(tx(g.teaser))||LL('קובעים תור ראשון ומקבלים כרטיס גירוד עם הנחה','بتحجز أول دور وبتاخد كرت كشط مع خصم')}</small></div></div>`;
+}
 function renderBook(){
   if(cb.done){
     const b=cb.done.booking;
-    if(b.pending&&!cb.resched)return `<div class="card center"><div class="okc x">${ic('hourglass')}</div><h2>${LL('הבקשה נשלחה!','تم إرسال الطلب!')}</h2><p class="note">${LL('זה התור הראשון שלך כאן, ולכן העסק יאשר אותו. ברגע שיאושר תקבל/י הודעה.','هاد أول دور إلك هون، فالمحل رح يأكّده. أول ما يتأكّد بتوصلك رسالة.')}</p>${summary(b.serviceName,b.staffId,b.date,b.time,null,b.price)}<a class="btn dark full" href="${href('/m/'+encodeURIComponent(b.id))}">${ic('settings-2','sm')}${t('manageLink')}</a></div>`;
-    return `${a2hBanner(true)}<div class="card"><div class="okc">${ic('check')}</div><h2 class="center">${cb.resched?t('changedOk'):t('booked')}</h2>
+    if(b.pending&&!cb.resched)return giftHtml()+`<div class="card center"><div class="okc x">${ic('hourglass')}</div><h2>${LL('הבקשה נשלחה!','تم إرسال الطلب!')}</h2><p class="note">${LL('זה התור הראשון שלך כאן, ולכן העסק יאשר אותו. ברגע שיאושר תקבל/י הודעה.','هاد أول دور إلك هون، فالمحل رح يأكّده. أول ما يتأكّد بتوصلك رسالة.')}</p>${summary(b.serviceName,b.staffId,b.date,b.time,null,b.price)}<a class="btn dark full" href="${href('/m/'+encodeURIComponent(b.id))}">${ic('settings-2','sm')}${t('manageLink')}</a></div>`;
+    return `${a2hBanner(true)}${giftHtml()}<div class="card"><div class="okc">${ic('check')}</div><h2 class="center">${cb.resched?t('changedOk'):t('booked')}</h2>
       ${summary(b.serviceName,b.staffId,b.date,b.time,null,b.price)}
       <a class="cal-add" href="${esc(gcalLink(b))}" target="_blank" rel="noopener">${ic('calendar-plus','sm')}${t('addCal')}</a>${msgBox(cb.done.message)}
       ${cb.done.club?`<div style="margin-top:14px">${clubCardHtml(cb.done.club)}</div>`:''}
@@ -1190,7 +1213,7 @@ function renderBook(){
   if(S.biz.bookOn===false&&MODE==='book'){const wa=S.biz.social?.whatsapp?.replace(/\D/g,'').replace(/^0/,'972');return `<div class="card center paused"><div class="okc x">${ic('calendar-x')}</div><h2>${LL('קביעת תורים אונליין מושהית כרגע','الحجز أونلاين متوقف هلأ')}</h2><p class="note">${LL('אפשר לקבוע ישירות מול העסק','بتقدر تحجز مباشرة مع المحل')}</p><div class="row" style="justify-content:center;flex-wrap:wrap">${S.biz.phone?`<a class="btn" href="tel:${esc(S.biz.phone)}">${ic('phone','sm')}${t('callBiz')}</a>`:''}${wa?`<a class="btn wa" href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">${ic('message-circle','sm')}WhatsApp</a>`:''}</div></div>`}
   if(S.biz.live===false)return `<div class="card">${emptyBox('calendar-x',t('inactiveBiz'))}${S.biz.phone?`<a class="btn full" href="tel:${esc(S.biz.phone)}">${ic('phone','sm')}${t('callBiz')}</a>`:''}</div>`;
   const seq=cb.resched?[2,3]:single()?[0,2,3]:[0,1,2,3];
-  let h=`${cb.step===0&&!cb.resched?a2hBanner():''}<div class="steps">${seq.map(i=>`<i class="${i<=cb.step?'on':''}"></i>`).join('')}</div><div class="card">`;
+  let h=`${cb.step===0&&!cb.resched?joinTeaser()+a2hBanner():''}<div class="steps">${seq.map(i=>`<i class="${i<=cb.step?'on':''}"></i>`).join('')}</div><div class="card">`;
   if(cb.step>0)h+=`<button class="back" data-a="back">${ic('chevron-right','sm')}${t('back')}</button>`;
   if(cb.step===0){
     h+=`<h2>${t('chooseService')}</h2><div class="list">`+S.biz.services.map(x=>
@@ -1319,8 +1342,8 @@ function a2hSheetHtml(){
 
 /* ===================== scratch cards ===================== */
 const scrEm=k=>ic(k.none?'leaf':/%/.test(tx(k.label))?'percent':'gift');
-function scrCardHtml(k,ctx){
-  if(!k.scratched)return `<div class="scr-card" data-scr="${k.id}" data-ctx="${ctx}"><div class="scr-prize"><span class="em">${ic('gift')}</span><b>…</b></div><canvas class="scr-cv"></canvas><div class="scr-hint">${lang==='ar'?'اكشط بإصبعك':'גרדו עם האצבע'}</div></div>`;
+function scrCardHtml(k,ctx,tok){
+  if(!k.scratched)return `<div class="scr-card" data-scr="${k.id}" data-ctx="${ctx}"${tok?` data-tok="${esc(tok)}"`:''}><div class="scr-prize"><span class="em">${ic('gift')}</span><b>…</b></div><canvas class="scr-cv"></canvas><div class="scr-hint">${lang==='ar'?'اكشط بإصبعك':'גרדו עם האצבע'}</div></div>`;
   return scrDoneHtml(k);
 }
 function scrDoneHtml(k,owner){
@@ -1342,13 +1365,13 @@ function scrInit(){
     x.fillStyle=g;x.fillRect(0,0,r.width,r.height);
     for(let i=0;i<260;i++){x.fillStyle=`rgba(255,255,255,${Math.random()*.35})`;x.fillRect(Math.random()*r.width,Math.random()*r.height,1.5,1.5)}
     x.strokeStyle='rgba(90,60,20,.18)';x.lineWidth=1;for(let i=-r.height;i<r.width;i+=14){x.beginPath();x.moveTo(i,0);x.lineTo(i+r.height,r.height);x.stroke()}
-    x.fillStyle='rgba(58,42,16,.85)';x.font=`900 ${Math.round(r.width/12)}px Rubik,Heebo,sans-serif`;x.textAlign='center';x.textBaseline='middle';
-    x.fillText(lang==='ar'?'اكشط واربح':'גרדו וגלו',r.width/2,r.height/2-8);x.font=`700 ${Math.round(r.width/24)}px Rubik,sans-serif`;x.fillText(tx(S.biz.name),r.width/2,r.height/2+r.width/14);
+    x.fillStyle='rgba(58,42,16,.85)';x.font=`900 ${Math.round(r.width/12)}px Heebo,Cairo,sans-serif`;x.textAlign='center';x.textBaseline='middle';
+    x.fillText(lang==='ar'?'اكشط واربح':'גרדו וגלו',r.width/2,r.height/2-8);x.font=`700 ${Math.round(r.width/24)}px Heebo,Cairo,sans-serif`;x.fillText(tx(S.biz.name),r.width/2,r.height/2+r.width/14);
     x.globalCompositeOperation='destination-out';
     let down=false,last=null,moves=0,done=false,asked=false;
     const reveal=async()=>{if(asked)return;asked=true;
       try{let k;if(card.dataset.ctx==='demo'){const ps=(A.biz||S.biz).club.scratch.prizes,tot=ps.reduce((a,p)=>a+p.weight,0)||1;let rr=Math.random()*tot;k=ps.find(p=>(rr-=p.weight)<0)||ps[0];k={...k,label:k.label}}
-        else k=(await api('POST',`/card/${encodeURIComponent(KEY)}/scratch`,{id:card.dataset.scr})).card;
+        else k=(await api('POST',`/card/${encodeURIComponent(card.dataset.tok||KEY)}/scratch`,{id:card.dataset.scr})).card;
         card._k=k;card.querySelector('.scr-prize').innerHTML=`<span class="em">${scrEm(k)}</span><b>${esc(tx(k.label))}</b>${k.none?'':`<small>${k.exp?(lang==='ar'?'صالح لغاية ':'בתוקף עד ')+fmtShort(k.exp):''}</small>`}`}
       catch(e){asked=false}};
     const pt=e=>{const b=cv.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top]};
@@ -2276,11 +2299,12 @@ async function simSend(text,replyId,title){
 }
 function scrollChat(){const c=document.getElementById('chat');if(c)c.scrollTop=c.scrollHeight}
 function admSettings(){
-  const groups=[['control','sliders-horizontal','gControl'],['security','shield-check','gSecurity'],['brand','palette','gBrand'],['general','store','gGeneral'],['services','scissors','gServices'],['hours','clock','gHours'],['off','calendar-x','gOff'],['team','users','gTeam'],['notify','bell','gNotify'],['club','crown','gClub'],['packs','ticket','gPacks']];
-  let h=`<div class="pills sets">${groups.map(([k,i,l])=>`<button class="pill ${A.set===k?'on':''}" data-set="${k}">${ic(i,'sm')}${l==='gControl'?LL('מרכז שליטה','مركز التحكم'):l==='gSecurity'?LL('אבטחה וסיסמה','الأمان وكلمة السر'):t(l)}</button>`).join('')}</div>`;
+  const groups=[['control','sliders-horizontal','gControl'],['security','shield-check','gSecurity'],['brand','palette','gBrand'],['general','store','gGeneral'],['services','scissors','gServices'],['hours','clock','gHours'],['off','calendar-x','gOff'],['team','users','gTeam'],['notify','bell','gNotify'],['club','crown','gClub'],['join','gift','gJoin'],['packs','ticket','gPacks']];
+  let h=`<div class="pills sets">${groups.map(([k,i,l])=>`<button class="pill ${A.set===k?'on':''}" data-set="${k}">${ic(i,'sm')}${l==='gControl'?LL('מרכז שליטה','مركز التحكم'):l==='gJoin'?LL('הטבת הצטרפות','هدية الانضمام'):l==='gSecurity'?LL('אבטחה וסיסמה','الأمان وكلمة السر'):t(l)}</button>`).join('')}</div>`;
   const B=A.biz;
   if(A.set==='control')return h+controlHtml(B);
   if(A.set==='security')return h+securityHtml();
+  if(A.set==='join')return h+joinHtml(B);
   h+=`<div class="card">`;
   if(A.set==='brand'){
     if(B.logoV&&!A.swatches)loadSwatches();
@@ -2425,6 +2449,7 @@ function controlHtml(B){
     ['shopOn','shopping-bag',LL('החנות','المتجر'),B.shopOn!==false,np?LL(`${np} מוצרים מוצגים ללקוחות`,`${np} منتجات معروضة للزباين`):LL('אין עדיין מוצרים – מוסיפים בלשונית חנות','لسا ما في منتجات – بتنضاف من تبويب المتجر'),LL('סגורה – החנות לא מופיעה ללקוחות','مسكّر – المتجر مش ظاهر للزباين')],
     ['club','crown',LL('מועדון לקוחות','نادي الزباين'),!!B.club.enabled,LL(`הטבה כל ${B.club.rewardEvery} ביקורים`,`مكافأة كل ${B.club.rewardEvery} زيارات`),LL('כבוי','مطفي')],
     ...(sc?[['scratch','gift',LL('כרטיסי גירוד','كروت الكشط'),!!sc.enabled,LL(`כרטיס כל ${sc.every} ביקורים`,`كرت كل ${sc.every} زيارات`),LL('כבוי','مطفي')]]:[]),
+    ['join','gift',LL('הטבת הצטרפות','هدية الانضمام'),!!B.joinGift?.enabled,LL(`לקוח חדש מקבל: ${tx(B.joinGift?.label||{})}`,`الزبون الجديد بياخد: ${tx(B.joinGift?.label||{})}`),LL('כבוי – הפעלה ועריכה בהטבת הצטרפות','مطفي – تفعيل وتعديل من هدية الانضمام')],
     ['verify','shield-check',LL('אישור לקוחות חדשים','تأكيد الزباين الجداد'),B.verify==='approve',LL('תור ראשון של לקוח חדש מחכה לאישור שלך','أول دور لزبون جديد بستنى تأكيدك'),LL('כבוי – כל תור נקבע מיד','مطفي – كل دور بنحجز فورًا')],
     ['notify','bell',LL('התראות אליי בוואטסאפ','تنبيهات إلي بالواتساب'),!!(B.notify?.phone),B.notify?.phone?LL('על תור חדש, ביטול וסיכום יומי','على دور جديد، إلغاء وملخص يومي'):LL('לא הוגדר מספר','ما في رقم'),LL('לא הוגדר מספר – הגדרה בהתראות','ما في رقم – من التنبيهات'),'link']];
   return `<div class="cc-hero"><div class="cc-st ${B.bookOn!==false?'on':''}"><i></i>${B.bookOn!==false?LL('העסק פתוח ומקבל תורים','المحل فاتح وبستقبل أدوار'):LL('קביעת התורים מושהית','الحجز متوقف')}</div>
@@ -2436,6 +2461,58 @@ function controlHtml(B){
     <button class="cc-row" data-set="off"><span class="cc-ic">${ic('calendar-x')}</span><span class="cc-tx"><b>${t('gOff')}</b><small>${LL('לסגור ימים מסוימים','تسكير أيام معيّنة')}</small></span>${ic('chevron-left','sm')}</button>
     <button class="cc-row" data-set="brand"><span class="cc-ic">${ic('palette')}</span><span class="cc-tx"><b>${t('gBrand')}</b><small>${LL('לוגו, צבע, תמונות ורשתות','لوجو، لون، صور وشبكات')}</small></span>${ic('chevron-left','sm')}</button></div>`;
 }
+const JG0=()=>({enabled:false,label:{he:'10% הנחה בטיפול הראשון',ar:'خصم 10% على أول خدمة'},teaser:{he:'',ar:''},days:30});
+function joinHtml(B){
+  const g=B.joinGift||JG0(),on=!!g.enabled,link=SITE+'/b/'+B.slug;
+  return `<div class="card"><div class="sec-h"><span class="cc-ic">${ic('gift')}</span><div><h2 style="margin:0">${LL('הטבת הצטרפות','هدية الانضمام')}</h2><div class="note">${LL('כל לקוח חדש מקבל בתור הראשון כרטיס גירוד עם ההטבה שתקבע. מעולה לשיווק: "מצטרפים ומקבלים הנחה".','كل زبون جديد بياخد بأول دور كرت كشط مع الهدية اللي بتحددها. ممتاز للتسويق: "انضم وخذ خصم".')}</div></div></div>
+   <label class="row between f"><span style="margin:0;font-size:15px;font-weight:700;color:var(--ink)">${LL('הפעלת הטבת הצטרפות','تفعيل هدية الانضمام')}</span><input type="checkbox" class="sw" data-ctl="join" ${on?'checked':''}></label>
+   <h3>${LL('ההטבה שמתגלה בגירוד','الهدية اللي بتطلع بالكشط')}</h3>
+   <div class="pills">${[10,15,20,25].map(n=>`<button class="pill" data-jgpct="${n}">${n}%</button>`).join('')}<button class="pill" data-jgpct="free">${LL('טיפול מתנה','خدمة هدية')}</button></div>
+   <label class="f"><span>${LL('בעברית','بالعبري')}</span><input type="text" data-jg="label.he" value="${esc(g.label.he)}" maxlength="50"></label>
+   <label class="f"><span>${LL('בערבית','بالعربي')}</span><input type="text" data-jg="label.ar" value="${esc(g.label.ar)}" maxlength="50" dir="rtl"></label>
+   <h3>${LL('מה רואים בעמוד העסק (לא חובה)','شو بيبين بصفحة المحل (اختياري)')}</h3>
+   <label class="f"><span>${LL('למשל: "עד 20% הנחה בתור הראשון"','مثلًا: "خصم لغاية 20% بأول دور"')}</span><input type="text" data-jg="teaser.he" value="${esc(g.teaser.he)}" maxlength="50" placeholder="${LL('בעברית','بالعبري')}"></label>
+   <input type="text" data-jg="teaser.ar" value="${esc(g.teaser.ar)}" maxlength="50" placeholder="${LL('בערבית','بالعربي')}" dir="rtl" style="margin-bottom:12px">
+   <label class="f"><span>${LL('בתוקף כמה ימים','صالح كم يوم')}</span><input type="number" inputmode="numeric" min="7" max="365" data-jg="days" value="${g.days}"></label>
+   <p class="note">${ic('shield-check','sm')} ${LL('ניתן פעם אחת לכל מספר טלפון, רק למי שעוד לא ביקר אצלך. הלקוח מציג את הכרטיס בביקור, ואת מסמנת "מומש" בכרטיס הלקוח.','بنعطى مرة وحدة لكل رقم، بس لمين لسا ما زارك. الزبون بورجي الكرت بالزيارة، وإنت بتعلّم "مستعمل" ببطاقة الزبون.')}</p></div>
+   <div class="card"><h2>${LL('לשווק את ההטבה','سوّق الهدية')}</h2>
+   <div class="jg-prev">${storyPreview(B)}</div>
+   <div class="row" style="flex-wrap:wrap;margin-top:12px"><button class="btn" data-a="jgStory">${ic('image-plus','sm')}${LL('תמונה לסטורי','صورة للستوري')}</button><a class="btn wa" href="https://wa.me/?text=${encodeURIComponent(jgText(B))}" target="_blank" rel="noopener">${ic('message-circle','sm')}${LL('שליחה בוואטסאפ','إرسال بالواتساب')}</a><button class="btn ghost" data-a="jgCopy">${ic('copy','sm')}${LL('העתקת טקסט','نسخ النص')}</button></div>
+   <p class="note">${LL('הטקסט מוכן להעתקה לאינסטגרם, לפייסבוק ולסטטוס עם הקישור לקביעת תור.','النص جاهز للنسخ لإنستغرام، فيسبوك والستاتوس مع رابط الحجز.')}</p></div>`;
+}
+function jgText(B){
+  const g=B.joinGift||JG0(),tz=tx(g.teaser),link=SITE+'/b/'+B.slug;
+  return lang==='ar'?`هدية انضمام في ${tx(B.name)}! احجز أول دور واحصل على كرت كشط${tz?` – ${tz}`:' مع خصم'}.\nللحجز: ${link}`:`הטבת הצטרפות ב־${tx(B.name)}! קובעים תור ראשון ומקבלים כרטיס גירוד${tz?` – ${tz}`:' עם הנחה'}.\nלקביעת תור: ${link}`;
+}
+function storyPreview(B){
+  const g=B.joinGift||JG0();
+  return `<div class="st-pv" style="--a:${B.theme.accent}"><div class="st-lg">${B.logoV?img(B.slug,'logo',B.logoV):ic(B.icon||'scissors')}</div><small>${LL('הטבת הצטרפות','هدية انضمام')}</small><b>${esc(tx(g.teaser))||LL('כרטיס גירוד עם הנחה','كرت كشط مع خصم')}</b><span>${LL('בתור הראשון','بأول دور')}</span><em>${esc(tx(B.name))}</em></div>`;
+}
+/** a 1080x1920 story picture made in the browser: logo, offer, a scratch-card strip and the booking link */
+async function makeStory(B){
+  const g=B.joinGift||JG0(),W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const a=B.theme.accent||'#b0475f';
+  let bg=x.createLinearGradient(0,0,W,H);bg.addColorStop(0,mix(a,'#000000',.55));bg.addColorStop(1,mix(a,'#000000',.85));x.fillStyle=bg;x.fillRect(0,0,W,H);
+  let gl=x.createRadialGradient(W*.85,H*.1,0,W*.85,H*.1,W*.9);gl.addColorStop(0,rgba(a,.75));gl.addColorStop(1,rgba(a,0));x.fillStyle=gl;x.fillRect(0,0,W,H);
+  x.textAlign='center';x.direction='rtl';
+  // logo
+  const cx=W/2,cy=370,R=160;x.save();x.shadowColor='rgba(0,0,0,.45)';x.shadowBlur=60;x.fillStyle='#fff';x.beginPath();x.arc(cx,cy,R,0,7);x.fill();x.restore();
+  if(B.logoV){try{const im=new Image();im.crossOrigin='anonymous';im.src=PREVIEW?(IMG[B.slug+'/logo']||''):`/api/img/${B.slug}/logo?v=${B.logoV}`;await im.decode();const k=Math.min(R*1.6/im.width,R*1.6/im.height);x.drawImage(im,cx-im.width*k/2,cy-im.height*k/2,im.width*k,im.height*k)}catch(_){}}
+  x.fillStyle='#fff';x.font='800 64px Heebo,Cairo,sans-serif';x.fillText(tx(B.name),W/2,640);
+  x.fillStyle=mix(a,'#ffffff',.6);x.font='700 46px Heebo,Cairo,sans-serif';x.fillText(LL('הטבת הצטרפות','هدية انضمام'),W/2,770);
+  x.fillStyle='#fff';x.font='900 110px Heebo,Cairo,sans-serif';
+  const big=tx(g.teaser)||LL('כרטיס גירוד','كرت كشط');const words=big.split(' ');let line='',y=905,lines=[];
+  for(const w of words){const t2=line?line+' '+w:w;if(x.measureText(t2).width>W-160&&line){lines.push(line);line=w}else line=t2}lines.push(line);
+  lines.slice(0,2).forEach((l,i)=>x.fillText(l,W/2,y+i*120));y+=Math.min(2,lines.length)*120-40;
+  // scratch strip
+  const sx=140,sy=y+30,sw=W-280,sh=230;const fg=x.createLinearGradient(sx,sy,sx+sw,sy+sh);fg.addColorStop(0,'#fbe8b8');fg.addColorStop(.35,'#d6a35c');fg.addColorStop(.6,'#f6d9a0');fg.addColorStop(1,'#b98a3e');
+  x.save();x.beginPath();x.roundRect(sx,sy,sw,sh,40);x.clip();x.fillStyle=fg;x.fillRect(sx,sy,sw,sh);x.strokeStyle='rgba(90,60,20,.18)';x.lineWidth=2;for(let i=-sh;i<sw;i+=22){x.beginPath();x.moveTo(sx+i,sy);x.lineTo(sx+i+sh,sy+sh);x.stroke()}x.restore();
+  x.fillStyle='rgba(58,42,16,.88)';x.font='900 72px Heebo,Cairo,sans-serif';x.fillText(LL('גרדו וגלו','اكشط واكتشف'),W/2,sy+sh/2+26);
+  x.fillStyle='rgba(255,255,255,.85)';x.font='600 46px Heebo,Cairo,sans-serif';x.fillText(LL('קובעים תור ראשון – ומגרדים הנחה','بتحجز أول دور – وبتكشط خصمك'),W/2,sy+sh+100);
+  x.fillStyle='#fff';x.beginPath();x.roundRect(170,H-330,W-340,130,65);x.fill();
+  x.fillStyle=mix(a,'#000000',.55);x.font='800 50px Heebo,Cairo,sans-serif';x.direction='ltr';x.fillText((SITE+'/b/'+B.slug).replace(/^https?:\/\//,''),W/2,H-248);
+  return new Promise(r=>c.toBlob(r,'image/png'));
+}
 function securityHtml(){
   const pw=(id,l,ac)=>`<label class="f"><span>${l}</span><div class="pwf"><input type="password" inputmode="numeric" maxlength="8" id="${id}" dir="ltr" autocomplete="${ac}"><button class="pweye" data-a="pwEye" data-for="${id}" aria-label="show">${ic('eye','sm')}</button></div></label>`;
   return `<div class="card"><div class="sec-h"><span class="cc-ic">${ic('shield-check')}</span><div><h2 style="margin:0">${LL('שינוי סיסמת ניהול','تغيير كلمة سر الإدارة')}</h2><div class="note">${LL('הקוד שאיתו נכנסים לניהול העסק. 4–8 ספרות. רק אתה יודע אותו.','الكود اللي بتدخل فيه لإدارة المحل. 4–8 أرقام. بس إنت بتعرفه.')}</div></div></div>
@@ -2446,8 +2523,8 @@ function securityHtml(){
 function saveConfig(now){
   clearTimeout(saveTimer);
   saveTimer=setTimeout(async()=>{
-    try{const {name,services,staff,hours,cutoff,blocked,products,club,address,phone,theme,social,tagline,bot,closed,notify,packages,bookOn,shopOn,verify,maxOpen}=A.biz;
-      const r=await api('PUT',`/admin/${A.biz.slug}/config`,{name,services,staff,hours,cutoff,blocked,products,club,address:address||'',phone:phone||'',theme,social,tagline,bot,closed,notify,packages,bookOn:bookOn!==false,shopOn:shopOn!==false,verify:verify||'off',maxOpen:maxOpen||2},A.pin);
+    try{const {name,services,staff,hours,cutoff,blocked,products,club,address,phone,theme,social,tagline,bot,closed,notify,packages,bookOn,shopOn,verify,maxOpen,joinGift}=A.biz;
+      const r=await api('PUT',`/admin/${A.biz.slug}/config`,{name,services,staff,hours,cutoff,blocked,products,club,address:address||'',phone:phone||'',theme,social,tagline,bot,closed,notify,packages,bookOn:bookOn!==false,shopOn:shopOn!==false,verify:verify||'off',maxOpen:maxOpen||2,...(joinGift?{joinGift}:{})},A.pin);
       const keepIcons=r.biz;A.biz=keepIcons;S.biz=keepIcons;toast(t('saved'))}
     catch(e){if(e.code==='bad_pin')return logout();toast(errMsg(e.code))}
   },now?0:900);
@@ -2533,6 +2610,11 @@ document.addEventListener('click',async e=>{
   // admin
   if(d.a==='login'){const v=document.getElementById('pinIn').value.trim();if(v)login(v);return}
   if(d.a==='logout'){logout();return}
+  if(d.jgpct){const g=A.biz.joinGift=A.biz.joinGift||JG0();g.label=d.jgpct==='free'?{he:'טיפול מתנה בביקור הראשון',ar:'خدمة هدية بأول زيارة'}:{he:`${d.jgpct}% הנחה בטיפול הראשון`,ar:`خصم ${d.jgpct}% على أول خدمة`};if(!tx(g.teaser))g.teaser=d.jgpct==='free'?{he:'טיפול מתנה בתור הראשון',ar:'خدمة هدية بأول دور'}:{he:`עד ${d.jgpct}% הנחה בתור הראשון`,ar:`خصم لغاية ${d.jgpct}% بأول دور`};render();saveConfig(true);return}
+  if(d.a==='jgCopy'){copyText(jgText(A.biz));return}
+  if(d.a==='jgStory'){try{const bl=await makeStory(A.biz),f=new File([bl],`${A.biz.slug}-story.png`,{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],text:jgText(A.biz)});
+    else{const u=URL.createObjectURL(bl),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}}catch(e){if(e?.name!=='AbortError')toast(errMsg('server_error'))}return}
   if(d.a==='pwEye'){e.preventDefault();const i=document.getElementById(d.for);if(i)i.type=i.type==='password'?'text':'password';return}
   if(d.a==='savePin2'){
     const g=id=>document.getElementById(id).value.trim(),cur=g('pinCur'),n1=g('pinNew'),n2=g('pinNew2'),er=document.getElementById('pinErr');
@@ -2667,6 +2749,7 @@ document.addEventListener('click',async e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pinIn'){const v=e.target.value.trim();if(v)login(v)}});
 document.addEventListener('input',e=>{
   const el=e.target,d=el.dataset;
+  if(d.jg&&A.biz){const g=A.biz.joinGift=A.biz.joinGift||JG0(),[k,l]=d.jg.split('.');if(l)g[k]={...g[k],[l]:el.value};else g[k]=Math.max(7,Math.min(365,+el.value||30));const pv=document.querySelector('.jg-prev');if(pv)pv.innerHTML=storyPreview(A.biz);saveConfig();return}
   if(d.j){let v=el.value;if(d.j==='slug'){v=v.toLowerCase().replace(/[^a-z0-9-]/g,'');if(v!==el.value)el.value=v;J.f.slug=v;checkSlug(v);return}J.f[d.j]=v;return}
   if(el.id==='fName'){cb.name=el.value;return}
   if(el.id==='fPhone'){cb.phone=el.value;return}
@@ -2704,7 +2787,7 @@ document.addEventListener('change',async e=>{
   if(d.pk&&(el.type==='checkbox'||el.tagName==='SELECT')){const k=A.biz.packages.find(x=>x.id===d.pk);if(!k)return;if(el.type==='checkbox')k.active=el.checked;else k.serviceId=el.value;render();saveConfig(true);return}
   if(d.pp&&d.f==='active'){const p=A.biz.products.find(s=>s.id===d.pp);p.active=el.checked;saveConfig(true);return}
   if(el.id==='cutSel'){A.biz.cutoff=+el.value;saveConfig(true);return}
-  if(d.ctl){const B=A.biz,v=el.checked;if(d.ctl==='club')B.club.enabled=v;else if(d.ctl==='scratch'){if(B.club.scratch)B.club.scratch.enabled=v}else if(d.ctl==='verify')B.verify=v?'approve':'off';else B[d.ctl]=v;render();saveConfig(true);return}
+  if(d.ctl){const B=A.biz,v=el.checked;if(d.ctl==='club')B.club.enabled=v;else if(d.ctl==='scratch'){if(B.club.scratch)B.club.scratch.enabled=v}else if(d.ctl==='verify')B.verify=v?'approve':'off';else if(d.ctl==='join')B.joinGift={...(B.joinGift||JG0()),enabled:v};else B[d.ctl]=v;render();saveConfig(true);return}
   if(el.id==='clubOn'){A.biz.club.enabled=el.checked;render();saveConfig(true);return}
   if(el.id==='clubEvery'){render();return}
   if(el.id==='logoFile'&&el.files[0]){uploadLogo(el.files[0]);return}

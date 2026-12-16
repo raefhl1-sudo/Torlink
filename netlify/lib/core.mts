@@ -24,7 +24,7 @@ export interface Product { id: string; name: L; desc: L; price: number; stock: n
 export interface SPrize { id: string; label: L; weight: number; none?: boolean }
 export interface Scratch { enabled: boolean; every: number; welcome: boolean; days: number; prizes: SPrize[] }
 /** a scratch card a client won; the prize is drawn when the card is given and shown only once it is scratched */
-export interface SCard { id: string; at: number; visit: number; auto?: boolean; pid: string; label: L; none: boolean; scratched: number; used: number; exp: string }
+export interface SCard { id: string; at: number; visit: number; auto?: boolean; join?: boolean; pid: string; label: L; none: boolean; scratched: number; used: number; exp: string }
 export interface Club { enabled: boolean; rewardEvery: number; reward: L; scratch?: Scratch }
 /** prepaid package the business sells, e.g. "10 haircuts" */
 export interface Package { id: string; name: L; serviceId: string; count: number; price: number; validDays: number; active: boolean }
@@ -42,7 +42,10 @@ export interface Biz {
   bookOn?: boolean; shopOn?: boolean;
   /** "approve" = a first booking from a number that never visited waits for the owner's OK; maxOpen = upcoming bookings allowed per phone */
   verify?: "off" | "approve"; maxOpen?: number;
+  /** sign-up gift: a new client's first booking comes with a scratch card holding the prize the owner set */
+  joinGift?: JoinGift;
 }
+export interface JoinGift { enabled: boolean; label: L; teaser: L; days: number }
 export interface Theme { accent: string; mode: "dark" | "light"; logoBg?: "light" | "dark" | ""; skin?: string; shop?: string }
 export interface Social { instagram: string; facebook: string; tiktok: string; whatsapp: string; waze: string }
 export interface Review { id: string; name: string; stars: number; text: string; at: number; service: L; reply?: string }
@@ -179,9 +182,18 @@ export function maybeScratch(biz: Biz, c: Client) {
   const s = biz.club.scratch;
   if (!biz.club.enabled || !s?.enabled) return;
   const v = c.visits;
-  if (!((s.welcome && v === 1) || (v > 0 && v % s.every === 0))) return;
+  if (!((s.welcome && v === 1 && !(c.scratch || []).some(k => k.join)) || (v > 0 && v % s.every === 0))) return;
   if ((c.scratch || []).some(k => k.auto && k.visit === v)) return;
   grantScratch(biz, c, true);
+}
+/** the sign-up gift, once per phone, only to someone who has never visited */
+export function giveJoinGift(biz: Biz, c: Client): SCard | null {
+  const g = biz.joinGift;
+  if (!g?.enabled || !(g.label.he || g.label.ar) || c.visits || (c.scratch || []).some(k => k.join)) return null;
+  const card: SCard = { id: rid(8), at: Date.now(), visit: 0, join: true, pid: "join", label: { ...g.label }, none: false, scratched: 0, used: 0, exp: addDays(ilNow().date, g.days) };
+  (c.scratch ||= []).push(card);
+  if (!c.card) c.card = rid(14);
+  return card;
 }
 export function publicScratch(c: Client, today: string) {
   return (c.scratch || []).filter(k => (!k.used && k.exp >= today) || (k.used && k.used > Date.now() - 14 * 864e5))
@@ -536,7 +548,7 @@ export const saveDay = (kv: KV, slug: string, date: string, bookings: Booking[])
 
 export function publicBiz(b: Biz) {
   const { pin, blocked, waPhoneId, owner, notify, paidUntil, ...rest } = b;
-  return { ...rest, club: { ...b.club, scratch: b.club.scratch ? { enabled: b.club.scratch.enabled, every: b.club.scratch.every, welcome: b.club.scratch.welcome, days: b.club.scratch.days, prizes: b.club.scratch.prizes.map(p => ({ id: p.id, label: p.label, weight: 0, ...(p.none ? { none: true } : {}) })) } : undefined }, live: isLive(b), bookOn: b.bookOn !== false, shopOn: b.shopOn !== false, closed: b.closed.map(c => ({ from: c.from, to: c.to, staff: c.staff })), products: b.shopOn === false ? [] : b.products.filter(p => p.active).map(p => ({ ...p, stock: Math.min(p.stock, 10) })) };
+  return { ...rest, club: { ...b.club, scratch: b.club.scratch ? { enabled: b.club.scratch.enabled, every: b.club.scratch.every, welcome: b.club.scratch.welcome, days: b.club.scratch.days, prizes: b.club.scratch.prizes.map(p => ({ id: p.id, label: p.label, weight: 0, ...(p.none ? { none: true } : {}) })) } : undefined }, joinGift: b.joinGift?.enabled && (b.joinGift.label.he || b.joinGift.label.ar) ? { enabled: true, teaser: b.joinGift.teaser } : undefined, live: isLive(b), bookOn: b.bookOn !== false, shopOn: b.shopOn !== false, closed: b.closed.map(c => ({ from: c.from, to: c.to, staff: c.staff })), products: b.shopOn === false ? [] : b.products.filter(p => p.active).map(p => ({ ...p, stock: Math.min(p.stock, 10) })) };
 }
 export function publicBooking(b: Booking) {
   const { phone, ...rest } = b; return { ...rest, phoneTail: phone.slice(-4) };
@@ -715,7 +727,9 @@ export async function createBooking(kv: KV, env: Env, biz: Biz, input: any, site
     serviceId: svc.id, serviceName: { ...svc.name }, staffId: slot.staffId, name, phone, price: svc.price,
     status: "confirmed", lang: input.lang === "ar" ? "ar" : "he", created: Date.now(), history: [{ type: "confirm", at: Date.now() }],
   };
-  const c = await touchClient(kv, biz.slug, phone, c => { c.bookings++; if (!c.name) c.name = name }, name, b.lang);
+  let gift: SCard | null = null;
+  const c = await touchClient(kv, biz.slug, phone, c => { c.bookings++; if (!c.name) c.name = name; gift = giveJoinGift(biz, c) }, name, b.lang);
+  if (gift && c.card) await kv.setJSON(`card/${c.card}`, { slug: biz.slug, phone: c.phone });
   if (biz.verify === "approve" && !c.visits) b.pending = true;
   day.push(b);
   await saveDay(kv, biz.slug, b.date, day);
@@ -724,7 +738,7 @@ export async function createBooking(kv: KV, env: Env, biz: Biz, input: any, site
   // the WhatsApp bot answers inside the open chat itself, so no template is needed; a pending booking is confirmed to the client only once the owner approves it
   const message = input.via === "bot" || b.pending ? null : await notify(kv, env, b, biz, "confirm", siteUrl, fetchImpl);
   await notifyOwner(kv, env, biz, "new", b, fetchImpl);
-  return { booking: publicBooking(b), message, club: clubCard(biz, c) };
+  return { booking: publicBooking(b), message, club: clubCard(biz, c), ...(gift ? { gift: { tok: c.card, id: (gift as SCard).id } } : {}) };
 }
 
 /** per-client list of booking tokens (lets the bot find "my bookings") + which business the phone used last */
@@ -870,6 +884,7 @@ export function sanitizeConfig(biz: Biz, c: any): Biz {
   if (typeof c.bookOn === "boolean") out.bookOn = c.bookOn;
   if (typeof c.shopOn === "boolean") out.shopOn = c.shopOn;
   if (c.verify === "approve" || c.verify === "off") out.verify = c.verify;
+  if (c.joinGift && typeof c.joinGift === "object") { const g = c.joinGift, L40 = (o: any): L => ({ he: String(o?.he || "").slice(0, 50), ar: String(o?.ar || "").slice(0, 50) }); out.joinGift = { enabled: !!g.enabled, label: L40(g.label), teaser: L40(g.teaser), days: Math.max(7, Math.min(365, Math.floor(+g.days || 30))) } }
   if (c.maxOpen != null) out.maxOpen = Math.min(5, Math.max(1, Math.round(+c.maxOpen) || 2));
   return out;
 }
