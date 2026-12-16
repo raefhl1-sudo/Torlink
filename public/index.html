@@ -874,6 +874,9 @@ html[dir=ltr] .cc-row>.ic,html[dir=ltr] .cc-go .ic{transform:scaleX(-1)}
 .pweye{position:absolute;inset-inline-end:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--muted);width:38px;height:38px;display:grid;place-items:center;border-radius:10px}
 .paused{padding:28px 20px}.paused h2{margin:4px 0 6px}
 @media (prefers-reduced-motion:reduce){.pgin>*,.stp.on i,.cc-st.on i{animation:none}}
+/* Arabic letters must stay joined: no letter-spacing in Arabic, and none at all in the PDF (its renderer draws spaced text letter by letter) */
+html[lang=ar] body *{letter-spacing:0!important}
+.pdoc,.pdoc *{letter-spacing:0!important;text-transform:none!important}
 </style>
 </head>
 <body>
