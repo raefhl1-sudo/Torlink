@@ -285,25 +285,26 @@ export async function getBiz(kv: KV, slug: string): Promise<Biz | null> {
 export const DEMOS: Record<string, string> = { demo: "barber", "demo-nails": "nails", "demo-beauty": "beauty", "demo-cosmetics": "cosmetics", "demo-lashes": "lashes" };
 /** real pilot businesses created on first visit; the PIN comes from a secret env var, never from the code */
 export const SEEDS: Record<string, { type: string; name: L; staff: L; pinEnv: string; logo?: string; accent?: string }> = {
-  ayah: { type: "nails", name: { he: "AYAH Nails Studio", ar: "آية – ستوديو أظافر" }, staff: { he: "איה", ar: "آية" }, pinEnv: "AYAH_PIN", logo: "/media/seed/ayah-logo.jpg", accent: "#b0475f" },
+  ayah: { type: "nails", name: { he: "AYAH Nails Studio", ar: "آية – ستوديو أظافر" }, staff: { he: "איה", ar: "آية" }, pinEnv: "AYAH_PIN", logo: "/media/seed/ayah-logo.png", accent: "#b0475f" },
 };
 /** one time only: give a seeded business its logo and colour (the owner can change both later) */
 async function seedLook(kv: KV, env: Env, b: Biz) {
-  const s = SEEDS[b.slug]; if (!s?.logo || (b as any).seedLook) return b;
-  (b as any).seedLook = 1;
+  const s = SEEDS[b.slug], v = (b as any).seedLook || 0;
+  if (!s?.logo || v >= 2) return b;
+  (b as any).seedLook = 2;
   try {
-    if (!b.logoV) {
+    if (!b.logoV || v === 1) {
       const r = await fetch((env("PUBLIC_URL") || "https://torlink.app") + s.logo);
-      if (r.ok) { const buf = Buffer.from(await r.arrayBuffer()); await kv.setJSON(`media/${b.slug}/logo`, { src: "data:image/jpeg;base64," + buf.toString("base64") }); b.logoV = Date.now() }
+      if (r.ok) { const buf = Buffer.from(await r.arrayBuffer()); await kv.setJSON(`media/${b.slug}/logo`, { src: "data:image/png;base64," + buf.toString("base64") }); b.logoV = Date.now() }
     }
-    if (s.accent) b.theme = { ...b.theme, accent: s.accent, logoBg: "dark" };
+    b.theme = { ...b.theme, ...(s.accent && !v ? { accent: s.accent } : {}), logoBg: "light" };
   } catch (e) { console.error("seedLook", e) }
   await kv.setJSON(`biz/${b.slug}`, b);
   return b;
 }
 export async function ensureSeed(kv: KV, env: Env, slug: string) {
   const b0 = await getBiz(kv, slug);
-  if (b0 && SEEDS[slug] && !(b0 as any).seedLook) return seedLook(kv, env, b0);
+  if (b0 && SEEDS[slug] && ((b0 as any).seedLook || 0) < 2) return seedLook(kv, env, b0);
   if (b0 || !SEEDS[slug]) return b0;
   const s = SEEDS[slug], pin = String(env(s.pinEnv) || "");
   if (!/^\d{4,8}$/.test(pin)) return null;

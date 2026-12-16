@@ -345,14 +345,14 @@ body.noscroll{overflow:hidden}
 /*scr*/
 /* ===== save to home screen ===== */
 .a2h{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;margin-bottom:14px;background:linear-gradient(160deg,rgba(214,170,92,.16),rgba(214,170,92,.04));border:1px solid rgba(214,170,92,.4);animation:spUp .4s both}
-.a2h .ai{width:52px;height:52px;border-radius:14px;overflow:hidden;flex:none;box-shadow:0 6px 16px rgba(0,0,0,.35);background:#111;display:grid;place-items:center}
-.a2h .ai img{width:100%;height:100%;object-fit:cover}
+.a2h .ai{width:52px;height:52px;border-radius:14px;overflow:hidden;flex:none;box-shadow:0 6px 16px rgba(0,0,0,.25);background:#fff;display:grid;place-items:center}
+.a2h .ai img{width:100%;height:100%;object-fit:contain;padding:6%}
 .a2h b{display:block;font-size:15px}.a2h small{color:var(--muted);font-size:12.5px;line-height:1.4;display:block}
 .a2h .x{flex:none}
 .a2s{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;animation:fadeIn .2s}
 .a2s .sh{width:min(480px,100%);background:var(--card,#16161a);border-radius:26px 26px 0 0;padding:22px 20px calc(24px + env(safe-area-inset-bottom));animation:spUp .35s both}
 .a2s .hd{display:flex;align-items:center;gap:14px;margin-bottom:16px}
-.a2s .hd .ai{width:64px;height:64px;border-radius:16px;overflow:hidden;box-shadow:0 8px 20px rgba(0,0,0,.4)}.a2s .hd .ai img{width:100%;height:100%;object-fit:cover}
+.a2s .hd .ai{width:64px;height:64px;border-radius:16px;overflow:hidden;box-shadow:0 8px 20px rgba(0,0,0,.25);background:#fff}.a2s .hd .ai img{width:100%;height:100%;object-fit:contain;padding:6%}
 .a2s ol{margin:0;padding:0;list-style:none;display:grid;gap:10px}
 .a2s li{display:flex;gap:12px;align-items:center;padding:12px;border-radius:14px;background:var(--sv-glass,rgba(255,255,255,.04));border:1px solid var(--line2);font-size:15px}
 .a2s li i{font-style:normal;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--gold2);color:#1b120a;flex:none}
@@ -542,7 +542,7 @@ select.sm{padding:6px 8px;border-radius:10px;font-size:13px;width:auto}
 /* ---- branding ---- */
 .ic.fill{fill:currentColor}
 .logo img{width:100%;height:100%;object-fit:contain;padding:9%}
-.logo.lbg{background:#fff}.logo.dbg{background:#151517}
+.logo.lbg,.logo.dbg,.logo:has(img){background:#fff}
 .tagline{color:var(--muted);font-size:14px;margin-top:3px}
 .rating{display:inline-flex;align-items:center;gap:4px;color:var(--gold2);font-weight:800}
 .socials{display:flex;gap:8px;flex-wrap:wrap;padding:0 20px 18px}
@@ -836,10 +836,27 @@ async function fileToImg(file){
   const url=await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=rej;fr.readAsDataURL(file)});
   return await new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=url});
 }
+/** clears a solid background that touches the image edges (e.g. a round logo on a black square) so every logo sits on white/transparent */
+function clearLogoBg(c){
+  const x=c.getContext('2d'),W=c.width,H=c.height,id=x.getImageData(0,0,W,H),d=id.data;
+  const px=(i)=>[d[i],d[i+1],d[i+2],d[i+3]];
+  const cs=[0,(W-1)*4,(H-1)*W*4,((H-1)*W+W-1)*4].map(px).filter(p=>p[3]>200);
+  if(cs.length<3)return;
+  const ref=cs[0],near=(a,b,t)=>Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])+Math.abs(a[2]-b[2])<t;
+  if(!cs.every(p=>near(p,ref,60)))return;
+  const seen=new Uint8Array(W*H),q=[];
+  for(let i=0;i<W;i++){q.push(i,(H-1)*W+i)}for(let j=0;j<H;j++){q.push(j*W,j*W+W-1)}
+  let cleared=0;
+  while(q.length){const k=q.pop();if(seen[k])continue;seen[k]=1;const i=k*4;if(d[i+3]<10||near(px(i),ref,90)){d[i+3]=0;cleared++;const xx=k%W,yy=(k/W)|0;if(xx>0)q.push(k-1);if(xx<W-1)q.push(k+1);if(yy>0)q.push(k-W);if(yy<H-1)q.push(k+W)}}
+  if(cleared<W*H*.02||cleared>W*H*.9)return;
+  // soften the cut edge
+  for(let k=0;k<W*H;k++){if(d[k*4+3]===0)continue;const xx=k%W,yy=(k/W)|0;let n=0;for(const o of [-1,1,-W,W]){const z=k+o;if(z>=0&&z<W*H&&d[z*4+3]===0&&!((o===-1&&xx===0)||(o===1&&xx===W-1)))n++}if(n)d[k*4+3]=Math.min(d[k*4+3],150)}
+  x.putImageData(id,0,0);
+}
 function logoDataUrl(img){
   const S2=512,c=document.createElement('canvas');c.width=c.height=S2;const x=c.getContext('2d');
   const k=Math.min(S2/img.width,S2/img.height),w=img.width*k,h=img.height*k;
-  x.imageSmoothingQuality='high';x.drawImage(img,(S2-w)/2,(S2-h)/2,w,h);
+  x.imageSmoothingQuality='high';x.drawImage(img,(S2-w)/2,(S2-h)/2,w,h);try{clearLogoBg(c)}catch(_){}
   let u=c.toDataURL('image/png');if(u.length>600000)u=c.toDataURL('image/webp',.9);return u;
 }
 function photoDataUrl(img){
@@ -1136,7 +1153,7 @@ let BIZICON='';
 function makeBizIcon(){
   const B=S.biz;if(!B?.logoV)return;const im=new Image();
   im.onload=()=>{try{const n=180,c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d');
-    x.fillStyle=B.theme?.logoBg==='light'?'#ffffff':B.theme?.mode==='light'?'#f7f5f1':'#0e0e10';x.fillRect(0,0,n,n);
+    x.fillStyle='#ffffff';x.fillRect(0,0,n,n);
     const r=Math.min(n/im.width,n/im.height)*.92,w=im.width*r,h=im.height*r;x.drawImage(im,(n-w)/2,(n-h)/2,w,h);
     BIZICON=c.toDataURL('image/png');setLink('ati',BIZICON);document.querySelectorAll('.a2h .ai img,.a2s .ai img').forEach(e=>e.src=BIZICON)}catch(_){}};
   im.src='/api/img/'+B.slug+'/logo?v='+B.logoV;
@@ -1153,7 +1170,7 @@ function a2hSheetHtml(){
   if(!a2hSheet)return '';const B=S.biz,ios=isIOS(),ar=lang==='ar';
   const steps=ios?[[ic('share','sm'),ar?'اكبس على زر المشاركة تحت (المربع مع السهم ⬆︎)':'לחצו על כפתור השיתוף למטה (הריבוע עם החץ ⬆︎)'],[ic('plus','sm'),ar?'انزل واختار «إضافة إلى الشاشة الرئيسية»':'גללו ובחרו "הוספה למסך הבית"'],[ic('check','sm'),ar?'اكبس «إضافة» – الأيقونة مع اللوغو رح تظهر':'לחצו "הוסף" – האייקון עם הלוגו יופיע']]
     :[[ic('more-vertical','sm'),ar?'اكبس على ⋮ فوق بالمتصفح':'לחצו על ⋮ למעלה בדפדפן'],[ic('plus','sm'),ar?'اختار «إضافة للشاشة الرئيسية» أو «تثبيت التطبيق»':'בחרו "הוספה למסך הבית" או "התקנת אפליקציה"'],[ic('check','sm'),ar?'أكّد – الأيقونة مع اللوغو رح تظهر':'אשרו – האייקון עם הלוגו יופיע']];
-  return `<div class="a2s" data-a="a2hClose"><div class="sh" onclick="event.stopPropagation()"><div class="hd"><div class="ai">${a2hIcon()}</div><div><b style="font-size:18px">${esc(tx(B.name))}</b><div class="note">${ar?'على الشاشة الرئيسية – مثل تطبيق':'במסך הבית – כמו אפליקציה'}</div></div></div>
+  return `<div class="a2s" data-a="a2hClose"><div class="sh"><div class="hd"><div class="ai">${a2hIcon()}</div><div><b style="font-size:18px">${esc(tx(B.name))}</b><div class="note">${ar?'على الشاشة الرئيسية – مثل تطبيق':'במסך הבית – כמו אפליקציה'}</div></div></div>
    <ol>${steps.map(([i,t],n)=>`<li><i>${n+1}</i>${i}<span>${t}</span></li>`).join('')}</ol>
    <button class="btn full" style="margin-top:16px" data-a="a2hClose">${ar?'تمام':'הבנתי'}</button></div></div>`;
 }
@@ -2214,7 +2231,7 @@ async function uploadLogo(file){
     A.biz=r.biz;A.swatches=pal.colors;
     // brand color + logo background follow the logo automatically (can be changed after)
     if(pal.colors[0])A.biz.theme.accent=pal.colors[0];
-    A.biz.theme.logoBg=pal.darkLogo&&A.biz.theme.mode!=='light'?'light':'';
+    A.biz.theme.logoBg='light';
     render();saveConfig(true);toast(t('logoDone'));
   }catch(e){toast(errMsg(e.code||'bad_image'))}
 }
