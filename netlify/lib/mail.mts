@@ -9,10 +9,10 @@ let testSender: Sender | null = null;
 export const setTestSender = (s: Sender | null) => { testSender = s };
 
 export function mailReady(env: Env) { return !!(testSender || (env("SMTP_USER") && env("SMTP_PASS"))) }
-export async function sendMail(env: Env, to: string, subject: string, html: string, fromName = "TorLink") {
+export async function sendMail(env: Env, to: string, subject: string, html: string, fromName = "TorLink", attachments?: { filename: string; content: string; contentType?: string }[]) {
   if (!EMAIL_RE.test(to)) return { ok: false, error: "bad_email" };
   const user = env("SMTP_USER") || "info@torlink.app", pass = env("SMTP_PASS");
-  const msg = { from: `${fromName.replace(/[<>"]/g, "")} <${user}>`, to, subject, html };
+  const msg: any = { from: `${fromName.replace(/[<>"]/g, "")} <${user}>`, to, subject, html, ...(attachments?.length ? { attachments } : {}) };
   try {
     if (testSender) { await testSender(msg); return { ok: true } }
     if (!pass) return { ok: false, error: "smtp_not_set" };

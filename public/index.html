@@ -811,6 +811,7 @@ body.cpg.sc .top .brand{opacity:1;transform:none;pointer-events:auto}
 .myb{background:var(--card);border:1px solid color-mix(in srgb,var(--gold) 35%,var(--line));border-radius:20px;padding:12px 14px;margin-bottom:12px;box-shadow:var(--sh1)}
 .myb-h{display:flex;align-items:center;gap:6px;font-weight:800;font-size:14px;color:var(--gold2);margin-bottom:6px}
 .myb-r{display:flex;align-items:center;gap:10px;padding:9px 2px;border-top:1px solid var(--line);text-decoration:none;color:var(--ink);font-size:14px}.myb-r span{flex:1;color:var(--muted);font-size:13px}.myb-r .ic{color:var(--dim)}
+.acct{display:flex;align-items:center;gap:12px;background:var(--gold-soft);border-radius:18px;padding:12px 14px;margin:0 0 12px}.acct-av{width:42px;height:42px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-weight:800;color:var(--gold2);flex:none}
 /* ===== TorLink 2.0 — one modern, premium design language for every business ===== */
 html body,html body[data-skin]{--display:'Heebo','Cairo',system-ui,sans-serif;--dw:800;--r:22px;
  --sh1:0 1px 2px rgba(16,12,8,.05),0 8px 24px -14px rgba(16,12,8,.22);--sh2:0 2px 6px rgba(16,12,8,.06),0 28px 56px -28px rgba(16,12,8,.42);--ease:cubic-bezier(.2,.8,.2,1)}
@@ -1344,9 +1345,40 @@ function giftHtml(){
    <div class="scr-wrap">${scrCardHtml({id:g.id,scratched:false},'gift',g.tok)}</div>
    <a class="btn ghost full" style="margin-top:12px" href="${href('/c/'+encodeURIComponent(g.tok))}">${ic('wallet','sm')}${LL('נשמר בכרטיס שלי – להציג בביקור','محفوظ بكرتي – بتورجيه بالزيارة')}</a></div>`;
 }
+/* ---- client sign-in (businesses that ask every client to sign up with an email code) ---- */
+const acctKey=()=>'tl-acct-'+S.biz.slug;
+function getAcct(){try{return JSON.parse(store.get(acctKey())||'null')}catch(_){return null}}
+function setAcct(a){if(a)store.set(acctKey(),JSON.stringify(a));else{try{localStorage.removeItem(acctKey())}catch(_){}}}
+async function refreshAcct(){
+  const a=getAcct();if(!a||!S.biz)return;
+  try{const r=await api('POST','/client/me',{slug:S.biz.slug,t:a.t});setAcct(r.account);S.myb=r.bookings;render()}
+  catch(e){if(e.code==='bad_token'){setAcct(null);render()}}
+}
+function acctHtml(){
+  const a=getAcct();
+  if(a)return `<div class="acct"><span class="acct-av">${esc((a.name||'?').trim()[0]||'?')}</span><div style="flex:1;min-width:0"><b>${esc(a.name)}</b><div class="note" dir="ltr" style="text-align:start">${esc(a.phone)} · ${esc(a.email)}</div></div><button class="lnk" data-a="acctOut">${LL('התנתקות','خروج')}</button></div>`;
+  const L=cb.login;
+  if(!L)return '';
+  return `<div class="vbox"><b>${LL('כניסה עם המייל שנרשמת איתו','دخول بالإيميل اللي سجّلت فيه')}</b>
+    <label class="f" style="margin-top:10px"><span>${LL('מייל','إيميل')}</span><input type="email" id="lgEmail" value="${esc(L.email||'')}" dir="ltr" placeholder="name@gmail.com" autocomplete="email"></label>
+    ${L.need?`<div class="note" style="margin-bottom:6px">${LL('שלחנו קוד ל','بعتنا رمز لـ')}<span dir="ltr">${esc(L.need)}</span></div><input type="text" id="lgCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" dir="ltr" class="vcode">`:''}
+    ${L.err?`<div class="err">${L.err}</div>`:''}
+    <div class="row" style="gap:8px;margin-top:10px"><button class="btn" style="flex:1" data-a="lgGo" ${L.busy?'disabled':''}>${L.need?LL('כניסה','دخول'):LL('שליחת קוד','إرسال رمز')}</button><button class="btn ghost" data-a="lgX">${LL('ביטול','إلغاء')}</button></div>
+    <p class="note" style="margin:8px 0 0">${LL('לא זוכרים את המייל או שהוא כבר לא בשימוש? בקשו מהעסק לאפס – ואז נרשמים מחדש.','ما بتتذكر الإيميل أو ما عاد تستعمله؟ اطلب من المحل يعمل تصفير – وبعدين سجّل من جديد.')}</p></div>`;
+}
+async function loginGo(){
+  const L=cb.login;L.err='';L.busy=true;render();
+  try{const r=await api('POST','/client/login',{slug:S.biz.slug,email:(L.email||'').trim(),code:L.code||'',lang});
+    if(r.needCode){L.need=r.to;L.code='';L.busy=false;render();setTimeout(()=>document.getElementById('lgCode')?.focus(),50);return}
+    setAcct(r.account);cb.login=null;refreshAcct();
+  }catch(e){L.err=e.code==='no_account'?LL('לא מצאנו הרשמה עם המייל הזה. אפשר להירשם בקביעת התור.','ما لقينا تسجيل بهالإيميل. فيك تسجّل وانت عم تحجز.'):errMsg(e.code)}
+  L.busy=false;render();
+}
 /** bookings made from this phone, kept on the phone, so the client always finds them */
 function myBookings(){
-  let L=[];try{L=JSON.parse(store.get('tl-my-'+S.biz.slug)||'[]').filter(x=>x.date>=S.today).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))}catch(_){}
+  let L=[];try{L=JSON.parse(store.get('tl-my-'+S.biz.slug)||'[]').filter(x=>x.date>=S.today)}catch(_){}
+  if(S.myb){const ids=new Set(S.myb.map(x=>x.id));L=[...S.myb,...L.filter(x=>!ids.has(x.id))]}
+  L.sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
   if(!L.length)return '';
   return `<div class="myb"><div class="myb-h">${ic('calendar-check','sm')}${LL('התורים שלי','أدواري')}</div>${L.map(x=>`<a class="myb-r" href="${href('/m/'+encodeURIComponent(x.id))}"><b>${fmtDate(x.date)} · <span dir="ltr">${x.time}</span></b><span>${esc(tx(x.s))}</span>${ic('chevron-left','sm')}</a>`).join('')}</div>`;
 }
@@ -1414,14 +1446,16 @@ function renderBook(){
     }else{
       const s=svc(cb.serviceId);
       const P=cbPlan();h+=`<h2>${t('details')}</h2>${summary(P?P.name:s.name,cb.staffId,cb.date,cb.time,null,P?P.price:s.price,P)}
+      ${S.biz.verify==='email'?acctHtml():''}
+      ${S.biz.verify==='email'&&getAcct()?'':`${S.biz.verify==='email'&&!cb.login&&!cb.need?`<button class="lnk" style="margin:0 0 12px" data-a="lgOpen">${LL('כבר נרשמת? כניסה עם המייל','مسجّل من قبل؟ ادخل بالإيميل')}</button>`:''}
       <label class="f"><span>${t('name')}</span><input type="text" id="fName" value="${esc(cb.name)}" autocomplete="name"></label>
       <label class="f"><span>${t('phone')}</span><input type="tel" id="fPhone" value="${esc(cb.phone)}" placeholder="05X-XXXXXXX" dir="ltr" autocomplete="tel"></label>
       <label class="f"><span>${LL('מייל','إيميل')}${S.biz.verify==='email'?'':` <small class="note">${LL('(לא חובה – לקבלת אישור)','(اختياري – لتأكيد الدور)')}</small>`}</span><input type="email" id="fEmail" value="${esc(cb.email||'')}" placeholder="name@gmail.com" dir="ltr" autocomplete="email" inputmode="email"></label>
       ${cb.need?`<div class="vbox"><div class="sec-h" style="margin-bottom:10px"><span class="cc-ic">${ic('mail')}</span><div><b>${LL('שלחנו לך קוד למייל','بعتنالك رمز ع الإيميل')}</b><div class="note" dir="ltr" style="text-align:start">${esc(cb.need.to)}</div></div></div>
         <input type="text" id="fCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" dir="ltr" class="vcode" value="${esc(cb.vcode||'')}">
         <div class="note" style="margin-top:8px">${LL('לא הגיע? בדקו בספאם, או','ما وصل؟ افحص السبام، أو')} <button class="lnk" data-a="resendCode">${LL('שליחה מחדש','إرسال من جديد')}</button></div></div>`:''}
-      <input type="text" id="fWeb" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hpf">
-      ${S.biz.verify==='email'&&!cb.need?`<p class="note">${ic('shield-check','sm')} ${LL('בתור הראשון נשלח קוד אימות קצר למייל – כדי לשמור על היומן של העסק.','بأول دور بنبعت رمز تحقق قصير ع الإيميل – لنحمي يومية المحل.')}</p>`:''}
+      `}<input type="text" id="fWeb" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hpf">
+      ${S.biz.verify==='email'&&!cb.need&&!getAcct()?`<p class="note">${ic('shield-check','sm')} ${LL('בתור הראשון נשלח קוד אימות קצר למייל – כדי לשמור על היומן של העסק.','بأول دور بنبعت رمز تحقق قصير ع الإيميل – لنحمي يومية المحل.')}</p>`:''}
       ${S.biz.verify==='approve'?`<p class="note">${ic('shield-check','sm')} ${LL('בתור ראשון בעסק, התור יאושר על ידי העסק ותקבל/י הודעה.','بأول دور بالمحل، المحل بأكّد الدور وبتوصلك رسالة.')}</p>`:''}
       ${cb.err?`<div class="err">${cb.err}</div>`:''}
       <button class="btn full" style="margin-top:6px" data-a="book" ${cb.busy||(cb.need&&(cb.vcode||'').length<6)?'disabled':''}>${ic('calendar-check','sm')}${cb.need?LL('אימות וקביעת התור','تحقق واحجز الدور'):t('confirm')}</button>`;
@@ -1459,21 +1493,24 @@ async function submitBooking(){
     if(cb.resched){
       cb.done=await api('POST',`/booking/${cb.resched}/reschedule`,{date:cb.date,time:cb.time,staffId:cb.staffId});
     }else{
-      const name=cb.name.trim(),phone=cb.phone.replace(/\D/g,'');
+      const acct=S.biz.verify==='email'?getAcct():null;
+      const name=acct?acct.name:cb.name.trim(),phone=acct?acct.phone:cb.phone.replace(/\D/g,'');
       if(!name)throw {code:'bad_name'};
       if(!/^05\d{8}$/.test(phone))throw {code:'bad_phone'};
-      const email=(cb.email||'').trim().toLowerCase();
+      const email=acct?acct.email:(cb.email||'').trim().toLowerCase();
       if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))throw {code:'bad_email'};
       if(S.biz.verify==='email'&&!email)throw {code:'need_email'};
-      store.set('tl-name',name);store.set('tl-phone',cb.phone);if(email)store.set('tl-email',email);
-      const r=await api('POST','/book',{slug:S.biz.slug,serviceId:cb.serviceId,extras:cb.extras||[],people:cb.people||1,staffId:cb.staffId,date:cb.date,time:cb.time,name,phone,lang,email,code:cb.vcode||'',hp:document.getElementById('fWeb')?.value||''});
+      if(!acct){store.set('tl-name',name);store.set('tl-phone',cb.phone)}if(email)store.set('tl-email',email);
+      const r=await api('POST','/book',{slug:S.biz.slug,serviceId:cb.serviceId,extras:cb.extras||[],people:cb.people||1,staffId:cb.staffId,date:cb.date,time:cb.time,name,phone,lang,email,code:cb.vcode||'',token:acct?.t||'',hp:document.getElementById('fWeb')?.value||''});
       if(r.needCode){cb.need={to:r.to};cb.vcode='';cb.busy=false;render();setTimeout(()=>document.getElementById('fCode')?.focus(),50);return}
-      cb.need=null;cb.done=r;SLC.clear();
+      cb.need=null;cb.done=r;SLC.clear();if(r.account)setAcct(r.account);
       try{const k='tl-my-'+S.biz.slug,L=JSON.parse(store.get(k)||'[]').filter(x=>x.date>=S.today&&x.id!==r.booking.id);L.push({id:r.booking.id,date:r.booking.date,time:r.booking.time,s:r.booking.serviceName});store.set(k,JSON.stringify(L.slice(-6)))}catch(_){}
     }
     window.scrollTo(0,0);
   }catch(e){
     if(e.code==='taken'){cb.step=2;cb.err=errMsg('taken');loadSlots()}
+    else if(e.code==='bad_token'){setAcct(null);cb.err=LL('צריך להיכנס שוב – הזינו את הפרטים ונשלח קוד.','لازم تدخل من جديد – اكتب التفاصيل ورح نبعت رمز.')}
+    else if(String(e.code).startsWith('email_mismatch')){cb.need=null;cb.err=LL('המספר הזה כבר רשום עם המייל ','هالرقم مسجّل بإيميل ')+`<span dir="ltr">${esc(String(e.code).split(':')[1]||'')}</span>`+LL('. הזינו אותו, או בקשו מהעסק איפוס.','. اكتبه، أو اطلب من المحل تصفير.')}
     else cb.err=errMsg(e.code,S.biz.cutoff);
   }
   cb.busy=false;render();
@@ -2289,6 +2326,7 @@ function clientProfile(c){
     <div class="row" style="margin-top:14px;flex-wrap:wrap"><a class="btn sm wa" href="https://wa.me/972${esc(c.phone.replace(/^0/,''))}" target="_blank" rel="noopener">${ic('message-circle','sm')}WhatsApp</a>
     ${a.status==='risk'||a.status==='lost'?`<a class="btn sm" href="${esc(waLink(c.phone,winText(c)))}" target="_blank" rel="noopener">${ic('heart-handshake','sm')}${t('winbackBtn')}</a>`:''}
     <a class="btn sm dark" href="tel:${esc(c.phone)}">${ic('phone','sm')}${t('call')}</a><button class="btn sm ${bl?'ghost':'danger'}" data-blk="${esc(c.phone)}">${ic('ban','sm')}${bl?t('unblock'):t('block')}</button></div>
+    ${c.email?`<div class="row between note" style="margin-top:10px;gap:8px"><span>${ic('mail','sm')} <span dir="ltr">${esc(c.email)}</span>${c.emailOk?` · ${LL('מאומת','متحقق')}`:''}</span><button class="btn sm ghost" data-clreset="${esc(c.phone)}">${ic('rotate-ccw','sm')}${LL('איפוס הרשמה','تصفير التسجيل')}</button></div>`:''}
     <div class="stgrid">
      <div class="kpi hl"><div class="l">${t('spend')}</div><b>${money(a.ltv)}</b></div><div class="kpi"><div class="l">${t('visits')}</div><b>${c.visits}</b></div>
      <div class="kpi"><div class="l">${t('avgTicket')}</div><b>${money(a.avgTicket)}</b></div><div class="kpi"><div class="l">${t('freq')}</div><b style="font-size:17px">${a.gap?tf('everyN',{n:a.gap}):'—'}</b></div>
@@ -2539,13 +2577,14 @@ function pdfSheet(){
   document.querySelector('.pdfs')?.remove();if(!PDFREADY)return;
   const d=document.createElement('div');d.className='pdfs';
   d.innerHTML=`<div class="pdfs-in"><div class="okc" style="width:60px;height:60px">${ic('check')}</div><h2 style="margin:6px 0 4px">${/\.pdf$/.test(PDFREADY.name)?LL('הדוח מוכן','التقرير جاهز'):LL('הקובץ מוכן','الملف جاهز')}</h2><p class="note" style="margin:0 0 14px" dir="ltr">${esc(PDFREADY.name)}</p>
-   <button class="btn full" data-a="pdfSave">${ic('upload','sm')}${LL('שמירה / שיתוף','حفظ / مشاركة')}</button><button class="btn ghost full" style="margin-top:8px" data-a="pdfOpen">${ic('eye','sm')}${LL('פתיחה לצפייה','فتح للعرض')}</button><button class="btn ghost full" style="margin-top:8px" data-a="pdfClose">${LL('סגירה','إغلاق')}</button></div>`;
+   <button class="btn full" data-a="pdfSave">${ic('upload','sm')}${LL('שמירה / שיתוף','حفظ / مشاركة')}</button>${/\.pdf$/.test(PDFREADY.name)?`<button class="btn ghost full" style="margin-top:8px" data-a="pdfOpen">${ic('eye','sm')}${LL('פתיחה לצפייה','فتح للعرض')}</button>`:`<button class="btn ghost full" style="margin-top:8px" data-a="bkMail2">${ic('mail','sm')}${LL('שליחה למייל במקום','إرسال للإيميل بدلها')}</button>`}<button class="btn ghost full" style="margin-top:8px" data-a="pdfClose">${LL('סגירה','إغلاق')}</button></div>`;
   document.body.appendChild(d);
 }
 function pdfDownload(){const u=URL.createObjectURL(PDFREADY.blob),a=document.createElement('a');a.href=u;a.download=PDFREADY.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
 async function pdfSave(){
   if(!PDFREADY)return;const f=new File([PDFREADY.blob],PDFREADY.name,{type:PDFREADY.blob.type||'application/pdf'});
-  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:PDFREADY.name});return}catch(e){if(e?.name==='AbortError')return}}
+  const f2=/\.pdf$/.test(PDFREADY.name)?f:new File([PDFREADY.blob],PDFREADY.name,{type:'text/plain'});
+  for(const x of [f,f2]){if(navigator.canShare&&navigator.canShare({files:[x]})){try{await navigator.share({files:[x],title:PDFREADY.name});return}catch(e){if(e?.name==='AbortError')return}}}
   pdfDownload();
 }
 function pdfOpen(){if(!PDFREADY)return;const u=URL.createObjectURL(PDFREADY.blob);const w=window.open(u,'_blank');if(!w)location.href=u}
@@ -2881,7 +2920,8 @@ async function makeStory(B){
 }
 function backupHtml(){
   return `<div class="card"><div class="sec-h"><span class="cc-ic">${ic('database')}</span><div><h2 style="margin:0">${LL('גיבוי הנתונים','نسخ احتياطي للمعطيات')}</h2><div class="note">${LL('כל הנתונים נשמרים אוטומטית בגיבוי כל לילה, 30 יום אחורה. אפשר גם להוריד עותק אליך.','كل المعطيات بتنحفظ تلقائيًا كل ليلة، 30 يوم لورا. وبتقدر تنزّل نسخة عندك.')}</div></div></div>
-   <div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn" style="flex:1" data-a="bkJson">${ic('download','sm')}${LL('הורדת גיבוי מלא','تنزيل نسخة كاملة')}</button><button class="btn ghost" style="flex:1" data-a="bkCsv">${ic('table','sm')}${LL('לקוחות לאקסל','الزباين لإكسل')}</button></div></div>`;
+   <button class="btn full" style="margin-bottom:8px" data-a="bkMail">${ic('mail','sm')}${LL('שליחת גיבוי מלא למייל שלי','إرسال نسخة كاملة لإيميلي')}</button><div class="note" id="bkRes" style="margin:-2px 0 10px"></div>
+   <div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn ghost" style="flex:1" data-a="bkJson">${ic('download','sm')}${LL('הורדת גיבוי מלא','تنزيل نسخة كاملة')}</button><button class="btn ghost" style="flex:1" data-a="bkCsv">${ic('table','sm')}${LL('לקוחות לאקסל','الزباين لإكسل')}</button></div></div>`;
 }
 function securityHtml(){
   const pw=(id,l,ac)=>`<label class="f"><span>${l}</span><div class="pwf"><input type="password" inputmode="numeric" maxlength="8" id="${id}" dir="ltr" autocomplete="${ac}"><button class="pweye" data-a="pwEye" data-for="${id}" aria-label="show">${ic('eye','sm')}</button></div></label>`;
@@ -2944,6 +2984,10 @@ document.addEventListener('click',async e=>{
     if(cb.resched&&cb.step===2){cb=null;render();return}
     cb.err='';if(cb.step===3){cb.step=2;loadSlots();return}
     cb.step=cb.step===2&&!single()?1:0;render();return}
+  if(d.a==='acctOut'){const a=getAcct();setAcct(null);S.myb=null;if(a)api('POST','/client/logout',{slug:S.biz.slug,t:a.t}).catch(()=>{});render();return}
+  if(d.a==='lgOpen'){cb.login={email:cb.email||store.get('tl-email')||''};render();return}
+  if(d.a==='lgX'){cb.login=null;render();return}
+  if(d.a==='lgGo'){loginGo();return}
   if(d.a==='resendCode'){cb.vcode='';cb.need=null;submitBooking();return}
   if(d.a==='book'){submitBooking();return}
   // manage
@@ -2990,6 +3034,10 @@ document.addEventListener('click',async e=>{
   if(d.jgpct){const g=A.biz.joinGift=A.biz.joinGift||JG0();g.label=d.jgpct==='free'?{he:'טיפול מתנה בביקור הראשון',ar:'خدمة هدية بأول زيارة'}:{he:`${d.jgpct}% הנחה בטיפול הראשון`,ar:`خصم ${d.jgpct}% على أول خدمة`};if(!tx(g.teaser))g.teaser=d.jgpct==='free'?{he:'טיפול מתנה בתור הראשון',ar:'خدمة هدية بأول دور'}:{he:`עד ${d.jgpct}% הנחה בתור הראשון`,ar:`خصم لغاية ${d.jgpct}% بأول دور`};render();saveConfig(true);return}
   if(d.a==='bizShare'){const u=SITE+'/b/'+S.biz.slug;if(navigator.share)navigator.share({title:tx(S.biz.name),text:LL('לקביעת תור ב־','للحجز في ')+tx(S.biz.name),url:u}).catch(()=>{});else copyText(u);return}
   if(d.a==='pdfReport'){reportPdf(el);return}
+  if(d.a==='bkMail2'){document.querySelector('.pdfs')?.remove();PDFREADY=null;document.querySelector('[data-a="bkMail"]')?.click();return}
+  if(d.a==='bkMail'){const r=document.getElementById('bkRes');el.disabled=true;r.textContent=LL('שולח…','عم نبعت…');
+    try{const x=await api('POST',`/admin/${A.biz.slug}/backup-mail`,{},A.pin);r.innerHTML=`<span style="color:var(--ok)">${ic('check','sm')} ${LL('נשלח ל','انبعت لـ')}<span dir="ltr">${esc(x.to)}</span></span>`}
+    catch(err){r.innerHTML=`<span style="color:var(--bad)">${err.code==='no_owner_email'?LL('קודם צריך לשמור מייל בהגדרות ← התראות','لازم تحفظ إيميل بالإعدادات ← تنبيهات'):errMsg(err.code)}</span>`}el.disabled=false;return}
   if(d.a==='bkJson'||d.a==='bkCsv'){
     try{let blob,name;
       if(d.a==='bkJson'){const r=await api('GET',`/admin/${A.biz.slug}/backup`,null,A.pin);blob=new Blob([JSON.stringify(r,null,1)],{type:'application/json'});name=`${A.biz.slug}-backup-${S.today||ilToday(null)}.json`}
@@ -3133,6 +3181,8 @@ document.addEventListener('click',async e=>{
   if(d.a==='pkCopy'){const c=clientOf(A.client);try{await navigator.clipboard.writeText(SITE+'/c/'+c.card);toast(t('copied'))}catch(e){prompt('',SITE+'/c/'+c.card)}return}
   if(d.delpk){A.biz.packages=A.biz.packages.filter(x=>x.id!==d.delpk);render();saveConfig();return}
   if(d.a==='addPk'){const sv=A.biz.services[0];A.biz.packages.push({id:rid(),name:{he:'',ar:''},serviceId:sv?sv.id:'any',count:10,price:sv?Math.round(sv.price*8.5/10)*10:0,validDays:365,active:true});render();saveConfig();return}
+  if(d.clreset){if(!confirm(LL('לאפס את ההרשמה? הלקוח ינותק מכל המכשירים ויוכל להירשם מחדש עם מייל חדש.','نصفّر التسجيل؟ الزبون بطلع من كل الأجهزة وبقدر يسجّل من جديد بإيميل جديد.')))return;
+    try{await api('POST',`/admin/${A.biz.slug}/client-reset`,{phone:d.clreset},A.pin);const c=(A.clients||[]).find(x=>x.phone===d.clreset);if(c){delete c.email;delete c.emailOk}render();toast(LL('ההרשמה אופסה','انصفّر التسجيل'))}catch(err){toast(errMsg(err.code))}return}
   if(d.blk){A.biz.blocked=A.biz.blocked.includes(d.blk)?A.biz.blocked.filter(p=>p!==d.blk):[...A.biz.blocked,d.blk];render();saveConfig(true);return}
   if(d.a==='savePin'){
     const v=document.getElementById('newPin').value.trim();
@@ -3146,6 +3196,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pinIn
 document.addEventListener('input',e=>{
   const el=e.target,d=el.dataset;
   if(el.id==='fEmail'){cb.email=el.value;return}
+  if(el.id==='lgEmail'){cb.login.email=el.value;return}
+  if(el.id==='lgCode'){el.value=el.value.replace(/\D/g,'').slice(0,6);cb.login.code=el.value;if(el.value.length===6)loginGo();return}
   if(el.id==='fCode'){el.value=el.value.replace(/\D/g,'').slice(0,6);cb.vcode=el.value;if(cb.vcode.length===6)submitBooking();return}
   if(d.jg&&A.biz){const g=A.biz.joinGift=A.biz.joinGift||JG0(),[k,l]=d.jg.split('.');if(l)g[k]={...g[k],[l]:el.value};else g[k]=Math.max(7,Math.min(365,+el.value||30));const pv=document.querySelector('.jg-prev');if(pv)pv.innerHTML=storyPreview(A.biz);saveConfig();return}
   if(d.j){let v=el.value;if(d.j==='slug'){v=v.toLowerCase().replace(/[^a-z0-9-]/g,'');if(v!==el.value)el.value=v;J.f.slug=v;checkSlug(v);return}J.f[d.j]=v;return}
@@ -3257,6 +3309,7 @@ async function boot(){
       const same=old?.r?.biz&&JSON.stringify(old.r.biz)===JSON.stringify(r.biz)&&S.biz===old.r.biz;
       S.today=ilToday(r.today);S.waBot=r.waBot||'';
       if(!same){S.biz=r.biz;if(!cb||cb.step===0||!S.biz.services.some(x=>x.id===cb.serviceId))cb=freshCb()}else S.biz=r.biz;
+      refreshAcct();
       api('GET','/extras/'+encodeURIComponent(KEY)).then(x=>{S.reviews=x.reviews;if(cb&&cb.step===0&&!cb.done)render()}).catch(()=>{});
     }
     bizHead();

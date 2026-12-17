@@ -1,6 +1,7 @@
 import type { Config, Context } from "@netlify/functions";
 import { getStore } from "@netlify/blobs";
 import {
+  backupMail, clientLogin, clientMe, clientLogout, resetClientAccount,
   HttpError, getBiz, ensureDemo, ensureSeed, DEMOS, saveBiz, getDay, publicBiz, publicBooking, slotsFor, createBooking, findByToken,
   changeState, reschedule, cancelByClient, adminBookings, adminSetStatus, adminApprove, sanitizeConfig, adminMessages,
   sendWhatsApp, logMsg, buildBiz, ilNow, addDays, getClients, clubCard, createOrder, adminOrders, adminOrderStatus,
@@ -96,6 +97,13 @@ export default async (req: Request, context: Context) => {
       if (!biz) return json({ error: "not_found" }, 404);
       return json(await createBooking(kv, env, biz, { ...body, via: "web" }, siteUrl));
     }
+    if (parts[0] === "client" && ["login", "me", "logout"].includes(parts[1]) && req.method === "POST") {
+      const biz = await getBiz(kv, String(body.slug || ""));
+      if (!biz) return json({ error: "not_found" }, 404);
+      if (parts[1] === "login") return json(await clientLogin(kv, env, biz, body));
+      if (parts[1] === "me") return json(await clientMe(kv, biz, String(body.t || "")));
+      return json(await clientLogout(kv, biz.slug, String(body.t || "")));
+    }
     if (parts[0] === "order" && req.method === "POST") {
       const biz = await getBiz(kv, String(body.slug || ""));
       if (!biz) return json({ error: "not_found" }, 404);
@@ -135,6 +143,7 @@ export default async (req: Request, context: Context) => {
       if (parts[2] === "login") await succeeded(kv, `admin/${biz.slug}`, ip);
       const action = parts[2];
       if (action === "test-mail" && req.method === "POST") return json(await testOwnerMail(env, biz, String(body.email || biz.notify?.email || "")));
+      if (action === "backup-mail" && req.method === "POST") return json(await backupMail(kv, env, biz, await bizBackup(kv, biz)));
       if (action === "backup" && req.method === "GET") return json(await bizBackup(kv, biz), 200);
       if (action === "login" || (action === "config" && req.method === "GET"))
       {
@@ -172,6 +181,7 @@ export default async (req: Request, context: Context) => {
         const to = url.searchParams.get("to") || addDays(today, 14);
         return json({ bookings: await adminBookings(kv, biz.slug, from, to) });
       }
+      if (action === "client-reset" && req.method === "POST") return json(await resetClientAccount(kv, biz.slug, String(body.phone || "")));
       if (action === "approve" && req.method === "POST") return json(await adminApprove(kv, env, biz, String(body.date), String(body.id), siteUrl));
       if (action === "status" && req.method === "POST")
         return json(await adminSetStatus(kv, env, biz, String(body.date), String(body.id), String(body.status), siteUrl));

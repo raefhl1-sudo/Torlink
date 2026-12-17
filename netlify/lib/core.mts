@@ -737,6 +737,63 @@ export async function testOwnerMail(env: Env, biz: Biz, to: string) {
   const html = frame({ accent: biz.theme.accent, logo: logoUrl(env, biz), bizName: bn, lang, badge: lang === "ar" ? "تجربة" : "בדיקה", title: lang === "ar" ? "الإيميلات شغّالة!" : "המיילים עובדים!", body: `<p style="color:#4a443f">${lang === "ar" ? "من هلأ رح توصلك هون كل الأدوار الجديدة والتغييرات." : "מעכשיו יגיעו לכאן כל התורים החדשים והשינויים."}</p>`, buttons: [[lang === "ar" ? "فتح اليومية" : "פתיחת היומן", `${site(env)}/admin/${biz.slug}`, true]], foot: "TorLink" });
   return sendMail(env, to, lang === "ar" ? `تجربة تنبيهات · ${bn}` : `בדיקת התראות · ${bn}`, html, bn);
 }
+const maskEmail = (e: string) => e.replace(/^(.).*?(@.*)$/, "$1•••$2");
+/** a client's sign-in, kept on their phone; lasts a year from the last use */
+export async function issueClientToken(kv: KV, slug: string, phone: string) {
+  const t = rid(24); await kv.setJSON(`ct/${slug}/${t}`, { phone, at: Date.now() }); return t;
+}
+export async function clientByToken(kv: KV, slug: string, t: string) {
+  if (!/^[A-Za-z0-9]{16,40}$/.test(t)) return null;
+  const r: any = await kv.get(`ct/${slug}/${t}`, { type: "json" });
+  if (!r || Date.now() - r.at > 365 * 864e5) return null;
+  const c = (await getClients(kv, slug))[r.phone];
+  if (!c || !c.emailOk) return null;
+  if (Date.now() - r.at > 864e5) await kv.setJSON(`ct/${slug}/${t}`, { ...r, at: Date.now() });
+  return { phone: r.phone, name: c.name, email: c.email || "" };
+}
+/** sign in on a new phone (or after clearing it) with the email the client signed up with */
+export async function clientLogin(kv: KV, env: Env, biz: Biz, input: any) {
+  const email = String(input.email || "").trim().toLowerCase();
+  if (!EMAIL_RE.test(email)) throw new HttpError(400, "bad_email");
+  const cl = await getClients(kv, biz.slug);
+  const c = Object.values(cl).find(x => x.emailOk && x.email === email);
+  if (!c) throw new HttpError(404, "no_account");
+  const v = await checkOrSendCode(kv, env, biz, c.phone, email, String(input.code || ""), input.lang === "ar" ? "ar" : "he");
+  if (v !== "ok") return { needCode: true, sent: v === "sent", to: maskEmail(email) };
+  return { account: { t: await issueClientToken(kv, biz.slug, c.phone), name: c.name, phone: c.phone, email } };
+}
+export async function clientMe(kv: KV, biz: Biz, t: string) {
+  const a = await clientByToken(kv, biz.slug, t);
+  if (!a) throw new HttpError(401, "bad_token");
+  const today = ilNow().date;
+  const bookings = (await clientBookings(kv, biz.slug, a.phone)).filter(b => b.status === "confirmed" && b.date >= today)
+    .sort((x, y) => (x.date + x.time).localeCompare(y.date + y.time)).slice(0, 6).map(b => ({ id: b.id, date: b.date, time: b.time, s: b.serviceName }));
+  return { account: { ...a, t }, bookings };
+}
+export async function clientLogout(kv: KV, slug: string, t: string) { if (/^[A-Za-z0-9]{16,40}$/.test(t)) await kv.delete(`ct/${slug}/${t}`); return { ok: true } }
+/** the full backup by email, as files – on iPhone the most reliable way to keep a copy */
+export async function backupMail(kv: KV, env: Env, biz: Biz, data: any) {
+  const to = biz.notify?.email;
+  if (!to) throw new HttpError(400, "no_owner_email");
+  const lang = biz.notify.lang === "ar" ? "ar" : "he", bn = biz.name[lang] || biz.name.he, day = ilNow().date;
+  const q = (v: any) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const cl = Object.values(await getClients(kv, biz.slug));
+  const csv = "\ufeff" + [["שם", "טלפון", "מייל", "ביקורים", "ביקור אחרון", "הערות"], ...cl.map(c => [c.name, c.phone, c.email || "", c.visits, c.last, c.notes])].map(r => r.map(q).join(",")).join("\r\n");
+  const r = await sendMail(env, to, `${lang === "ar" ? "نسخة احتياطية" : "גיבוי"} · ${bn} · ${day}`,
+    frame({ accent: biz.theme.accent, logo: logoUrl(env, biz), bizName: bn, lang, badge: lang === "ar" ? "نسخة احتياطية" : "גיבוי", title: lang === "ar" ? "النسخة الاحتياطية مرفقة" : "הגיבוי מצורף", body: `<p style="color:#4a443f">${lang === "ar" ? `مرفق ملفين: كل معطيات المحل (JSON) وقائمة الزباين (${cl.length}) لـ Excel. احتفظ فيهم بمكان آمن.` : `מצורפים שני קבצים: כל נתוני העסק (JSON) ורשימת הלקוחות (${cl.length}) לאקסל. שמור אותם במקום בטוח.`}</p>`, foot: "TorLink" }), bn,
+    [{ filename: `${biz.slug}-backup-${day}.json`, content: JSON.stringify(data, null, 1), contentType: "application/json" }, { filename: `${biz.slug}-clients-${day}.csv`, content: csv, contentType: "text/csv; charset=utf-8" }]);
+  if (!r.ok) throw new HttpError(503, "mail_failed");
+  return { ok: true, to: maskEmail(to) };
+}
+/** the owner clears a client's sign-up (new email or lost access); every phone they were signed in on is signed out */
+export async function resetClientAccount(kv: KV, slug: string, phone: string) {
+  phone = cleanPhone(phone);
+  if (!(await getClients(kv, slug))[phone]) throw new HttpError(404, "not_found");
+  await touchClient(kv, slug, phone, c => { delete c.email; delete c.emailOk }, "", "he");
+  const l: any = await kv.list({ prefix: `ct/${slug}/` });
+  for (const { key } of l.blobs || []) { const r: any = await kv.get(key, { type: "json" }); if (r?.phone === phone) await kv.delete(key) }
+  return { ok: true };
+}
 /** 6-digit code by email the first time a number books; 15 minutes, 5 tries, 3 codes an hour */
 async function checkOrSendCode(kv: KV, env: Env, biz: Biz, phone: string, email: string, code: string, lang: "he" | "ar"): Promise<"ok" | "sent" | "wait"> {
   const k = `vc/${biz.slug}/${phone}`, now = Date.now();
@@ -808,22 +865,27 @@ export async function createBooking(kv: KV, env: Env, biz: Biz, input: any, site
   if (!plan) throw new HttpError(400, "bad_service");
   const svc = plan.svc;
   if (!isDate(input.date) || !isTime(input.time)) throw new HttpError(400, "bad_time");
-  const name = String(input.name || "").trim().slice(0, 60);
-  const phone = cleanPhone(input.phone);
+  // a signed-in client (saved on their device) books as themselves
+  const acct = biz.verify === "email" && input.token ? await clientByToken(kv, biz.slug, String(input.token)) : null;
+  if (biz.verify === "email" && input.token && !acct) throw new HttpError(401, "bad_token");
+  const name = acct?.name || String(input.name || "").trim().slice(0, 60);
+  const phone = acct?.phone || cleanPhone(input.phone);
   if (!name) throw new HttpError(400, "bad_name");
   if (!/^05\d{8}$/.test(phone)) throw new HttpError(400, "bad_phone");
   if (biz.blocked.includes(phone)) throw new HttpError(403, "blocked");
   // a hidden field that people never see; form-filling bots do
   if (input.hp) throw new HttpError(400, "bad_input");
-  const email = String(input.email || "").trim().toLowerCase().slice(0, 80);
+  const email = acct?.email || String(input.email || "").trim().toLowerCase().slice(0, 80);
   if (email && !EMAIL_RE.test(email)) throw new HttpError(400, "bad_email");
-  if (biz.verify === "email" && input.via !== "bot") {
+  let acctToken = "";
+  if (biz.verify === "email" && input.via !== "bot" && !acct) {
+    // every client signs up once with a code sent to their email; the phone then stays signed in
+    if (!email) throw new HttpError(400, "need_email");
     const known = (await getClients(kv, biz.slug))[phone];
-    if (!(known?.visits || known?.emailOk)) {
-      if (!email) throw new HttpError(400, "need_email");
-      const v = await checkOrSendCode(kv, env, biz, phone, email, String(input.code || ""), input.lang === "ar" ? "ar" : "he");
-      if (v !== "ok") return { needCode: true, sent: v === "sent", to: email.replace(/^(.).*?(@.*)$/, "$1•••$2") } as any;
-    }
+    if (known?.emailOk && known.email && known.email !== email) throw new HttpError(409, "email_mismatch:" + maskEmail(known.email));
+    const v = await checkOrSendCode(kv, env, biz, phone, email, String(input.code || ""), input.lang === "ar" ? "ar" : "he");
+    if (v !== "ok") return { needCode: true, sent: v === "sent", to: maskEmail(email) } as any;
+    acctToken = await issueClientToken(kv, biz.slug, phone);
   }
   const today = ilNow().date;
   if (input.date < today || input.date > addDays(today, 60)) throw new HttpError(400, "bad_time");
@@ -855,7 +917,7 @@ export async function createBooking(kv: KV, env: Env, biz: Biz, input: any, site
   await notifyOwner(kv, env, biz, "new", b, fetchImpl);
   const to = email || c.email;
   if (to && mailReady(env)) await clientBookingMail(env, biz, b, to, siteUrl).catch(e => console.error("client mail", e));
-  return { booking: publicBooking(b), message, club: clubCard(biz, c), ...(gift ? { gift: { tok: c.card, id: (gift as SCard).id } } : {}) };
+  return { booking: publicBooking(b), message, club: clubCard(biz, c), ...(acctToken ? { account: { t: acctToken, name: c.name || name, phone, email: c.email || email } } : {}), ...(gift ? { gift: { tok: c.card, id: (gift as SCard).id } } : {}) };
 }
 
 /** per-client list of booking tokens (lets the bot find "my bookings") + which business the phone used last */

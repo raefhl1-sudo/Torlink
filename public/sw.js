@@ -1,12 +1,14 @@
 /* TorLink app shell: business, booking and admin pages open instantly from the phone,
    and the newest version is fetched in the background for the next visit. Data (/api) is never cached here,
    except images whose address carries a version (?v=), which never change. */
-const SHELL = "tl-shell-v2", ASSETS = "tl-assets-v1";
+const SHELL = "tl-shell-v3", ASSETS = "tl-assets-v1";
 const APP = /^\/(b|admin|c|m)\/[^/]+\/?$/;
 self.addEventListener("install", e => { self.skipWaiting(); e.waitUntil(caches.open(SHELL).then(c => c.add(new Request("/index.html", { cache: "reload" }))).catch(() => {})) });
 self.addEventListener("activate", e => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (![SHELL, ASSETS].includes(k)) await caches.delete(k);
   await self.clients.claim();
+  // pages still showing an old version are reloaded into the new one
+  for (const c of await self.clients.matchAll({ type: "window" })) try { if (APP.test(new URL(c.url).pathname)) c.navigate(c.url) } catch { }
 })()));
 async function shell(event) {
   // network first, so a new version shows up right away; the saved copy is used only when the network is slow (1.5s) or offline
