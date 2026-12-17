@@ -5,6 +5,7 @@
 //   tok/<token>                { slug, date } — index for the client's manage link
 //   msgs/<slug>/<yyyy-mm>      { items: MsgLog[] } — WhatsApp message log per month
 
+import { sendMail, frame, mailReady, EMAIL_RE } from "./mail.mts";
 export interface KV {
   get(key: string, opts: { type: "json" }): Promise<any>;
   setJSON(key: string, value: any): Promise<unknown>;
@@ -18,7 +19,7 @@ export interface Service { id: string; name: L; dur: number; price: number; icon
 export interface Staff { id: string; name: L; hours?: Hours[] | null }
 export interface Hours { open: boolean; from: string; to: string; bFrom?: string; bTo?: string }
 export interface Closure { id: string; from: string; to: string; staff: string; note: string }
-export interface Notify { phone: string; lang: "he" | "ar"; onBook: boolean; onCancel: boolean; daily: boolean }
+export interface Notify { phone: string; lang: "he" | "ar"; onBook: boolean; onCancel: boolean; daily: boolean; email?: string; onOrder?: boolean }
 export interface PColor { id: string; hex: string; name: L; img?: number }
 export interface Product { id: string; name: L; desc: L; price: number; stock: number; icon: string; active: boolean; img?: number; spin?: number; spinN?: number; sizes?: string[]; colors?: PColor[] }
 export interface SPrize { id: string; label: L; weight: number; none?: boolean }
@@ -670,11 +671,52 @@ export async function sendTemplate(env: Env, phoneId: string | undefined, to: st
 }
 export async function notifyOwner(kv: KV, env: Env, biz: Biz, kind: "new" | "changed" | "cancelled", b: Booking, fetchImpl?: typeof fetch) {
   const n = biz.notify;
-  if (!n?.phone || (kind === "new" ? !n.onBook : !n.onCancel)) return;
+  if (!n || (kind === "new" ? !n.onBook : !n.onCancel)) return;
+  if (n.email) await ownerBookingMail(env, biz, kind, b).catch(e => console.error("owner mail", e));
+  if (!n.phone) return;
   const lang = n.lang === "ar" ? "ar" : "he";
   const params = [OWNER_KIND[lang][kind], b.name, b.serviceName[lang] || b.serviceName.he, dateText(b.date, lang), b.time, b.phone].map(cleanParam);
   const r = await sendTemplate(env, biz.waPhoneId, n.phone, env("WA_TPL_OWNER") || "torlink_owner", lang, params, fetchImpl);
   await logMsg(kv, biz.slug, { id: rid(8), at: Date.now(), type: "owner", bookingId: b.id, name: b.name, phone: n.phone, status: r.status, text: OWNER_TEMPLATES[lang].owner.replace(/\{\{(\d)\}\}/g, (_, i) => params[+i - 1]), error: (r as any).error });
+}
+const hx = (v: any) => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" } as any)[c]);
+const site = (env: Env) => env("PUBLIC_URL") || "https://torlink.app";
+const logoUrl = (env: Env, biz: Biz) => biz.logoV ? `${site(env)}/api/img/${biz.slug}/logo?v=${biz.logoV}` : undefined;
+const MAILK = {
+  he: { new: "תור חדש נקבע", pending: "תור חדש ממתין לאישור שלך", changed: "תור הוזז", cancelled: "תור בוטל", client: "לקוח", service: "טיפול", when: "מתי", phone: "טלפון", price: "מחיר", staff: "אצל", cal: "פתיחת היומן", wa: "וואטסאפ ללקוח", foot: "נשלח אוטומטית מ-TorLink · אפשר לכבות בניהול ← הגדרות ← התראות", order: "הזמנה חדשה מהחנות", items: "פריטים", total: "סה״כ", daily: "התורים של מחר", none: "אין עדיין תורים למחר", count: "תורים" },
+  ar: { new: "دور جديد انحجز", pending: "دور جديد بستنى تأكيدك", changed: "تغيّر موعد دور", cancelled: "دور انلغى", client: "زبون", service: "خدمة", when: "إمتى", phone: "هاتف", price: "سعر", staff: "عند", cal: "فتح اليومية", wa: "واتساب للزبون", foot: "انبعت تلقائيًا من TorLink · بتقدر تطفيه من الإدارة ← الإعدادات ← تنبيهات", order: "طلب جديد من المتجر", items: "أغراض", total: "المجموع", daily: "أدوار بكرا", none: "لسا ما في أدوار لبكرا", count: "أدوار" },
+};
+async function ownerBookingMail(env: Env, biz: Biz, kind: "new" | "changed" | "cancelled", b: Booking) {
+  const lang = biz.notify.lang === "ar" ? "ar" : "he", M = MAILK[lang], k = kind === "new" && b.pending ? "pending" : kind;
+  const bn = biz.name[lang] || biz.name.he, svc = b.serviceName[lang] || b.serviceName.he, when = `${dateText(b.date, lang)} · ${b.time}`;
+  const staff = biz.staff.length > 1 ? (biz.staff.find(s => s.id === b.staffId)?.name[lang] || "") : "";
+  const wa = intl(b.phone);
+  const html = frame({ accent: biz.theme.accent, logo: logoUrl(env, biz), bizName: bn, lang, badge: M[k], title: `${M.client}: ${hx(b.name)}`,
+    rows: [[M.service, hx(svc)], [M.when, hx(when)], [M.staff, hx(staff)], [M.phone, `<a href="tel:${hx(b.phone)}" style="color:#1d1a17" dir="ltr">${hx(b.phone)}</a>`], [M.price, `₪${b.price}`]],
+    buttons: [[M.cal, `${site(env)}/admin/${biz.slug}`, true], [M.wa, `https://wa.me/${wa}`]], foot: M.foot });
+  return sendMail(env, biz.notify.email!, `${M[k]} · ${b.name} · ${when}`, html, bn);
+}
+export async function ownerOrderMail(env: Env, biz: Biz, o: any) {
+  const n = biz.notify;
+  if (!n?.email || n.onOrder === false) return;
+  const lang = n.lang === "ar" ? "ar" : "he", M = MAILK[lang], bn = biz.name[lang] || biz.name.he;
+  const items = (o.items || []).map((i: any) => `${+i.qty || 1}× ${hx(i.name?.[lang] || i.name?.he || i.name || "")}${i.opt ? ` (${hx(i.opt)})` : ""}`).join("<br>");
+  const html = frame({ accent: biz.theme.accent, logo: logoUrl(env, biz), bizName: bn, lang, badge: M.order, title: `${M.client}: ${hx(o.name)}`,
+    rows: [[M.items, items], [M.total, `₪${o.total}`], [M.phone, `<span dir="ltr">${hx(o.phone)}</span>`]], buttons: [[M.cal, `${site(env)}/admin/${biz.slug}`, true], [M.wa, `https://wa.me/${intl(String(o.phone || ""))}`]], foot: M.foot });
+  return sendMail(env, n.email, `${M.order} · ${o.name || ""} · ₪${o.total}`, html, bn).catch(() => null);
+}
+async function ownerDailyMail(env: Env, biz: Biz, tomorrow: string, list: Booking[]) {
+  const lang = biz.notify.lang === "ar" ? "ar" : "he", M = MAILK[lang], bn = biz.name[lang] || biz.name.he;
+  const sum = list.reduce((a, b) => a + b.price, 0);
+  const body = list.length ? `<table width="100%" cellpadding="0" cellspacing="0" style="margin-top:8px">${list.map(b => `<tr><td style="padding:9px 0;border-bottom:1px solid #f0ebe6;font-weight:bold;width:60px" dir="ltr">${b.time}</td><td style="padding:9px 0;border-bottom:1px solid #f0ebe6">${hx(b.name)}<div style="color:#8a8079;font-size:13px">${hx(b.serviceName[lang] || b.serviceName.he)}</div></td><td style="padding:9px 0;border-bottom:1px solid #f0ebe6;text-align:left;color:#8a8079">₪${b.price}</td></tr>`).join("")}</table>` : `<p style="color:#8a8079">${M.none}</p>`;
+  const html = frame({ accent: biz.theme.accent, logo: logoUrl(env, biz), bizName: bn, lang, badge: dateText(tomorrow, lang), title: `${M.daily}: ${list.length} ${M.count}${sum ? ` · ₪${sum}` : ""}`, body, buttons: [[M.cal, `${site(env)}/admin/${biz.slug}`, true]], foot: M.foot });
+  return sendMail(env, biz.notify.email!, `${M.daily} · ${list.length} ${M.count} · ${bn}`, html, bn);
+}
+export async function testOwnerMail(env: Env, biz: Biz, to: string) {
+  if (!mailReady(env)) return { ok: false, error: "smtp_not_set" };
+  const lang = biz.notify?.lang === "ar" ? "ar" : "he", bn = biz.name[lang] || biz.name.he;
+  const html = frame({ accent: biz.theme.accent, logo: logoUrl(env, biz), bizName: bn, lang, badge: lang === "ar" ? "تجربة" : "בדיקה", title: lang === "ar" ? "الإيميلات شغّالة!" : "המיילים עובדים!", body: `<p style="color:#4a443f">${lang === "ar" ? "من هلأ رح توصلك هون كل الأدوار الجديدة والتغييرات." : "מעכשיו יגיעו לכאן כל התורים החדשים והשינויים."}</p>`, buttons: [[lang === "ar" ? "فتح اليومية" : "פתיחת היומן", `${site(env)}/admin/${biz.slug}`, true]], foot: "TorLink" });
+  return sendMail(env, to, lang === "ar" ? `تجربة تنبيهات · ${bn}` : `בדיקת התראות · ${bn}`, html, bn);
 }
 /** tells the platform owner (PLATFORM_PHONE) that a new business signed up */
 export async function notifyPlatform(env: Env, biz: Biz, planName: string, price: number, fetchImpl?: typeof fetch) {
@@ -871,7 +913,7 @@ export function sanitizeConfig(biz: Biz, c: any): Biz {
   if (Array.isArray(c.closed)) out.closed = c.closed.filter((x: any) => isDate(x.from) && isDate(x.to) && x.to >= x.from).slice(0, 100)
     .map((x: any) => ({ id: /^[A-Za-z0-9]{3,12}$/.test(x.id) ? x.id : rid(6), from: x.from, to: x.to, staff: x.staff === "all" || out.staff.some(s => s.id === x.staff) ? x.staff : "all", note: String(x.note || "").slice(0, 60) }))
     .filter((x: Closure) => x.to >= addDays(ilNow().date, -30));
-  if (c.notify) out.notify = { phone: String(c.notify.phone || "").replace(/\D/g, "").slice(0, 13), lang: c.notify.lang === "ar" ? "ar" : "he", onBook: c.notify.onBook !== false, onCancel: c.notify.onCancel !== false, daily: c.notify.daily !== false };
+  if (c.notify) { const em = String(c.notify.email || "").trim().toLowerCase().slice(0, 80); out.notify = { phone: String(c.notify.phone || "").replace(/\D/g, "").slice(0, 13), lang: c.notify.lang === "ar" ? "ar" : "he", onBook: c.notify.onBook !== false, onCancel: c.notify.onCancel !== false, daily: c.notify.daily !== false, email: EMAIL_RE.test(em) ? em : "", onOrder: c.notify.onOrder !== false } }
   if (Array.isArray(c.packages)) out.packages = c.packages.slice(0, 20).map((k: any) => ({
     id: okId(k.id), name: L(k.name), serviceId: k.serviceId === "any" || out.services.some(x => x.id === k.serviceId) ? k.serviceId : "any",
     count: Math.min(100, Math.max(1, Math.floor(+k.count || 10))), price: Math.max(0, Math.round(+k.price || 0)),
@@ -1047,11 +1089,13 @@ export async function runReminders(kv: KV, env: Env, siteUrl: string, nowTs = Da
     }
     // evening summary for the owner: tomorrow's list, once per day
     const n = biz.notify;
-    if (now.hour >= dailyHour && n.daily && n.phone && !(await kv.get(`od/${biz.slug}/${tomorrow}`, { type: "json" }))) {
+    if (now.hour >= dailyHour && n.daily && (n.phone || n.email) && !(await kv.get(`od/${biz.slug}/${tomorrow}`, { type: "json" }))) {
       await kv.setJSON(`od/${biz.slug}/${tomorrow}`, { at: nowTs });
       const lang = n.lang === "ar" ? "ar" : "he";
       const list = day.filter(b => b.status === "confirmed").sort((a, b) => a.time.localeCompare(b.time));
       if (!list.length && !dayOpen(biz, tomorrow)) continue;
+      if (n.email) await ownerDailyMail(env, biz, tomorrow, list).catch(e => console.error("daily mail", e));
+      if (!n.phone) continue;
       let txt = list.map(b => `${b.time} ${b.name} (${b.serviceName[lang] || b.serviceName.he})`).join(" | ");
       if (txt.length > 900) txt = txt.slice(0, 897) + "…";
       const params = [dateText(tomorrow, lang), biz.name[lang] || biz.name.he, String(list.length), txt || (lang === "ar" ? "ما في مواعيد بعد" : "אין עדיין תורים"), `${siteUrl}/admin/${biz.slug}`].map(cleanParam);

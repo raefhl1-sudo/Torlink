@@ -5,7 +5,7 @@ import {
   changeState, reschedule, cancelByClient, adminBookings, adminSetStatus, adminApprove, sanitizeConfig, adminMessages,
   sendWhatsApp, logMsg, buildBiz, ilNow, addDays, getClients, clubCard, createOrder, adminOrders, adminOrderStatus,
   adminUpdateClient, setLogo, setItemImage, setSpin, getSpin, addGalleryImage, removeGalleryImage, getImage, decodeDataUrl, getReviews, addReview, publicReviews,
-  getInbox, inboxDone, sellPack, redeemPack, cardLink, getCard, cardClient, scratchReveal, adminScratch,
+  getInbox, inboxDone, ownerOrderMail, testOwnerMail, sellPack, redeemPack, cardLink, getCard, cardClient, scratchReveal, adminScratch,
   type KV, type Env, type Booking,
 } from "../lib/core.mts";
 import { gwConfigured, saveUrl, syncPass } from "../lib/gwallet.mts";
@@ -99,6 +99,7 @@ export default async (req: Request, context: Context) => {
       const biz = await getBiz(kv, String(body.slug || ""));
       if (!biz) return json({ error: "not_found" }, 404);
       const order = await createOrder(kv, biz, body);
+      await ownerOrderMail(env, biz, order);
       return json({ order });
     }
     if (parts[0] === "card" && parts[1] && parts[2] === "scratch" && req.method === "POST") return json({ card: await scratchReveal(kv, parts[1], String(body.id || "")) });
@@ -132,6 +133,7 @@ export default async (req: Request, context: Context) => {
       if (!pin || !sameCode(pin, biz.pin)) { await failed(kv, `admin/${biz.slug}`, ip); return json({ error: "bad_pin" }, 401) }
       if (parts[2] === "login") await succeeded(kv, `admin/${biz.slug}`, ip);
       const action = parts[2];
+      if (action === "test-mail" && req.method === "POST") return json(await testOwnerMail(env, biz, String(body.email || biz.notify?.email || "")));
       if (action === "backup" && req.method === "GET") return json(await bizBackup(kv, biz), 200);
       if (action === "login" || (action === "config" && req.method === "GET"))
       {
