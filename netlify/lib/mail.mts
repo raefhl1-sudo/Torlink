@@ -19,7 +19,7 @@ export async function sendMail(env: Env, to: string, subject: string, html: stri
     const nodemailer = (await import("nodemailer")).default;
     const tx = nodemailer.createTransport({ host: env("SMTP_HOST") || "smtp.gmail.com", port: 465, secure: true, auth: { user, pass } });
     await tx.sendMail(msg); return { ok: true };
-  } catch (e: any) { console.error("mail", e?.message); return { ok: false, error: "send_failed" } }
+  } catch (e: any) { console.error("mail", e?.message); return { ok: false, error: "send_failed: " + String(e?.message || "").slice(0, 120) } }
 }
 /** the frame every owner email uses: the business's color and logo, right-to-left */
 export function frame(o: { accent: string; logo?: string; bizName: string; title: string; badge?: string; rows?: [string, string][]; body?: string; buttons?: [string, string, boolean?][]; foot: string; lang: "he" | "ar" }) {

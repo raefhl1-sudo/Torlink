@@ -684,8 +684,13 @@ export async function sendTemplate(env: Env, phoneId: string | undefined, to: st
 }
 export async function notifyOwner(kv: KV, env: Env, biz: Biz, kind: "new" | "changed" | "cancelled", b: Booking, fetchImpl?: typeof fetch) {
   const n = biz.notify;
-  if (!n || (kind === "new" ? !n.onBook : !n.onCancel)) return;
-  if (n.email) await ownerBookingMail(env, biz, kind, b).catch(e => console.error("owner mail", e));
+  if (!n) { console.log(`owner-notify ${biz.slug}: no settings`); return }
+  if (kind === "new" ? n.onBook === false : n.onCancel === false) { console.log(`owner-notify ${biz.slug}: ${kind} switched off`); return }
+  if (n.email) {
+    const r: any = await ownerBookingMail(env, biz, kind, b).catch(e => ({ ok: false, error: String(e?.message || e) }));
+    console.log(`owner-mail ${biz.slug} ${kind}: ${r?.ok ? "sent" : "failed " + r?.error}`);
+    await logMsg(kv, biz.slug, { id: rid(8), at: Date.now(), type: "owner", bookingId: b.id, name: b.name, phone: n.email, status: r?.ok ? "sent" : "failed", text: `📧 ${OWNER_KIND[n.lang === "ar" ? "ar" : "he"][kind]} · ${b.name} · ${b.date} ${b.time}`, error: r?.ok ? undefined : r?.error } as any);
+  } else console.log(`owner-notify ${biz.slug}: no email saved`);
   if (!n.phone) return;
   const lang = n.lang === "ar" ? "ar" : "he";
   const params = [OWNER_KIND[lang][kind], b.name, b.serviceName[lang] || b.serviceName.he, dateText(b.date, lang), b.time, b.phone].map(cleanParam);
