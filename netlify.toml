@@ -1,5 +1,6 @@
 [build]
-  publish = "public"
+  command = "node scripts/build.mjs"
+  publish = "dist"
   functions = "netlify/functions"
 
 [functions]
@@ -92,3 +93,14 @@
   from = "/apple-touch-icon-precomposed.png"
   to = "/apple-touch-icon.png"
   status = 200
+
+# security headers on every page
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Strict-Transport-Security = "max-age=63072000; includeSubDomains; preload"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=()"
+    Content-Security-Policy = "frame-ancestors 'self'; object-src 'none'; base-uri 'self'"
+    X-Frame-Options = "SAMEORIGIN"

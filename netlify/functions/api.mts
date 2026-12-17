@@ -12,6 +12,8 @@ import { gwConfigured, saveUrl, syncPass } from "../lib/gwallet.mts";
 import { handleIncoming } from "../lib/bot.mts";
 import { getPlatform, hasBot, planOf, signup, slugFree, superList, superAction, sanitizePlatform } from "../lib/platform.mts";
 import { isLive } from "../lib/core.mts";
+import { bizBackup } from "../lib/backup.mts";
+import { sameCode, lockedFor, failed, succeeded } from "../lib/security.mts";
 
 const env: Env = k => Netlify.env.get(k);
 const json = (data: unknown, status = 200) => Response.json(data, { status, headers: { "cache-control": "no-store" } });
@@ -123,9 +125,14 @@ export default async (req: Request, context: Context) => {
     if (parts[0] === "admin" && parts[1]) {
       const biz = DEMOS[parts[1]] ? await ensureDemo(kv, env, parts[1]) : await ensureSeed(kv, env, parts[1]);
       if (!biz) return json({ error: "not_found" }, 404);
-      const pin = req.headers.get("x-admin-pin") || body.pin;
-      if (!pin || pin !== biz.pin) return json({ error: "bad_pin" }, 401);
+      const pin = req.headers.get("x-admin-pin") || body.pin, ip = context.ip || req.headers.get("x-nf-client-connection-ip") || "?";
+      // a code that is wrong too many times pauses further tries from that device (and, as a backstop, for the business)
+      const wait = await lockedFor(kv, `admin/${biz.slug}`, ip);
+      if (wait) return json({ error: "locked", minutes: wait }, 429);
+      if (!pin || !sameCode(pin, biz.pin)) { await failed(kv, `admin/${biz.slug}`, ip); return json({ error: "bad_pin" }, 401) }
+      if (parts[2] === "login") await succeeded(kv, `admin/${biz.slug}`, ip);
       const action = parts[2];
+      if (action === "backup" && req.method === "GET") return json(await bizBackup(kv, biz), 200);
       if (action === "login" || (action === "config" && req.method === "GET"))
       {
         const p = await getPlatform(kv), plan = planOf(p, biz.plan);
@@ -204,8 +211,9 @@ export default async (req: Request, context: Context) => {
 
     // ---------- platform owner dashboard ----------
     if (parts[0] === "super" && ["list", "biz", "settings"].includes(parts[1])) {
-      const key = env("SUPER_KEY");
-      if (!key || req.headers.get("x-super-key") !== key) return json({ error: "forbidden" }, 403);
+      const key = env("SUPER_KEY"), sip = context.ip || "?";
+      if (await lockedFor(kv, "super", sip)) return json({ error: "locked" }, 429);
+      if (!key || !sameCode(req.headers.get("x-super-key") || "", key)) { await failed(kv, "super", sip); return json({ error: "forbidden" }, 403) }
       if (parts[1] === "list" && req.method === "GET") return json(await superList(kv));
       if (parts[1] === "biz" && req.method === "POST") return json(await superAction(kv, body));
       if (parts[1] === "settings" && req.method === "PUT") { const p = sanitizePlatform(body); await kv.setJSON("platform/settings", p); return json({ platform: p }) }
@@ -213,8 +221,9 @@ export default async (req: Request, context: Context) => {
 
     // ---------- give a business its own WhatsApp number (phone_number_id from Meta) ----------
     if (parts[0] === "super" && parts[1] === "wa-link" && req.method === "POST") {
-      const key = env("SUPER_KEY");
-      if (!key || req.headers.get("x-super-key") !== key) return json({ error: "forbidden" }, 403);
+      const key = env("SUPER_KEY"), sip = context.ip || "?";
+      if (await lockedFor(kv, "super", sip)) return json({ error: "locked" }, 429);
+      if (!key || !sameCode(req.headers.get("x-super-key") || "", key)) { await failed(kv, "super", sip); return json({ error: "forbidden" }, 403) }
       const biz = await getBiz(kv, String(body.slug || ""));
       const pid = String(body.phoneId || "").replace(/\D/g, "");
       if (!biz || !pid) return json({ error: "bad_request" }, 400);
@@ -225,8 +234,9 @@ export default async (req: Request, context: Context) => {
 
     // ---------- create a new business (for onboarding customers) ----------
     if (parts[0] === "super" && parts[1] === "create" && req.method === "POST") {
-      const key = env("SUPER_KEY");
-      if (!key || req.headers.get("x-super-key") !== key) return json({ error: "forbidden" }, 403);
+      const key = env("SUPER_KEY"), sip = context.ip || "?";
+      if (await lockedFor(kv, "super", sip)) return json({ error: "locked" }, 429);
+      if (!key || !sameCode(req.headers.get("x-super-key") || "", key)) { await failed(kv, "super", sip); return json({ error: "forbidden" }, 403) }
       const slug = String(body.slug || "").toLowerCase();
       if (!/^[a-z0-9-]{2,40}$/.test(slug)) return json({ error: "bad_slug" }, 400);
       if (await getBiz(kv, slug)) return json({ error: "exists" }, 409);
