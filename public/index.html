@@ -1519,6 +1519,7 @@ async function submitBooking(){
   }catch(e){
     if(e.code==='taken'){cb.step=2;cb.err=errMsg('taken');loadSlots()}
     else if(e.code==='bad_token'){setAcct(null);cb.err=LL('צריך להיכנס שוב – הזינו את הפרטים ונשלח קוד.','لازم تدخل من جديد – اكتب التفاصيل ورح نبعت رمز.')}
+    else if(e.code==='email_taken'){cb.need=null;cb.err=LL('המייל הזה כבר רשום אצלנו עם מספר אחר. לחצו למטה על "כבר נרשמת? כניסה עם המייל".','هالإيميل مسجّل عنا برقم ثاني. اكبس تحت على "مسجّل من قبل؟ ادخل بالإيميل".')}
     else if(String(e.code).startsWith('email_mismatch')){cb.need=null;cb.err=LL('המספר הזה כבר רשום עם המייל ','هالرقم مسجّل بإيميل ')+`<span dir="ltr">${esc(String(e.code).split(':')[1]||'')}</span>`+LL('. הזינו אותו, או בקשו מהעסק איפוס.','. اكتبه، أو اطلب من المحل تصفير.')}
     else cb.err=errMsg(e.code,S.biz.cutoff);
   }

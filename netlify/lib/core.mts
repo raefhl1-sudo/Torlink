@@ -883,6 +883,9 @@ export async function createBooking(kv: KV, env: Env, biz: Biz, input: any, site
     if (!email) throw new HttpError(400, "need_email");
     const known = (await getClients(kv, biz.slug))[phone];
     if (known?.emailOk && known.email && known.email !== email) throw new HttpError(409, "email_mismatch:" + maskEmail(known.email));
+    // one email = one client: an email already signed up with another number signs in instead
+    const all = await getClients(kv, biz.slug);
+    if (Object.values(all).some(x => x.phone !== phone && x.emailOk && x.email === email)) throw new HttpError(409, "email_taken");
     const v = await checkOrSendCode(kv, env, biz, phone, email, String(input.code || ""), input.lang === "ar" ? "ar" : "he");
     if (v !== "ok") return { needCode: true, sent: v === "sent", to: maskEmail(email) } as any;
     acctToken = await issueClientToken(kv, biz.slug, phone);
