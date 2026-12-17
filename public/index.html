@@ -805,6 +805,12 @@ body.cpg.sc .top .brand{opacity:1;transform:none;pointer-events:auto}
 .cu-r .pills{margin:0}.cu-r .pill small{opacity:.75;font-weight:600}
 .cu-t{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px}.cu-t b{color:var(--ink)}
 .ppl{display:inline-flex;align-items:center;gap:2px;background:var(--gold-soft);color:var(--gold2);padding:0 6px;border-radius:999px;font-size:12px}
+.vbox{background:var(--gold-soft);border-radius:18px;padding:14px;margin:4px 0 12px}.vbox .cc-ic{background:var(--card);color:var(--gold2)}
+.vcode{font-size:28px!important;font-weight:800;letter-spacing:.5em;text-align:center!important;min-height:60px!important;background:var(--card)!important}
+.lnk{border:0;background:none;color:var(--gold2);font-weight:700;text-decoration:underline;padding:0;font-size:inherit}
+.myb{background:var(--card);border:1px solid color-mix(in srgb,var(--gold) 35%,var(--line));border-radius:20px;padding:12px 14px;margin-bottom:12px;box-shadow:var(--sh1)}
+.myb-h{display:flex;align-items:center;gap:6px;font-weight:800;font-size:14px;color:var(--gold2);margin-bottom:6px}
+.myb-r{display:flex;align-items:center;gap:10px;padding:9px 2px;border-top:1px solid var(--line);text-decoration:none;color:var(--ink);font-size:14px}.myb-r span{flex:1;color:var(--muted);font-size:13px}.myb-r .ic{color:var(--dim)}
 /* ===== TorLink 2.0 — one modern, premium design language for every business ===== */
 html body,html body[data-skin]{--display:'Heebo','Cairo',system-ui,sans-serif;--dw:800;--r:22px;
  --sh1:0 1px 2px rgba(16,12,8,.05),0 8px 24px -14px rgba(16,12,8,.22);--sh2:0 2px 6px rgba(16,12,8,.06),0 28px 56px -28px rgba(16,12,8,.42);--ease:cubic-bezier(.2,.8,.2,1)}
@@ -922,7 +928,7 @@ back:'חזרה',min:'דק׳',service:'טיפול',staff:'ספר',date:'תארי�
 booked:'התור נקבע!',changedOk:'התור עודכן!',cancelledOk:'התור בוטל',
 w_sent:'נשלח אליך בוואטסאפ',w_demo:'מצב בדיקה: הוואטסאפ עוד לא מחובר, ההודעה לא נשלחה בפועל.',w_failed:'התור נשמר, אבל לא הצלחנו לשלוח וואטסאפ.',
 manageLink:'ניהול התור שלי',another:'קביעת תור נוסף',yourBooking:'התור שלך',changeBtn:'שינוי מועד',cancelBtn:'ביטול התור',bookNew:'קביעת תור חדש',
-plan:'חבילה',gOff:'חופשות',gNotify:'התראות',brk:'הפסקה',offNote:'ימים שהעסק או עובד לא עובדים בהם. לקוחות לא יוכלו לקבוע בהם תור.',offFrom:'מתאריך',offTo:'עד תאריך',offWho:'מי לא עובד',allStaff:'כל העסק',offWhy:'סיבה (לא חובה)',addOff:'הוספה',noOff:'אין חופשות מתוכננות',ownHours:'שעות אישיות',ownHoursN:'כבוי = לפי שעות העסק',ntPhone:'וואטסאפ לקבלת התראות',ntLang:'שפת ההתראות',ntBook:'תור חדש',ntCancel:'ביטול או שינוי תור',ntDaily:'סיכום התורים של מחר (בערב)',ntNote:'ההתראות מגיעות לוואטסאפ שלך אוטומטית, גם על תורים מהבוט.',subPending:'החשבון ממתין להפעלה',subSusp:'החשבון מושהה. לקוחות לא יכולים לקבוע תור כרגע.',subExp:'המנוי הסתיים. לקוחות לא יכולים לקבוע תור.',subSoon:'המנוי מסתיים ב־',subOk:'מנוי פעיל עד',perMonth:'לחודש',payWa:'שליחת אישור תשלום',subSetup:'בינתיים אפשר להגדיר הכול: שירותים, שעות, לוגו.',botNeedsPro:'הבוט כלול בחבילת פרו. לשדרוג פנה אלינו.',inactiveBiz:'קביעת התורים אונליין עדיין לא פעילה בעסק הזה.',callBiz:'להתקשר לעסק',e_inactive:'העסק לא פעיל כרגע לקביעת תורים',e_locked:'יותר מדי ניסיונות עם קוד שגוי. מטעמי אבטחה אפשר לנסות שוב בעוד {h} דקות.',e_too_many:'כבר יש לך תורים פתוחים בעסק. אפשר לבטל או לשנות תור קיים, או ליצור קשר עם העסק.',e_bad_input:'משהו לא תקין בטופס, נסו שוב',e_booking_paused:'קביעת התורים אונליין מושהית כרגע. אפשר ליצור קשר עם העסק.',e_shop_closed:'החנות סגורה כרגע',e_bad_pin:'הקוד שגוי',e_slug_taken:'הכתובת הזאת תפוסה, נסה אחרת',e_bad_pin_format:'קוד הכניסה: 4–8 ספרות',ty_owner:'התראה לבעל העסק',ty_daily:'סיכום יומי',e_taken:'השעה נתפסה בינתיים, בחר שעה אחרת',e_blocked:'לא ניתן לקבוע תור אונליין מהמספר הזה. נא ליצור קשר עם העסק.',e_bad_phone:'מספר טלפון לא תקין',e_bad_name:'נא למלא שם',
+plan:'חבילה',gOff:'חופשות',gNotify:'התראות',brk:'הפסקה',offNote:'ימים שהעסק או עובד לא עובדים בהם. לקוחות לא יוכלו לקבוע בהם תור.',offFrom:'מתאריך',offTo:'עד תאריך',offWho:'מי לא עובד',allStaff:'כל העסק',offWhy:'סיבה (לא חובה)',addOff:'הוספה',noOff:'אין חופשות מתוכננות',ownHours:'שעות אישיות',ownHoursN:'כבוי = לפי שעות העסק',ntPhone:'וואטסאפ לקבלת התראות',ntLang:'שפת ההתראות',ntBook:'תור חדש',ntCancel:'ביטול או שינוי תור',ntDaily:'סיכום התורים של מחר (בערב)',ntNote:'ההתראות מגיעות לוואטסאפ שלך אוטומטית, גם על תורים מהבוט.',subPending:'החשבון ממתין להפעלה',subSusp:'החשבון מושהה. לקוחות לא יכולים לקבוע תור כרגע.',subExp:'המנוי הסתיים. לקוחות לא יכולים לקבוע תור.',subSoon:'המנוי מסתיים ב־',subOk:'מנוי פעיל עד',perMonth:'לחודש',payWa:'שליחת אישור תשלום',subSetup:'בינתיים אפשר להגדיר הכול: שירותים, שעות, לוגו.',botNeedsPro:'הבוט כלול בחבילת פרו. לשדרוג פנה אלינו.',inactiveBiz:'קביעת התורים אונליין עדיין לא פעילה בעסק הזה.',callBiz:'להתקשר לעסק',e_inactive:'העסק לא פעיל כרגע לקביעת תורים',e_need_email:'נא להזין מייל – נשלח אליו קוד אימות קצר',e_bad_email:'כתובת המייל לא תקינה',e_bad_code:'הקוד לא נכון, נסו שוב',e_code_expired:'הקוד פג תוקף – לחצו "שליחה מחדש"',e_too_many_codes:'נשלחו יותר מדי קודים. נסו שוב בעוד שעה',e_too_many_tries:'יותר מדי ניסיונות. לחצו "שליחה מחדש"',e_mail_failed:'לא הצלחנו לשלוח מייל כרגע, נסו שוב',e_locked:'יותר מדי ניסיונות עם קוד שגוי. מטעמי אבטחה אפשר לנסות שוב בעוד {h} דקות.',e_too_many:'כבר יש לך תורים פתוחים בעסק. אפשר לבטל או לשנות תור קיים, או ליצור קשר עם העסק.',e_bad_input:'משהו לא תקין בטופס, נסו שוב',e_booking_paused:'קביעת התורים אונליין מושהית כרגע. אפשר ליצור קשר עם העסק.',e_shop_closed:'החנות סגורה כרגע',e_bad_pin:'הקוד שגוי',e_slug_taken:'הכתובת הזאת תפוסה, נסה אחרת',e_bad_pin_format:'קוד הכניסה: 4–8 ספרות',ty_owner:'התראה לבעל העסק',ty_daily:'סיכום יומי',e_taken:'השעה נתפסה בינתיים, בחר שעה אחרת',e_blocked:'לא ניתן לקבוע תור אונליין מהמספר הזה. נא ליצור קשר עם העסק.',e_bad_phone:'מספר טלפון לא תקין',e_bad_name:'נא למלא שם',
 e_too_late:'אי אפשר לשנות או לבטל פחות מ-{h} שעות לפני התור. נא להתקשר לעסק.',e_passed:'מועד התור כבר עבר.',e_not_found:'לא נמצא',e_bad_pin:'קוד שגוי',e_network:'אין חיבור, נסה שוב',e_server_error:'שגיאה, נסה שוב',
 e_cancelled:'התור הזה בוטל.',e_arrived:'התור הזה כבר התקיים.',e_noshow:'מועד התור כבר עבר.',e_out_of_stock:'אחד המוצרים אזל מהמלאי',e_empty_cart:'הסל ריק',e_no_reward:'אין הטבה זמינה למימוש',e_bad_product:'מוצר לא זמין',
 tier_member:'חבר מועדון',tier_silver:'כסף',tier_gold:'זהב',tier_vip:'VIP',
@@ -973,7 +979,7 @@ back:'رجوع',min:'د',service:'الخدمة',staff:'الحلاق',date:'ال�
 booked:'تم الحجز!',changedOk:'تم تعديل الموعد!',cancelledOk:'تم إلغاء الموعد',
 w_sent:'أُرسلت إليك عبر واتساب',w_demo:'وضع التجربة: واتساب غير مربوط بعد، لم تُرسل الرسالة فعليًا.',w_failed:'تم حفظ الموعد، لكن لم نتمكن من إرسال واتساب.',
 manageLink:'إدارة موعدي',another:'حجز موعد آخر',yourBooking:'موعدك',changeBtn:'تغيير الموعد',cancelBtn:'إلغاء الموعد',bookNew:'حجز موعد جديد',
-plan:'باقة',gOff:'إجازات',gNotify:'تنبيهات',brk:'استراحة',offNote:'أيام المحل أو موظف ما بشتغل فيها. الزبائن ما بقدروا يحجزوا فيها.',offFrom:'من تاريخ',offTo:'لتاريخ',offWho:'مين مش شغّال',allStaff:'كل المحل',offWhy:'السبب (اختياري)',addOff:'إضافة',noOff:'ما في إجازات مخططة',ownHours:'ساعات خاصة',ownHoursN:'مطفي = حسب ساعات المحل',ntPhone:'واتساب لاستقبال التنبيهات',ntLang:'لغة التنبيهات',ntBook:'دور جديد',ntCancel:'إلغاء أو تغيير دور',ntDaily:'ملخص مواعيد بكرا (بالمسا)',ntNote:'التنبيهات بتوصل لواتسابك أوتوماتيك، حتى على الأدوار من البوت.',subPending:'الحساب بانتظار التفعيل',subSusp:'الحساب موقوف. الزبائن ما بقدروا يحجزوا هلأ.',subExp:'الاشتراك خلص. الزبائن ما بقدروا يحجزوا.',subSoon:'الاشتراك بخلص بـ ',subOk:'اشتراك فعّال لـ',perMonth:'بالشهر',payWa:'إرسال تأكيد الدفع',subSetup:'بالأثناء بتقدر تجهّز كل اشي: خدمات، ساعات، لوجو.',botNeedsPro:'البوت موجود بباقة برو. للترقية تواصل معنا.',inactiveBiz:'الحجز أونلاين لسا مش فعّال بهاد المحل.',callBiz:'اتصال بالمحل',e_inactive:'المحل مش فعّال حاليًا للحجز',e_locked:'محاولات كتير بكود غلط. لأسباب أمنية بتقدر تجرّب كمان {h} دقيقة.',e_too_many:'عندك أدوار مفتوحة بالمحل. بتقدر تلغي أو تغيّر دور موجود، أو تتواصل مع المحل.',e_bad_input:'في اشي غلط بالنموذج، جرّب مرة ثانية',e_booking_paused:'الحجز أونلاين متوقف هلأ. بتقدر تتواصل مع المحل.',e_shop_closed:'المتجر مسكّر هلأ',e_bad_pin:'الكود غلط',e_slug_taken:'هاد العنوان محجوز، جرّب غيره',e_bad_pin_format:'كود الدخول: 4–8 أرقام',ty_owner:'تنبيه لصاحب المحل',ty_daily:'ملخص يومي',e_taken:'هذه الساعة حُجزت للتو، اختر ساعة أخرى',e_blocked:'لا يمكن الحجز أونلاين من هذا الرقم. الرجاء التواصل مع المصلحة.',e_bad_phone:'رقم الهاتف غير صحيح',e_bad_name:'الرجاء إدخال الاسم',
+plan:'باقة',gOff:'إجازات',gNotify:'تنبيهات',brk:'استراحة',offNote:'أيام المحل أو موظف ما بشتغل فيها. الزبائن ما بقدروا يحجزوا فيها.',offFrom:'من تاريخ',offTo:'لتاريخ',offWho:'مين مش شغّال',allStaff:'كل المحل',offWhy:'السبب (اختياري)',addOff:'إضافة',noOff:'ما في إجازات مخططة',ownHours:'ساعات خاصة',ownHoursN:'مطفي = حسب ساعات المحل',ntPhone:'واتساب لاستقبال التنبيهات',ntLang:'لغة التنبيهات',ntBook:'دور جديد',ntCancel:'إلغاء أو تغيير دور',ntDaily:'ملخص مواعيد بكرا (بالمسا)',ntNote:'التنبيهات بتوصل لواتسابك أوتوماتيك، حتى على الأدوار من البوت.',subPending:'الحساب بانتظار التفعيل',subSusp:'الحساب موقوف. الزبائن ما بقدروا يحجزوا هلأ.',subExp:'الاشتراك خلص. الزبائن ما بقدروا يحجزوا.',subSoon:'الاشتراك بخلص بـ ',subOk:'اشتراك فعّال لـ',perMonth:'بالشهر',payWa:'إرسال تأكيد الدفع',subSetup:'بالأثناء بتقدر تجهّز كل اشي: خدمات، ساعات، لوجو.',botNeedsPro:'البوت موجود بباقة برو. للترقية تواصل معنا.',inactiveBiz:'الحجز أونلاين لسا مش فعّال بهاد المحل.',callBiz:'اتصال بالمحل',e_inactive:'المحل مش فعّال حاليًا للحجز',e_need_email:'اكتب إيميل – رح نبعتلك رمز تحقق قصير',e_bad_email:'الإيميل مش صحيح',e_bad_code:'الرمز غلط، جرّب كمان',e_code_expired:'الرمز انتهى – اكبس "إرسال من جديد"',e_too_many_codes:'انبعتت رموز كتير. جرّب بعد ساعة',e_too_many_tries:'محاولات كتير. اكبس "إرسال من جديد"',e_mail_failed:'ما زبط نبعت إيميل هلأ، جرّب كمان',e_locked:'محاولات كتير بكود غلط. لأسباب أمنية بتقدر تجرّب كمان {h} دقيقة.',e_too_many:'عندك أدوار مفتوحة بالمحل. بتقدر تلغي أو تغيّر دور موجود، أو تتواصل مع المحل.',e_bad_input:'في اشي غلط بالنموذج، جرّب مرة ثانية',e_booking_paused:'الحجز أونلاين متوقف هلأ. بتقدر تتواصل مع المحل.',e_shop_closed:'المتجر مسكّر هلأ',e_bad_pin:'الكود غلط',e_slug_taken:'هاد العنوان محجوز، جرّب غيره',e_bad_pin_format:'كود الدخول: 4–8 أرقام',ty_owner:'تنبيه لصاحب المحل',ty_daily:'ملخص يومي',e_taken:'هذه الساعة حُجزت للتو، اختر ساعة أخرى',e_blocked:'لا يمكن الحجز أونلاين من هذا الرقم. الرجاء التواصل مع المصلحة.',e_bad_phone:'رقم الهاتف غير صحيح',e_bad_name:'الرجاء إدخال الاسم',
 e_too_late:'لا يمكن التغيير أو الإلغاء قبل أقل من {h} ساعات من الموعد. الرجاء الاتصال بالمصلحة.',e_passed:'موعد الحجز قد مضى.',e_not_found:'غير موجود',e_bad_pin:'رمز خاطئ',e_network:'لا يوجد اتصال، حاول مرة أخرى',e_server_error:'خطأ، حاول مرة أخرى',
 e_cancelled:'هذا الموعد ملغى.',e_arrived:'هذا الموعد تم.',e_noshow:'موعد الحجز قد مضى.',e_out_of_stock:'أحد المنتجات نفد من المخزون',e_empty_cart:'السلة فارغة',e_no_reward:'لا توجد مكافأة متاحة',e_bad_product:'منتج غير متوفر',
 tier_member:'عضو النادي',tier_silver:'فضي',tier_gold:'ذهبي',tier_vip:'VIP',
@@ -1243,7 +1249,7 @@ function resetState(){
   A={pin:null,biz:null,wa:false,tab:'cal',date:null,period:'month',cache:{},confirm:null,loading:false,err:'',clients:null,client:null,filter:'all',q:'',storeSub:'orders',orders:null,set:'control',swatches:null,reviews:null};
 }
 resetState();
-const freshCb=()=>({step:0,people:1,extras:[],serviceId:null,staffId:null,date:null,time:null,name:store.get('tl-name')||'',phone:store.get('tl-phone')||'',err:'',busy:false,slots:null,done:null,resched:null});
+const freshCb=()=>({step:0,people:1,extras:[],email:store.get('tl-email')||'',need:null,vcode:'',serviceId:null,staffId:null,date:null,time:null,name:store.get('tl-name')||'',phone:store.get('tl-phone')||'',err:'',busy:false,slots:null,done:null,resched:null});
 
 /** the chosen treatment with its add-ons and number of people: total time and price */
 function cbPlan(){
@@ -1338,6 +1344,12 @@ function giftHtml(){
    <div class="scr-wrap">${scrCardHtml({id:g.id,scratched:false},'gift',g.tok)}</div>
    <a class="btn ghost full" style="margin-top:12px" href="${href('/c/'+encodeURIComponent(g.tok))}">${ic('wallet','sm')}${LL('נשמר בכרטיס שלי – להציג בביקור','محفوظ بكرتي – بتورجيه بالزيارة')}</a></div>`;
 }
+/** bookings made from this phone, kept on the phone, so the client always finds them */
+function myBookings(){
+  let L=[];try{L=JSON.parse(store.get('tl-my-'+S.biz.slug)||'[]').filter(x=>x.date>=S.today).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))}catch(_){}
+  if(!L.length)return '';
+  return `<div class="myb"><div class="myb-h">${ic('calendar-check','sm')}${LL('התורים שלי','أدواري')}</div>${L.map(x=>`<a class="myb-r" href="${href('/m/'+encodeURIComponent(x.id))}"><b>${fmtDate(x.date)} · <span dir="ltr">${x.time}</span></b><span>${esc(tx(x.s))}</span>${ic('chevron-left','sm')}</a>`).join('')}</div>`;
+}
 function joinTeaser(){
   const g=S.biz.joinGift;if(!g?.enabled)return '';
   return `<div class="jg-ban"><span class="jg-ic">${ic('gift')}</span><div style="flex:1;min-width:0"><b>${LL('הטבת הצטרפות ללקוחות חדשים','هدية انضمام للزباين الجداد')}</b><small>${esc(tx(g.teaser))||LL('קובעים תור ראשון ומקבלים כרטיס גירוד עם הנחה','بتحجز أول دور وبتاخد كرت كشط مع خصم')}</small></div></div>`;
@@ -1356,7 +1368,7 @@ function renderBook(){
   if(S.biz.bookOn===false&&MODE==='book'){const wa=S.biz.social?.whatsapp?.replace(/\D/g,'').replace(/^0/,'972');return `<div class="card center paused"><div class="okc x">${ic('calendar-x')}</div><h2>${LL('קביעת תורים אונליין מושהית כרגע','الحجز أونلاين متوقف هلأ')}</h2><p class="note">${LL('אפשר לקבוע ישירות מול העסק','بتقدر تحجز مباشرة مع المحل')}</p><div class="row" style="justify-content:center;flex-wrap:wrap">${S.biz.phone?`<a class="btn" href="tel:${esc(S.biz.phone)}">${ic('phone','sm')}${t('callBiz')}</a>`:''}${wa?`<a class="btn wa" href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener">${ic('message-circle','sm')}WhatsApp</a>`:''}</div></div>`}
   if(S.biz.live===false)return `<div class="card">${emptyBox('calendar-x',t('inactiveBiz'))}${S.biz.phone?`<a class="btn full" href="tel:${esc(S.biz.phone)}">${ic('phone','sm')}${t('callBiz')}</a>`:''}</div>`;
   const seq=cb.resched?[2,3]:single()?[0,2,3]:[0,1,2,3];
-  let h=`${cb.step===0&&!cb.resched?joinTeaser()+a2hBanner():''}<div class="steps">${seq.map(i=>`<i class="${i<=cb.step?'on':''}"></i>`).join('')}</div><div class="card">`;
+  let h=`${cb.step===0&&!cb.resched?myBookings()+joinTeaser()+a2hBanner():''}<div class="steps">${seq.map(i=>`<i class="${i<=cb.step?'on':''}"></i>`).join('')}</div><div class="card">`;
   if(cb.step>0)h+=`<button class="back" data-a="back">${ic('chevron-right','sm')}${t('back')}</button>`;
   if(cb.step===0){
     h+=`<h2>${t('chooseService')}</h2><div class="list">`+S.biz.services.map(x=>
@@ -1404,10 +1416,15 @@ function renderBook(){
       const P=cbPlan();h+=`<h2>${t('details')}</h2>${summary(P?P.name:s.name,cb.staffId,cb.date,cb.time,null,P?P.price:s.price,P)}
       <label class="f"><span>${t('name')}</span><input type="text" id="fName" value="${esc(cb.name)}" autocomplete="name"></label>
       <label class="f"><span>${t('phone')}</span><input type="tel" id="fPhone" value="${esc(cb.phone)}" placeholder="05X-XXXXXXX" dir="ltr" autocomplete="tel"></label>
+      <label class="f"><span>${LL('מייל','إيميل')}${S.biz.verify==='email'?'':` <small class="note">${LL('(לא חובה – לקבלת אישור)','(اختياري – لتأكيد الدور)')}</small>`}</span><input type="email" id="fEmail" value="${esc(cb.email||'')}" placeholder="name@gmail.com" dir="ltr" autocomplete="email" inputmode="email"></label>
+      ${cb.need?`<div class="vbox"><div class="sec-h" style="margin-bottom:10px"><span class="cc-ic">${ic('mail')}</span><div><b>${LL('שלחנו לך קוד למייל','بعتنالك رمز ع الإيميل')}</b><div class="note" dir="ltr" style="text-align:start">${esc(cb.need.to)}</div></div></div>
+        <input type="text" id="fCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" dir="ltr" class="vcode" value="${esc(cb.vcode||'')}">
+        <div class="note" style="margin-top:8px">${LL('לא הגיע? בדקו בספאם, או','ما وصل؟ افحص السبام، أو')} <button class="lnk" data-a="resendCode">${LL('שליחה מחדש','إرسال من جديد')}</button></div></div>`:''}
       <input type="text" id="fWeb" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hpf">
+      ${S.biz.verify==='email'&&!cb.need?`<p class="note">${ic('shield-check','sm')} ${LL('בתור הראשון נשלח קוד אימות קצר למייל – כדי לשמור על היומן של העסק.','بأول دور بنبعت رمز تحقق قصير ع الإيميل – لنحمي يومية المحل.')}</p>`:''}
       ${S.biz.verify==='approve'?`<p class="note">${ic('shield-check','sm')} ${LL('בתור ראשון בעסק, התור יאושר על ידי העסק ותקבל/י הודעה.','بأول دور بالمحل، المحل بأكّد الدور وبتوصلك رسالة.')}</p>`:''}
       ${cb.err?`<div class="err">${cb.err}</div>`:''}
-      <button class="btn full" style="margin-top:6px" data-a="book" ${cb.busy?'disabled':''}>${ic('calendar-check','sm')}${t('confirm')}</button>`;
+      <button class="btn full" style="margin-top:6px" data-a="book" ${cb.busy||(cb.need&&(cb.vcode||'').length<6)?'disabled':''}>${ic('calendar-check','sm')}${cb.need?LL('אימות וקביעת התור','تحقق واحجز الدور'):t('confirm')}</button>`;
     }
   }
   return h+`</div>`;
@@ -1445,8 +1462,14 @@ async function submitBooking(){
       const name=cb.name.trim(),phone=cb.phone.replace(/\D/g,'');
       if(!name)throw {code:'bad_name'};
       if(!/^05\d{8}$/.test(phone))throw {code:'bad_phone'};
-      store.set('tl-name',name);store.set('tl-phone',cb.phone);
-      cb.done=await api('POST','/book',{slug:S.biz.slug,serviceId:cb.serviceId,extras:cb.extras||[],people:cb.people||1,staffId:cb.staffId,date:cb.date,time:cb.time,name,phone,lang,hp:document.getElementById('fWeb')?.value||''});SLC.clear();
+      const email=(cb.email||'').trim().toLowerCase();
+      if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email))throw {code:'bad_email'};
+      if(S.biz.verify==='email'&&!email)throw {code:'need_email'};
+      store.set('tl-name',name);store.set('tl-phone',cb.phone);if(email)store.set('tl-email',email);
+      const r=await api('POST','/book',{slug:S.biz.slug,serviceId:cb.serviceId,extras:cb.extras||[],people:cb.people||1,staffId:cb.staffId,date:cb.date,time:cb.time,name,phone,lang,email,code:cb.vcode||'',hp:document.getElementById('fWeb')?.value||''});
+      if(r.needCode){cb.need={to:r.to};cb.vcode='';cb.busy=false;render();setTimeout(()=>document.getElementById('fCode')?.focus(),50);return}
+      cb.need=null;cb.done=r;SLC.clear();
+      try{const k='tl-my-'+S.biz.slug,L=JSON.parse(store.get(k)||'[]').filter(x=>x.date>=S.today&&x.id!==r.booking.id);L.push({id:r.booking.id,date:r.booking.date,time:r.booking.time,s:r.booking.serviceName});store.set(k,JSON.stringify(L.slice(-6)))}catch(_){}
     }
     window.scrollTo(0,0);
   }catch(e){
@@ -2698,6 +2721,10 @@ function admSettings(){
     h+=`<div class="ntm"><div class="sec-h" style="margin-bottom:10px"><span class="cc-ic">${ic('mail')}</span><div><b style="font-size:15px">${LL('התראות במייל','تنبيهات بالإيميل')}</b><div class="note">${LL('כל תור חדש, שינוי, ביטול, הזמנה מהחנות וסיכום ערב – ישר למייל שלך.','كل دور جديد، تغيير، إلغاء، طلب من المتجر وملخص مسائي – ع إيميلك.')}</div></div></div>
      <label class="f"><span>${LL('המייל שלך','إيميلك')}</span><input type="email" id="ntEmail" dir="ltr" placeholder="name@gmail.com" value="${esc(n.email||'')}" autocomplete="email"></label>
      <label class="row between f"><span style="margin:0;font-size:14px;color:var(--ink)">${ic('shopping-bag','sm')} ${LL('הזמנות מהחנות','طلبات المتجر')}</span><input type="checkbox" class="sw" data-nt="onOrder" ${n.onOrder!==false?'checked':''}></label>
+     <div class="sv-opt" style="margin-bottom:10px"><label><span>${ic('clock','sm')}${LL('שעת שליחת הסידור','ساعة إرسال الجدول')}</span><select data-ntv="dailyHour">${[...Array(19)].map((_,i)=>i+5).map(hh=>`<option value="${hh}" ${(n.dailyHour??20)===hh?'selected':''}>${String(hh).padStart(2,'0')}:00</option>`).join('')}</select></label>
+      <label><span>${ic('calendar-days','sm')}${LL('סידור שבועי ביום','الجدول الأسبوعي يوم')}</span><select data-ntv="weekDay">${t('days').map((dn,i)=>`<option value="${i}" ${(n.weekDay??0)===i?'selected':''}>${dn}</option>`).join('')}</select></label>
+      <label class="sv-ad"><span>${ic('list','sm')}${LL('סידור השבוע הקרוב במייל','جدول الأسبوع الجاي بالإيميل')}</span><input type="checkbox" class="sw" data-nt="weekly" ${n.weekly?'checked':''}></label></div>
+     <p class="note" style="margin-top:0">${LL('"סיכום התורים של מחר" נשלח כל יום בשעה שבחרת. הסידור השבועי – ביום ובשעה שבחרת, ל-7 הימים הבאים.','"ملخص أدوار بكرا" بنبعت كل يوم بالساعة اللي اخترتها. الجدول الأسبوعي – باليوم والساعة اللي اخترتهم، لـ7 أيام الجاية.')}</p>
      <button class="btn ghost full" data-a="testMail" ${n.email?'':'disabled'}>${ic('send','sm')}${LL('שליחת מייל בדיקה','إرسال إيميل تجربة')}</button><div class="note" id="tmRes" style="margin-top:8px"></div></div>
      <h3 style="margin-top:18px">${ic('message-circle','sm')} ${LL('וואטסאפ','واتساب')}</h3>
      <p class="note" style="margin-top:0">${t('ntNote')}</p><label class="f"><span>${t('ntPhone')}</span><input type="tel" id="ntPhone" dir="ltr" placeholder="05X-XXXXXXX" value="${esc(n.phone?n.phone.replace(/^972/,'0'):'')}"></label>
@@ -2788,6 +2815,7 @@ function controlHtml(B){
     ['club','crown',LL('מועדון לקוחות','نادي الزباين'),!!B.club.enabled,LL(`הטבה כל ${B.club.rewardEvery} ביקורים`,`مكافأة كل ${B.club.rewardEvery} زيارات`),LL('כבוי','مطفي')],
     ...(sc?[['scratch','gift',LL('כרטיסי גירוד','كروت الكشط'),!!sc.enabled,LL(`כרטיס כל ${sc.every} ביקורים`,`كرت كل ${sc.every} زيارات`),LL('כבוי','مطفي')]]:[]),
     ['join','gift',LL('הטבת הצטרפות','هدية الانضمام'),!!B.joinGift?.enabled,LL(`לקוח חדש מקבל: ${tx(B.joinGift?.label||{})}`,`الزبون الجديد بياخد: ${tx(B.joinGift?.label||{})}`),LL('כבוי – הפעלה ועריכה בהטבת הצטרפות','مطفي – تفعيل وتعديل من هدية الانضمام')],
+    ['verifyEmail','mail',LL('אימות לקוחות במייל','تحقق الزباين بالإيميل'),B.verify==='email',LL('בתור הראשון הלקוח מקבל קוד למייל – בלי לקוחות פיקטיביים','بأول دور الزبون بوصله رمز ع الإيميل – بدون زباين وهميين'),LL('כבוי','مطفي')],
     ['verify','shield-check',LL('אישור לקוחות חדשים','تأكيد الزباين الجداد'),B.verify==='approve',LL('תור ראשון של לקוח חדש מחכה לאישור שלך','أول دور لزبون جديد بستنى تأكيدك'),LL('כבוי – כל תור נקבע מיד','مطفي – كل دور بنحجز فورًا')],
     ['notify','bell',LL('התראות אליי','تنبيهات إلي'),!!(B.notify?.phone||B.notify?.email),[B.notify?.email?LL('מייל','إيميل'):'',B.notify?.phone?LL('וואטסאפ','واتساب'):''].filter(Boolean).join(' + ')+LL(' · תור חדש, ביטול וסיכום יומי',' · دور جديد، إلغاء وملخص'),LL('לא הוגדר – הוספת מייל או וואטסאפ','مش مفعّل – زيد إيميل أو واتساب'),'link']];
   return `<div class="cc-hero"><div class="cc-st ${B.bookOn!==false?'on':''}"><i></i>${B.bookOn!==false?LL('העסק פתוח ומקבל תורים','المحل فاتح وبستقبل أدوار'):LL('קביעת התורים מושהית','الحجز متوقف')}</div>
@@ -2916,6 +2944,7 @@ document.addEventListener('click',async e=>{
     if(cb.resched&&cb.step===2){cb=null;render();return}
     cb.err='';if(cb.step===3){cb.step=2;loadSlots();return}
     cb.step=cb.step===2&&!single()?1:0;render();return}
+  if(d.a==='resendCode'){cb.vcode='';cb.need=null;submitBooking();return}
   if(d.a==='book'){submitBooking();return}
   // manage
   if(d.a==='resched'){const b=mg.data.booking;cb={...freshCb(),resched:b.id,serviceId:b.serviceId,staffId:b.staffId,date:b.date,step:2};loadSlots();return}
@@ -3116,6 +3145,8 @@ document.addEventListener('pointerleave',e=>{},true);
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pinIn'){const v=e.target.value.trim();if(v)login(v)}});
 document.addEventListener('input',e=>{
   const el=e.target,d=el.dataset;
+  if(el.id==='fEmail'){cb.email=el.value;return}
+  if(el.id==='fCode'){el.value=el.value.replace(/\D/g,'').slice(0,6);cb.vcode=el.value;if(cb.vcode.length===6)submitBooking();return}
   if(d.jg&&A.biz){const g=A.biz.joinGift=A.biz.joinGift||JG0(),[k,l]=d.jg.split('.');if(l)g[k]={...g[k],[l]:el.value};else g[k]=Math.max(7,Math.min(365,+el.value||30));const pv=document.querySelector('.jg-prev');if(pv)pv.innerHTML=storyPreview(A.biz);saveConfig();return}
   if(d.j){let v=el.value;if(d.j==='slug'){v=v.toLowerCase().replace(/[^a-z0-9-]/g,'');if(v!==el.value)el.value=v;J.f.slug=v;checkSlug(v);return}J.f[d.j]=v;return}
   if(el.id==='fName'){cb.name=el.value;return}
@@ -3150,12 +3181,13 @@ document.addEventListener('change',async e=>{
   if(d.shr!=null){const st=A.biz.staff.find(x=>x.id===d.sid);const h=st.hours[+d.shr];if(d.f==='open')h.open=el.checked;else h[d.f]=el.value;render();saveConfig();return}
   if(d.ownh){const st=A.biz.staff.find(x=>x.id===d.ownh);st.hours=el.checked?A.biz.hours.map(h=>({...h})):null;render();saveConfig(true);return}
   if(d.nt){A.biz.notify={...A.biz.notify,[d.nt]:el.checked};saveConfig(true);return}
+  if(d.ntv){A.biz.notify={...A.biz.notify,[d.ntv]:+el.value};saveConfig(true);return}
   if(el.id==='ntEmail'){const v=el.value.trim().toLowerCase();if(v&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)){toast(LL('כתובת המייל לא תקינה','الإيميل مش صحيح'));return}A.biz.notify={...A.biz.notify,email:v};render();saveConfig(true);return}
   if(el.id==='ntPhone'){const v=el.value.replace(/\D/g,'');if(v&&!/^0?5\d{8}$|^9725\d{8}$/.test(v)){toast(errMsg('bad_phone'));return}A.biz.notify={...A.biz.notify,phone:v};saveConfig(true);return}
   if(d.pk&&(el.type==='checkbox'||el.tagName==='SELECT')){const k=A.biz.packages.find(x=>x.id===d.pk);if(!k)return;if(el.type==='checkbox')k.active=el.checked;else k.serviceId=el.value;render();saveConfig(true);return}
   if(d.pp&&d.f==='active'){const p=A.biz.products.find(s=>s.id===d.pp);p.active=el.checked;saveConfig(true);return}
   if(el.id==='cutSel'){A.biz.cutoff=+el.value;saveConfig(true);return}
-  if(d.ctl){const B=A.biz,v=el.checked;if(d.ctl==='club')B.club.enabled=v;else if(d.ctl==='scratch'){if(B.club.scratch)B.club.scratch.enabled=v}else if(d.ctl==='verify')B.verify=v?'approve':'off';else if(d.ctl==='join')B.joinGift={...(B.joinGift||JG0()),enabled:v};else B[d.ctl]=v;render();saveConfig(true);return}
+  if(d.ctl){const B=A.biz,v=el.checked;if(d.ctl==='club')B.club.enabled=v;else if(d.ctl==='scratch'){if(B.club.scratch)B.club.scratch.enabled=v}else if(d.ctl==='verify')B.verify=v?'approve':'off';else if(d.ctl==='verifyEmail')B.verify=v?'email':'off';else if(d.ctl==='join')B.joinGift={...(B.joinGift||JG0()),enabled:v};else B[d.ctl]=v;render();saveConfig(true);return}
   if(el.id==='clubOn'){A.biz.club.enabled=el.checked;render();saveConfig(true);return}
   if(el.id==='clubEvery'){render();return}
   if(el.id==='logoFile'&&el.files[0]){uploadLogo(el.files[0]);return}

@@ -20,7 +20,8 @@ export interface Service { id: string; name: L; dur: number; price: number; icon
 export interface Staff { id: string; name: L; hours?: Hours[] | null }
 export interface Hours { open: boolean; from: string; to: string; bFrom?: string; bTo?: string }
 export interface Closure { id: string; from: string; to: string; staff: string; note: string }
-export interface Notify { phone: string; lang: "he" | "ar"; onBook: boolean; onCancel: boolean; daily: boolean; email?: string; onOrder?: boolean }
+/** dailyHour: when the "tomorrow" schedule is sent (Israel time); weekly + weekDay: the week-ahead schedule on that weekday at the same hour */
+export interface Notify { phone: string; lang: "he" | "ar"; onBook: boolean; onCancel: boolean; daily: boolean; email?: string; onOrder?: boolean; dailyHour?: number; weekly?: boolean; weekDay?: number }
 export interface PColor { id: string; hex: string; name: L; img?: number }
 export interface Product { id: string; name: L; desc: L; price: number; stock: number; icon: string; active: boolean; img?: number; spin?: number; spinN?: number; sizes?: string[]; colors?: PColor[] }
 export interface SPrize { id: string; label: L; weight: number; none?: boolean }
@@ -43,7 +44,7 @@ export interface Biz {
   /** owner switches: false = online booking paused / shop closed (undefined = on) */
   bookOn?: boolean; shopOn?: boolean;
   /** "approve" = a first booking from a number that never visited waits for the owner's OK; maxOpen = upcoming bookings allowed per phone */
-  verify?: "off" | "approve"; maxOpen?: number;
+  verify?: "off" | "approve" | "email"; maxOpen?: number;
   /** sign-up gift: a new client's first booking comes with a scratch card holding the prize the owner set */
   joinGift?: JoinGift;
 }
@@ -57,7 +58,7 @@ export interface Client {
   bookings: number; visits: number; noshows: number; cancels: number; spend: number; productSpend: number;
   last: string; visitDates: string[]; services: Record<string, number>;
   notes: string; tags: string[]; birthday: string; rewardsUsed: number;
-  packs?: Pack[]; card?: string; gw?: boolean; scratch?: SCard[];
+  packs?: Pack[]; card?: string; gw?: boolean; scratch?: SCard[]; email?: string; emailOk?: boolean;
 }
 export interface OrderItem { id: string; name: L; price: number; qty: number; icon: string; opt?: string }
 export interface Order { id: string; code: string; slug: string; items: OrderItem[]; total: number; name: string; phone: string; note: string; status: "new" | "ready" | "picked" | "cancelled"; created: number; lang: "he" | "ar" }
@@ -736,6 +737,48 @@ export async function testOwnerMail(env: Env, biz: Biz, to: string) {
   const html = frame({ accent: biz.theme.accent, logo: logoUrl(env, biz), bizName: bn, lang, badge: lang === "ar" ? "تجربة" : "בדיקה", title: lang === "ar" ? "الإيميلات شغّالة!" : "המיילים עובדים!", body: `<p style="color:#4a443f">${lang === "ar" ? "من هلأ رح توصلك هون كل الأدوار الجديدة والتغييرات." : "מעכשיו יגיעו לכאן כל התורים החדשים והשינויים."}</p>`, buttons: [[lang === "ar" ? "فتح اليومية" : "פתיחת היומן", `${site(env)}/admin/${biz.slug}`, true]], foot: "TorLink" });
   return sendMail(env, to, lang === "ar" ? `تجربة تنبيهات · ${bn}` : `בדיקת התראות · ${bn}`, html, bn);
 }
+/** 6-digit code by email the first time a number books; 15 minutes, 5 tries, 3 codes an hour */
+async function checkOrSendCode(kv: KV, env: Env, biz: Biz, phone: string, email: string, code: string, lang: "he" | "ar"): Promise<"ok" | "sent" | "wait"> {
+  const k = `vc/${biz.slug}/${phone}`, now = Date.now();
+  const r: any = (await kv.get(k, { type: "json" })) || { sends: [] };
+  if (code) {
+    if (!r.code || r.email !== email || r.exp < now) throw new HttpError(400, "code_expired");
+    if ((r.tries || 0) >= 5) throw new HttpError(429, "too_many_tries");
+    if (code.replace(/\D/g, "") !== r.code) { r.tries = (r.tries || 0) + 1; await kv.setJSON(k, r); throw new HttpError(400, "bad_code") }
+    await kv.setJSON(k, { sends: r.sends }); return "ok";
+  }
+  r.sends = (r.sends || []).filter((t: number) => now - t < 3600e3);
+  if (r.code && r.email === email && r.exp > now && now - (r.sends.at(-1) || 0) < 60e3) return "wait"; // just sent one
+  if (r.sends.length >= 3) throw new HttpError(429, "too_many_codes");
+  const cd = String(Math.floor(100000 + Math.random() * 900000));
+  Object.assign(r, { code: cd, email, exp: now + 15 * 60e3, tries: 0 }); r.sends.push(now);
+  await kv.setJSON(k, r);
+  const bn = biz.name[lang] || biz.name.he, M = lang === "ar"
+    ? { b: "رمز التحقق", t: `رمزك: <span dir="ltr" style="letter-spacing:6px">${cd}</span>`, p: "اكتبه بصفحة الحجز لتأكيد الدور. الرمز صالح 15 دقيقة.", s: `رمز التحقق ${cd} · ${bn}` }
+    : { b: "קוד אימות", t: `הקוד שלך: <span dir="ltr" style="letter-spacing:6px">${cd}</span>`, p: "הקלידו אותו בעמוד ההזמנה כדי לאשר את התור. הקוד בתוקף 15 דקות.", s: `קוד האימות שלך ${cd} · ${bn}` };
+  const res = await sendMail(env, email, M.s, frame({ accent: biz.theme.accent, logo: logoUrl(env, biz), bizName: bn, lang, badge: M.b, title: M.t, body: `<p style="color:#4a443f">${M.p}</p>`, foot: "TorLink" }), bn);
+  if (!res.ok) throw new HttpError(503, "mail_failed");
+  return "sent";
+}
+/** the client's own confirmation by email, with the link to change or cancel */
+async function clientBookingMail(env: Env, biz: Biz, b: Booking, to: string, siteUrl: string) {
+  const lang = b.lang === "ar" ? "ar" : "he", bn = biz.name[lang] || biz.name.he, svc = b.serviceName[lang] || b.serviceName.he;
+  const M = lang === "ar" ? { ok: b.pending ? "طلبك وصل – بستنى تأكيد المحل" : "دورك تأكّد", hi: `أهلا ${hx(b.name)}`, svc: "خدمة", when: "إمتى", addr: "العنوان", price: "سعر", man: "تغيير أو إلغاء", foot: `${bn} · حجز عبر TorLink` }
+    : { ok: b.pending ? "הבקשה התקבלה – ממתינה לאישור העסק" : "התור שלך נקבע", hi: `היי ${hx(b.name)}`, svc: "טיפול", when: "מתי", addr: "כתובת", price: "מחיר", man: "שינוי או ביטול", foot: `${bn} · נקבע דרך TorLink` };
+  const html = frame({ accent: biz.theme.accent, logo: logoUrl(env, biz), bizName: bn, lang, badge: M.ok, title: M.hi,
+    rows: [[M.svc, hx(svc)], [M.when, `${hx(dateText(b.date, lang))} · <span dir="ltr">${b.time}</span>`], [M.addr, hx(biz.address || "")], [M.price, `₪${b.price}`]],
+    buttons: [[M.man, `${siteUrl}/m/${b.id}`, true]], foot: M.foot });
+  return sendMail(env, to, `${M.ok} · ${bn} · ${dateText(b.date, lang)} ${b.time}`, html, bn);
+}
+async function ownerWeekMail(env: Env, biz: Biz, from: string, days: { date: string; list: Booking[] }[]) {
+  const lang = biz.notify.lang === "ar" ? "ar" : "he", bn = biz.name[lang] || biz.name.he;
+  const total = days.reduce((a, d) => a + d.list.length, 0), sum = days.reduce((a, d) => a + d.list.reduce((x, b) => x + b.price, 0), 0);
+  const body = days.map(d => `<div style="margin:16px 0 4px;font-weight:bold;color:#1d1a17;border-bottom:2px solid #f0ebe6;padding-bottom:4px">${hx(dateText(d.date, lang))} <span style="color:#8a8079;font-weight:normal">· ${d.list.length}</span></div>` +
+    (d.list.length ? d.list.map(b => `<div style="padding:6px 0;font-size:14px"><b dir="ltr">${b.time}</b> &nbsp; ${hx(b.name)} <span style="color:#8a8079">· ${hx(b.serviceName[lang] || b.serviceName.he)}${b.people && b.people > 1 ? ` ×${b.people}` : ""}</span></div>`).join("") : `<div style="color:#b0a79f;font-size:13px">${lang === "ar" ? "ما في أدوار" : "אין תורים"}</div>`)).join("");
+  const t = lang === "ar" ? `جدول الأسبوع: ${total} أدوار${sum ? ` · ₪${sum}` : ""}` : `סידור השבוע: ${total} תורים${sum ? ` · ₪${sum}` : ""}`;
+  const html = frame({ accent: biz.theme.accent, logo: logoUrl(env, biz), bizName: bn, lang, badge: lang === "ar" ? "الأسبوع الجاي" : "השבוע הקרוב", title: t, body, buttons: [[lang === "ar" ? "فتح اليومية" : "פתיחת היומן", `${site(env)}/admin/${biz.slug}`, true]], foot: lang === "ar" ? "بتقدر تغيّر الساعة واليوم من الإعدادات ← تنبيهات" : "אפשר לשנות את השעה והיום בהגדרות ← התראות" });
+  return sendMail(env, biz.notify.email!, `${t} · ${bn}`, html, bn);
+}
 /** tells the platform owner (PLATFORM_PHONE) that a new business signed up */
 export async function notifyPlatform(env: Env, biz: Biz, planName: string, price: number, fetchImpl?: typeof fetch) {
   const to = env("PLATFORM_PHONE"); if (!to) return;
@@ -772,6 +815,16 @@ export async function createBooking(kv: KV, env: Env, biz: Biz, input: any, site
   if (biz.blocked.includes(phone)) throw new HttpError(403, "blocked");
   // a hidden field that people never see; form-filling bots do
   if (input.hp) throw new HttpError(400, "bad_input");
+  const email = String(input.email || "").trim().toLowerCase().slice(0, 80);
+  if (email && !EMAIL_RE.test(email)) throw new HttpError(400, "bad_email");
+  if (biz.verify === "email" && input.via !== "bot") {
+    const known = (await getClients(kv, biz.slug))[phone];
+    if (!(known?.visits || known?.emailOk)) {
+      if (!email) throw new HttpError(400, "need_email");
+      const v = await checkOrSendCode(kv, env, biz, phone, email, String(input.code || ""), input.lang === "ar" ? "ar" : "he");
+      if (v !== "ok") return { needCode: true, sent: v === "sent", to: email.replace(/^(.).*?(@.*)$/, "$1•••$2") } as any;
+    }
+  }
   const today = ilNow().date;
   if (input.date < today || input.date > addDays(today, 60)) throw new HttpError(400, "bad_time");
   {
@@ -790,7 +843,7 @@ export async function createBooking(kv: KV, env: Env, biz: Biz, input: any, site
     status: "confirmed", lang: input.lang === "ar" ? "ar" : "he", created: Date.now(), history: [{ type: "confirm", at: Date.now() }],
   };
   let gift: SCard | null = null;
-  const c = await touchClient(kv, biz.slug, phone, c => { c.bookings++; if (!c.name) c.name = name; gift = giveJoinGift(biz, c) }, name, b.lang);
+  const c = await touchClient(kv, biz.slug, phone, c => { c.bookings++; if (!c.name) c.name = name; gift = giveJoinGift(biz, c); if (email) { if (input.code || !c.email) c.email = email; if (input.code) c.emailOk = true } }, name, b.lang);
   if (gift && c.card) await kv.setJSON(`card/${c.card}`, { slug: biz.slug, phone: c.phone });
   if (biz.verify === "approve" && !c.visits) b.pending = true;
   day.push(b);
@@ -800,6 +853,8 @@ export async function createBooking(kv: KV, env: Env, biz: Biz, input: any, site
   // the WhatsApp bot answers inside the open chat itself, so no template is needed; a pending booking is confirmed to the client only once the owner approves it
   const message = input.via === "bot" || b.pending ? null : await notify(kv, env, b, biz, "confirm", siteUrl, fetchImpl);
   await notifyOwner(kv, env, biz, "new", b, fetchImpl);
+  const to = email || c.email;
+  if (to && mailReady(env)) await clientBookingMail(env, biz, b, to, siteUrl).catch(e => console.error("client mail", e));
   return { booking: publicBooking(b), message, club: clubCard(biz, c), ...(gift ? { gift: { tok: c.card, id: (gift as SCard).id } } : {}) };
 }
 
@@ -933,7 +988,7 @@ export function sanitizeConfig(biz: Biz, c: any): Biz {
   if (Array.isArray(c.closed)) out.closed = c.closed.filter((x: any) => isDate(x.from) && isDate(x.to) && x.to >= x.from).slice(0, 100)
     .map((x: any) => ({ id: /^[A-Za-z0-9]{3,12}$/.test(x.id) ? x.id : rid(6), from: x.from, to: x.to, staff: x.staff === "all" || out.staff.some(s => s.id === x.staff) ? x.staff : "all", note: String(x.note || "").slice(0, 60) }))
     .filter((x: Closure) => x.to >= addDays(ilNow().date, -30));
-  if (c.notify) { const em = String(c.notify.email || "").trim().toLowerCase().slice(0, 80); out.notify = { phone: String(c.notify.phone || "").replace(/\D/g, "").slice(0, 13), lang: c.notify.lang === "ar" ? "ar" : "he", onBook: c.notify.onBook !== false, onCancel: c.notify.onCancel !== false, daily: c.notify.daily !== false, email: EMAIL_RE.test(em) ? em : "", onOrder: c.notify.onOrder !== false } }
+  if (c.notify) { const em = String(c.notify.email || "").trim().toLowerCase().slice(0, 80); out.notify = { phone: String(c.notify.phone || "").replace(/\D/g, "").slice(0, 13), lang: c.notify.lang === "ar" ? "ar" : "he", onBook: c.notify.onBook !== false, onCancel: c.notify.onCancel !== false, daily: c.notify.daily !== false, email: EMAIL_RE.test(em) ? em : "", onOrder: c.notify.onOrder !== false, dailyHour: Math.min(23, Math.max(5, Math.floor(+c.notify.dailyHour) || 20)), weekly: !!c.notify.weekly, weekDay: Math.min(6, Math.max(0, Math.floor(+c.notify.weekDay) || 0)) } }
   if (Array.isArray(c.packages)) out.packages = c.packages.slice(0, 20).map((k: any) => ({
     id: okId(k.id), name: L(k.name), serviceId: k.serviceId === "any" || out.services.some(x => x.id === k.serviceId) ? k.serviceId : "any",
     count: Math.min(100, Math.max(1, Math.floor(+k.count || 10))), price: Math.max(0, Math.round(+k.price || 0)),
@@ -945,7 +1000,7 @@ export function sanitizeConfig(biz: Biz, c: any): Biz {
   if (typeof c.pin === "string" && /^\d{4,8}$/.test(c.pin)) out.pin = c.pin;
   if (typeof c.bookOn === "boolean") out.bookOn = c.bookOn;
   if (typeof c.shopOn === "boolean") out.shopOn = c.shopOn;
-  if (c.verify === "approve" || c.verify === "off") out.verify = c.verify;
+  if (c.verify === "approve" || c.verify === "off" || c.verify === "email") out.verify = c.verify;
   if (c.joinGift && typeof c.joinGift === "object") { const g = c.joinGift, L40 = (o: any): L => ({ he: String(o?.he || "").slice(0, 50), ar: String(o?.ar || "").slice(0, 50) }); out.joinGift = { enabled: !!g.enabled, label: L40(g.label), teaser: L40(g.teaser), days: Math.max(7, Math.min(365, Math.floor(+g.days || 30))) } }
   if (c.maxOpen != null) out.maxOpen = Math.min(5, Math.max(1, Math.round(+c.maxOpen) || 2));
   return out;
@@ -1086,7 +1141,7 @@ export async function adminMessages(kv: KV, slug: string) {
 export async function runReminders(kv: KV, env: Env, siteUrl: string, nowTs = Date.now(), fetchImpl?: typeof fetch) {
   const now = ilNow(nowTs);
   const remindHour = +(env("REMINDER_HOUR") || 18), dailyHour = +(env("OWNER_DAILY_HOUR") || 20);
-  if (now.hour < Math.min(remindHour, dailyHour)) return { skipped: "before_hour", sent: 0, daily: 0 };
+
   const tomorrow = addDays(now.date, 1);
   const { blobs } = await kv.list({ prefix: "biz/" });
   let sent = 0, daily = 0;
@@ -1096,6 +1151,14 @@ export async function runReminders(kv: KV, env: Env, siteUrl: string, nowTs = Da
     const biz = normalizeBiz(raw);
     if (!isLive(biz, now.date)) continue;
     const day = await getDay(kv, biz.slug, tomorrow);
+    // week-ahead schedule by email, on the owner's day and hour
+    const nn = biz.notify, hr = nn?.dailyHour ?? dailyHour;
+    if (nn?.email && nn.weekly && weekday(now.date) === (nn.weekDay ?? 0) && now.hour >= hr && !(await kv.get(`ow/${biz.slug}/${now.date}`, { type: "json" }))) {
+      await kv.setJSON(`ow/${biz.slug}/${now.date}`, { at: nowTs });
+      const days = [];
+      for (let i = 1; i <= 7; i++) { const d = addDays(now.date, i); days.push({ date: d, list: (await getDay(kv, biz.slug, d)).filter(b => b.status === "confirmed").sort((a, b) => a.time.localeCompare(b.time)) }) }
+      await ownerWeekMail(env, biz, addDays(now.date, 1), days).catch(e => console.error("week mail", e));
+    }
     if (now.hour >= remindHour) {
       let changed = false;
       for (const b of day) {
@@ -1109,7 +1172,7 @@ export async function runReminders(kv: KV, env: Env, siteUrl: string, nowTs = Da
     }
     // evening summary for the owner: tomorrow's list, once per day
     const n = biz.notify;
-    if (now.hour >= dailyHour && n.daily && (n.phone || n.email) && !(await kv.get(`od/${biz.slug}/${tomorrow}`, { type: "json" }))) {
+    if (now.hour >= (n.dailyHour ?? dailyHour) && n.daily && (n.phone || n.email) && !(await kv.get(`od/${biz.slug}/${tomorrow}`, { type: "json" }))) {
       await kv.setJSON(`od/${biz.slug}/${tomorrow}`, { at: nowTs });
       const lang = n.lang === "ar" ? "ar" : "he";
       const list = day.filter(b => b.status === "confirmed").sort((a, b) => a.time.localeCompare(b.time));
