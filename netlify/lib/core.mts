@@ -15,7 +15,8 @@ export interface KV {
 export type Env = (k: string) => string | undefined;
 type L = { he: string; ar: string };
 
-export interface Service { id: string; name: L; dur: number; price: number; icon?: string; img?: number }
+/** group: up to how many people in one booking (1 = only one); buf: minutes kept free after it (cleaning, prep); addon: can be added on top of another treatment */
+export interface Service { id: string; name: L; dur: number; price: number; icon?: string; img?: number; group?: number; buf?: number; addon?: boolean }
 export interface Staff { id: string; name: L; hours?: Hours[] | null }
 export interface Hours { open: boolean; from: string; to: string; bFrom?: string; bTo?: string }
 export interface Closure { id: string; from: string; to: string; staff: string; note: string }
@@ -64,7 +65,7 @@ export interface Booking {
   id: string; slug: string; date: string; time: string; dur: number;
   serviceId: string; serviceName: L; staffId: string; name: string; phone: string; price: number;
   status: "confirmed" | "arrived" | "noshow" | "cancelled"; lang: "he" | "ar";
-  created: number; reminderSent?: boolean; pending?: boolean; history?: { type: string; at: number }[];
+  created: number; reminderSent?: boolean; pending?: boolean; people?: number; extras?: string[]; buf?: number; history?: { type: string; at: number }[];
 }
 export type MsgType = "confirm" | "reminder" | "changed" | "cancelled" | "owner" | "daily";
 export interface MsgLog { id: string; at: number; type: MsgType; bookingId: string; name: string; phone: string; status: "sent" | "demo" | "failed"; text: string; error?: string }
@@ -569,26 +570,38 @@ export const dayOpen = (biz: Biz, date: string) => biz.staff.some(s => workHours
 export function isLive(biz: Biz, today = ilNow().date) {
   return biz.status === "active" && (!biz.paidUntil || biz.paidUntil >= addDays(today, -3)); // 3 days grace
 }
-export function freeSlots(biz: Biz, dayBookings: Booking[], date: string, staffId: string, dur: number, ignoreId?: string, nowTs = Date.now()) {
+export function freeSlots(biz: Biz, dayBookings: Booking[], date: string, staffId: string, dur: number, ignoreId?: string, nowTs = Date.now(), buf = 0) {
   const h = workHours(biz, date, staffId);
   if (!h) return [];
   const now = ilNow(nowTs);
   if (date < now.date) return [];
   const start = toMin(h.from), end = toMin(h.to);
-  const busy = dayBookings.filter(b => b.staffId === staffId && b.status !== "cancelled" && b.id !== ignoreId).map(b => [toMin(b.time), toMin(b.time) + b.dur]);
+  const busy = dayBookings.filter(b => b.staffId === staffId && b.status !== "cancelled" && b.id !== ignoreId).map(b => [toMin(b.time), toMin(b.time) + b.dur + (b.buf || 0)]);
   if (h.bFrom && h.bTo && isTime(h.bFrom) && isTime(h.bTo) && toMin(h.bTo) > toMin(h.bFrom)) busy.push([toMin(h.bFrom), toMin(h.bTo)]); // break
   const out: number[] = [];
   for (let m = start; m + dur <= end; m += 15) {
     if (date === now.date && m <= now.min + 10) continue;
-    if (busy.some(([a, z]) => m < z && m + dur > a)) continue;
+    if (busy.some(([a, z]) => m < z && m + dur + buf > a)) continue;
     out.push(m);
   }
   return out;
 }
-export function slotsFor(biz: Biz, day: Booking[], date: string, dur: number, staffId: string, ignoreId?: string, nowTs = Date.now()) {
-  if (staffId && staffId !== "any") return freeSlots(biz, day, date, staffId, dur, ignoreId, nowTs).map(m => ({ time: toHM(m), staffId }));
+/** one booking can hold several people and extra treatments: total time, price and name */
+export function planFor(biz: Biz, serviceId: string, extras: any = [], people: any = 1) {
+  const svc = biz.services.find(s => s.id === serviceId);
+  if (!svc) return null;
+  const ex = (Array.isArray(extras) ? extras : String(extras || "").split(",")).map(String).filter((id, i, a) => id && id !== svc.id && a.indexOf(id) === i)
+    .map(id => biz.services.find(s => s.id === id && s.addon)).filter(Boolean).slice(0, 4) as Service[];
+  const n = Math.max(1, Math.min(svc.group || 1, Math.floor(+people) || 1));
+  const all = [svc, ...ex];
+  const one = all.reduce((a, s) => a + s.dur, 0);
+  return { svc, extras: ex, people: n, dur: one * n, price: all.reduce((a, s) => a + s.price, 0) * n, buf: Math.max(0, Math.min(60, svc.buf || 0)),
+    name: { he: all.map(s => s.name.he).join(" + "), ar: all.map(s => s.name.ar || s.name.he).join(" + ") } as L };
+}
+export function slotsFor(biz: Biz, day: Booking[], date: string, dur: number, staffId: string, ignoreId?: string, nowTs = Date.now(), buf = 0) {
+  if (staffId && staffId !== "any") return freeSlots(biz, day, date, staffId, dur, ignoreId, nowTs, buf).map(m => ({ time: toHM(m), staffId }));
   const map = new Map<number, string>();
-  for (const s of biz.staff) for (const m of freeSlots(biz, day, date, s.id, dur, ignoreId, nowTs)) if (!map.has(m)) map.set(m, s.id);
+  for (const s of biz.staff) for (const m of freeSlots(biz, day, date, s.id, dur, ignoreId, nowTs, buf)) if (!map.has(m)) map.set(m, s.id);
   return [...map.entries()].sort((a, b) => a[0] - b[0]).map(([m, staffId]) => ({ time: toHM(m), staffId }));
 }
 
@@ -743,8 +756,9 @@ export const cleanPhone = (p: any) => String(p || "").replace(/\D/g, "").replace
 export async function createBooking(kv: KV, env: Env, biz: Biz, input: any, siteUrl: string, fetchImpl?: typeof fetch) {
   if (!isLive(biz)) throw new HttpError(403, "inactive");
   if (biz.bookOn === false) throw new HttpError(403, "booking_paused");
-  const svc = biz.services.find(s => s.id === input.serviceId);
-  if (!svc) throw new HttpError(400, "bad_service");
+  const plan = planFor(biz, input.serviceId, input.extras, input.people);
+  if (!plan) throw new HttpError(400, "bad_service");
+  const svc = plan.svc;
   if (!isDate(input.date) || !isTime(input.time)) throw new HttpError(400, "bad_time");
   const name = String(input.name || "").trim().slice(0, 60);
   const phone = cleanPhone(input.phone);
@@ -761,12 +775,13 @@ export async function createBooking(kv: KV, env: Env, biz: Biz, input: any, site
     if (open >= (biz.maxOpen || 2)) throw new HttpError(429, "too_many");
   }
   const day = await getDay(kv, biz.slug, input.date);
-  const free = slotsFor(biz, day, input.date, svc.dur, input.staffId || "any");
+  const free = slotsFor(biz, day, input.date, plan.dur, input.staffId || "any", undefined, Date.now(), plan.buf);
   const slot = free.find(s => s.time === input.time && (!input.staffId || input.staffId === "any" || s.staffId === input.staffId));
   if (!slot) throw new HttpError(409, "taken");
   const b: Booking = {
-    id: newToken(), slug: biz.slug, date: input.date, time: input.time, dur: svc.dur,
-    serviceId: svc.id, serviceName: { ...svc.name }, staffId: slot.staffId, name, phone, price: svc.price,
+    id: newToken(), slug: biz.slug, date: input.date, time: input.time, dur: plan.dur,
+    serviceId: svc.id, serviceName: plan.name, staffId: slot.staffId, name, phone, price: plan.price,
+    ...(plan.people > 1 ? { people: plan.people } : {}), ...(plan.extras.length ? { extras: plan.extras.map(x => x.id) } : {}), ...(plan.buf ? { buf: plan.buf } : {}),
     status: "confirmed", lang: input.lang === "ar" ? "ar" : "he", created: Date.now(), history: [{ type: "confirm", at: Date.now() }],
   };
   let gift: SCard | null = null;
@@ -826,7 +841,7 @@ export async function reschedule(kv: KV, env: Env, token: string, input: any, si
   if (input.date < today || input.date > addDays(today, 60)) throw new HttpError(400, "bad_time");
   const target = input.date === b.date ? day : await getDay(kv, biz.slug, input.date);
   const staffId = biz.staff.some(s => s.id === input.staffId) ? input.staffId : b.staffId;
-  const ok = freeSlots(biz, target, input.date, staffId, b.dur, b.id).includes(toMin(input.time));
+  const ok = freeSlots(biz, target, input.date, staffId, b.dur, b.id, Date.now(), b.buf || 0).includes(toMin(input.time));
   if (!ok) throw new HttpError(409, "taken");
   const oldDate = b.date;
   b.date = input.date; b.time = input.time; b.staffId = staffId; b.reminderSent = false;
@@ -893,7 +908,7 @@ export function sanitizeConfig(biz: Biz, c: any): Biz {
   const out = { ...biz };
   if (c.name) out.name = L(c.name);
   const okId = (id: any) => /^[A-Za-z0-9]{3,12}$/.test(id) ? id : rid(6);
-  if (Array.isArray(c.services) && c.services.length) out.services = c.services.slice(0, 40).map((s: any) => ({ id: okId(s.id), name: L(s.name), dur: Math.min(480, Math.max(5, Math.round(+s.dur / 5) * 5 || 30)), price: Math.max(0, Math.round(+s.price || 0)), icon: safeIcon(s.icon, "scissors"), img: biz.services.find(o => o.id === s.id)?.img || 0 }));
+  if (Array.isArray(c.services) && c.services.length) out.services = c.services.slice(0, 40).map((s: any) => ({ id: okId(s.id), name: L(s.name), dur: Math.min(480, Math.max(5, Math.round(+s.dur / 5) * 5 || 30)), price: Math.max(0, Math.round(+s.price || 0)), icon: safeIcon(s.icon, "scissors"), img: biz.services.find(o => o.id === s.id)?.img || 0, ...(+s.group > 1 ? { group: Math.min(8, Math.floor(+s.group)) } : {}), ...(+s.buf > 0 ? { buf: Math.min(60, Math.round(+s.buf / 5) * 5) } : {}), ...(s.addon ? { addon: true } : {}) }));
   if (Array.isArray(c.products)) out.products = c.products.slice(0, 60).map((p: any) => ({ id: okId(p.id), name: L(p.name), desc: L(p.desc), price: Math.max(0, Math.round(+p.price || 0)), stock: Math.max(0, Math.floor(+p.stock || 0)), icon: safeIcon(p.icon), active: p.active !== false, img: biz.products.find(o => o.id === p.id)?.img || 0, spin: biz.products.find(o => o.id === p.id)?.spin || 0, spinN: biz.products.find(o => o.id === p.id)?.spinN || 0,
     sizes: Array.isArray(p.sizes) ? [...new Set(p.sizes.map((x: any) => String(x || "").trim().slice(0, 8)).filter(Boolean))].slice(0, 10) as string[] : [],
     colors: Array.isArray(p.colors) ? p.colors.slice(0, 8).map((c: any) => { const id = /^[A-Za-z0-9]{3,8}$/.test(c?.id) ? c.id : rid(5); return { id, hex: /^#[0-9a-fA-F]{6}$/.test(c?.hex) ? c.hex.toLowerCase() : "#c9a45c", name: { he: String(c?.name?.he || "").slice(0, 30), ar: String(c?.name?.ar || "").slice(0, 30) }, img: biz.products.find(o => o.id === p.id)?.colors?.find(o => o.id === id)?.img || 0 } }) : [] }));

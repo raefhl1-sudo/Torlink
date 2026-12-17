@@ -11,7 +11,7 @@ import {
 import { gwConfigured, saveUrl, syncPass } from "../lib/gwallet.mts";
 import { handleIncoming } from "../lib/bot.mts";
 import { getPlatform, hasBot, planOf, signup, slugFree, superList, superAction, sanitizePlatform } from "../lib/platform.mts";
-import { isLive } from "../lib/core.mts";
+import { isLive, planFor } from "../lib/core.mts";
 import { bizBackup } from "../lib/backup.mts";
 import { sameCode, lockedFor, failed, succeeded } from "../lib/security.mts";
 
@@ -78,17 +78,18 @@ export default async (req: Request, context: Context) => {
       const slug = url.searchParams.get("slug") || "", date = url.searchParams.get("date") || "";
       const biz = await getBiz(kv, slug);
       if (!biz || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return json({ error: "bad_request" }, 400);
-      let dur = biz.services.find(s => s.id === url.searchParams.get("service"))?.dur;
+      const plan = planFor(biz, url.searchParams.get("service") || "", url.searchParams.get("extras") || "", url.searchParams.get("people") || 1);
+      let dur = plan?.dur, buf = plan?.buf || 0;
       const ignore = url.searchParams.get("ignore") || undefined;
       let staff = url.searchParams.get("staff") || "any";
       const day = await getDay(kv, slug, date);
       if (ignore) {
         // rescheduling: keep the booking's own duration; its slot counts as free
         const { b } = await findByToken(kv, ignore);
-        dur = b.dur; if (staff === "any") staff = b.staffId;
+        dur = b.dur; buf = b.buf || 0; if (staff === "any") staff = b.staffId;
       }
       if (!dur) return json({ error: "bad_service" }, 400);
-      return json({ slots: slotsFor(biz, day, date, dur, staff, ignore) });
+      return json({ slots: slotsFor(biz, day, date, dur, staff, ignore, Date.now(), buf) });
     }
     if (parts[0] === "book" && req.method === "POST") {
       const biz = await getBiz(kv, String(body.slug || ""));
