@@ -5,7 +5,7 @@
 <script>/* business pages get the business's own app name + icon from the first byte, before iOS/Android read them */
 (function(){var m=location.pathname.match(/^\/(b|admin)\/([a-z0-9-]{2,40})\/?$/i),s=m?m[2].toLowerCase():'',ad=!!m&&m[1].toLowerCase()==='admin';
 document.write(s?'<link rel="manifest" id="mf" href="/api/manifest/'+s+(ad?'?admin=1':'')+'"><link rel="apple-touch-icon" id="ati" href="/api/img/'+s+'/logo">'
- :'<link rel="manifest" id="mf" href="/manifest.webmanifest"><link rel="apple-touch-icon" id="ati" href="/apple-touch-icon.png">');
+ :'<link rel="manifest" id="mf" href="/'+(/^\/super\/?$/i.test(location.pathname)?'super':'manifest')+'.webmanifest"><link rel="apple-touch-icon" id="ati" href="/apple-touch-icon.png">');
 if(s)window.__bizP=fetch('/api/biz/'+s).then(function(r){return r.ok?r.json():null}).catch(function(){return null})})();</script>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" id="amt" content="TorLink"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta charset="UTF-8">
