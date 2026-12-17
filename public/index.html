@@ -2326,6 +2326,7 @@ function clientProfile(c){
     <div class="row" style="margin-top:14px;flex-wrap:wrap"><a class="btn sm wa" href="https://wa.me/972${esc(c.phone.replace(/^0/,''))}" target="_blank" rel="noopener">${ic('message-circle','sm')}WhatsApp</a>
     ${a.status==='risk'||a.status==='lost'?`<a class="btn sm" href="${esc(waLink(c.phone,winText(c)))}" target="_blank" rel="noopener">${ic('heart-handshake','sm')}${t('winbackBtn')}</a>`:''}
     <a class="btn sm dark" href="tel:${esc(c.phone)}">${ic('phone','sm')}${t('call')}</a><button class="btn sm ${bl?'ghost':'danger'}" data-blk="${esc(c.phone)}">${ic('ban','sm')}${bl?t('unblock'):t('block')}</button></div>
+    <button class="lnk" style="margin-top:12px;color:var(--bad)" data-cldel="${esc(c.phone)}">${ic('trash-2','sm')} ${LL('מחיקת הלקוח','حذف الزبون')}</button>
     ${c.email?`<div class="row between note" style="margin-top:10px;gap:8px"><span>${ic('mail','sm')} <span dir="ltr">${esc(c.email)}</span>${c.emailOk?` · ${LL('מאומת','متحقق')}`:''}</span><button class="btn sm ghost" data-clreset="${esc(c.phone)}">${ic('rotate-ccw','sm')}${LL('איפוס הרשמה','تصفير التسجيل')}</button></div>`:''}
     <div class="stgrid">
      <div class="kpi hl"><div class="l">${t('spend')}</div><b>${money(a.ltv)}</b></div><div class="kpi"><div class="l">${t('visits')}</div><b>${c.visits}</b></div>
@@ -2694,7 +2695,7 @@ function admSettings(){
   let h=`<div class="pills sets">${groups.map(([k,i,l])=>`<button class="pill ${A.set===k?'on':''}" data-set="${k}">${ic(i,'sm')}${l==='gControl'?LL('מרכז שליטה','مركز التحكم'):l==='gJoin'?LL('הטבת הצטרפות','هدية الانضمام'):l==='gSecurity'?LL('אבטחה וסיסמה','الأمان وكلمة السر'):t(l)}</button>`).join('')}</div>`;
   const B=A.biz;
   if(A.set==='control')return h+controlHtml(B);
-  if(A.set==='security')return h+securityHtml()+backupHtml();
+  if(A.set==='security')return h+securityHtml()+backupHtml()+resetHtml();
   if(A.set==='join')return h+joinHtml(B);
   h+=`<div class="card">`;
   if(A.set==='brand'){
@@ -2918,6 +2919,11 @@ async function makeStory(B){
   x.fillStyle=mix(a,'#000000',.55);x.font='800 50px Heebo,Cairo,sans-serif';x.direction='ltr';x.fillText((SITE+'/b/'+B.slug).replace(/^https?:\/\//,''),W/2,H-248);
   return new Promise(r=>c.toBlob(r,'image/png'));
 }
+function resetHtml(){
+  return `<div class="card rsc"><div class="sec-h"><span class="cc-ic" style="color:var(--bad)">${ic('rotate-ccw')}</span><div><h2 style="margin:0">${LL('איפוס לפני תחילת עבודה','تصفير قبل بداية الشغل')}</h2><div class="note">${LL('מוחק את כל התורים, הלקוחות, ההזמנות, ההודעות והביקורות – למשל אחרי בדיקות. ההגדרות, הטיפולים, המוצרים, הלוגו והתמונות נשארים. לפני המחיקה נשמר עותק מלא אצלנו.','بحذف كل الأدوار، الزباين، الطلبات، الرسائل والتقييمات – مثلاً بعد التجارب. الإعدادات، الخدمات، المنتجات، اللوجو والصور بضلوا. قبل الحذف بنحفظ نسخة كاملة عنا.')}</div></div></div>
+   <label class="f"><span>${LL('כדי לאשר, כתוב: איפוס','للتأكيد، اكتب: تصفير')}</span><input type="text" id="rsTxt" autocomplete="off"></label>
+   <div class="err" id="rsErr"></div><button class="btn full danger" data-a="resetData">${ic('trash-2','sm')}${LL('איפוס כל הנתונים','تصفير كل المعطيات')}</button></div>`;
+}
 function backupHtml(){
   return `<div class="card"><div class="sec-h"><span class="cc-ic">${ic('database')}</span><div><h2 style="margin:0">${LL('גיבוי הנתונים','نسخ احتياطي للمعطيات')}</h2><div class="note">${LL('כל הנתונים נשמרים אוטומטית בגיבוי כל לילה, 30 יום אחורה. אפשר גם להוריד עותק אליך.','كل المعطيات بتنحفظ تلقائيًا كل ليلة، 30 يوم لورا. وبتقدر تنزّل نسخة عندك.')}</div></div></div>
    <button class="btn full" style="margin-bottom:8px" data-a="bkMail">${ic('mail','sm')}${LL('שליחת גיבוי מלא למייל שלי','إرسال نسخة كاملة لإيميلي')}</button><div class="note" id="bkRes" style="margin:-2px 0 10px"></div>
@@ -3034,6 +3040,10 @@ document.addEventListener('click',async e=>{
   if(d.jgpct){const g=A.biz.joinGift=A.biz.joinGift||JG0();g.label=d.jgpct==='free'?{he:'טיפול מתנה בביקור הראשון',ar:'خدمة هدية بأول زيارة'}:{he:`${d.jgpct}% הנחה בטיפול הראשון`,ar:`خصم ${d.jgpct}% على أول خدمة`};if(!tx(g.teaser))g.teaser=d.jgpct==='free'?{he:'טיפול מתנה בתור הראשון',ar:'خدمة هدية بأول دور'}:{he:`עד ${d.jgpct}% הנחה בתור הראשון`,ar:`خصم لغاية ${d.jgpct}% بأول دور`};render();saveConfig(true);return}
   if(d.a==='bizShare'){const u=SITE+'/b/'+S.biz.slug;if(navigator.share)navigator.share({title:tx(S.biz.name),text:LL('לקביעת תור ב־','للحجز في ')+tx(S.biz.name),url:u}).catch(()=>{});else copyText(u);return}
   if(d.a==='pdfReport'){reportPdf(el);return}
+  if(d.a==='resetData'){const v=(document.getElementById('rsTxt')?.value||'').trim(),er=document.getElementById('rsErr');
+    if(v!=='איפוס'&&v!=='تصفير'){er.textContent=LL('כתוב "איפוס" בשדה כדי לאשר','اكتب "تصفير" للتأكيد');return}
+    if(!confirm(LL('בטוח? כל התורים והלקוחות יימחקו.','متأكد؟ كل الأدوار والزباين رح ينحذفوا.')))return;
+    el.disabled=true;try{await api('POST',`/admin/${A.biz.slug}/reset-data`,{confirm:A.biz.slug},A.pin);A.cache={};A.clients=[];A.orders=[];S.myb=null;toast(LL('המערכת אופסה – מוכנה לעבודה','النظام تصفّر – جاهز للشغل'));render()}catch(err){er.textContent=errMsg(err.code)}el.disabled=false;return}
   if(d.a==='bkMail2'){document.querySelector('.pdfs')?.remove();PDFREADY=null;document.querySelector('[data-a="bkMail"]')?.click();return}
   if(d.a==='bkMail'){const r=document.getElementById('bkRes');el.disabled=true;r.textContent=LL('שולח…','عم نبعت…');
     try{const x=await api('POST',`/admin/${A.biz.slug}/backup-mail`,{},A.pin);r.innerHTML=`<span style="color:var(--ok)">${ic('check','sm')} ${LL('נשלח ל','انبعت لـ')}<span dir="ltr">${esc(x.to)}</span></span>`}
@@ -3181,6 +3191,8 @@ document.addEventListener('click',async e=>{
   if(d.a==='pkCopy'){const c=clientOf(A.client);try{await navigator.clipboard.writeText(SITE+'/c/'+c.card);toast(t('copied'))}catch(e){prompt('',SITE+'/c/'+c.card)}return}
   if(d.delpk){A.biz.packages=A.biz.packages.filter(x=>x.id!==d.delpk);render();saveConfig();return}
   if(d.a==='addPk'){const sv=A.biz.services[0];A.biz.packages.push({id:rid(),name:{he:'',ar:''},serviceId:sv?sv.id:'any',count:10,price:sv?Math.round(sv.price*8.5/10)*10:0,validDays:365,active:true});render();saveConfig();return}
+  if(d.cldel){if(!confirm(LL('למחוק את הלקוח? הפרטים, ההיסטוריה וכרטיס המועדון שלו יימחקו. תורים שכבר נקבעו נשארים ביומן.','نحذف الزبون؟ تفاصيله وتاريخه وكرت النادي بنحذفوا. الأدوار المحجوزة بتضل باليومية.')))return;
+    try{await api('POST',`/admin/${A.biz.slug}/client-delete`,{phone:d.cldel},A.pin);A.clients=(A.clients||[]).filter(x=>x.phone!==d.cldel);A.client=null;render();toast(LL('הלקוח נמחק','انحذف الزبون'))}catch(err){toast(errMsg(err.code))}return}
   if(d.clreset){if(!confirm(LL('לאפס את ההרשמה? הלקוח ינותק מכל המכשירים ויוכל להירשם מחדש עם מייל חדש.','نصفّر التسجيل؟ الزبون بطلع من كل الأجهزة وبقدر يسجّل من جديد بإيميل جديد.')))return;
     try{await api('POST',`/admin/${A.biz.slug}/client-reset`,{phone:d.clreset},A.pin);const c=(A.clients||[]).find(x=>x.phone===d.clreset);if(c){delete c.email;delete c.emailOk}render();toast(LL('ההרשמה אופסה','انصفّر التسجيل'))}catch(err){toast(errMsg(err.code))}return}
   if(d.blk){A.biz.blocked=A.biz.blocked.includes(d.blk)?A.biz.blocked.filter(p=>p!==d.blk):[...A.biz.blocked,d.blk];render();saveConfig(true);return}

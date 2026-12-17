@@ -13,7 +13,7 @@ import { gwConfigured, saveUrl, syncPass } from "../lib/gwallet.mts";
 import { handleIncoming } from "../lib/bot.mts";
 import { getPlatform, hasBot, planOf, signup, slugFree, superList, superAction, sanitizePlatform } from "../lib/platform.mts";
 import { isLive, planFor } from "../lib/core.mts";
-import { bizBackup } from "../lib/backup.mts";
+import { resetActivity, deleteClient, bizBackup } from "../lib/backup.mts";
 import { sameCode, lockedFor, failed, succeeded } from "../lib/security.mts";
 
 const env: Env = k => Netlify.env.get(k);
@@ -180,6 +180,11 @@ export default async (req: Request, context: Context) => {
         const from = url.searchParams.get("from") || addDays(today, -3);
         const to = url.searchParams.get("to") || addDays(today, 14);
         return json({ bookings: await adminBookings(kv, biz.slug, from, to) });
+      }
+      if (action === "client-delete" && req.method === "POST") return json(await deleteClient(kv, biz, String(body.phone || "")));
+      if (action === "reset-data" && req.method === "POST") {
+        if (String(body.confirm || "") !== biz.slug) throw new HttpError(400, "bad_input");
+        return json(await resetActivity(kv, getStore({ name: "torlink-backup", consistency: "strong" }) as unknown as KV, biz));
       }
       if (action === "client-reset" && req.method === "POST") return json(await resetClientAccount(kv, biz.slug, String(body.phone || "")));
       if (action === "approve" && req.method === "POST") return json(await adminApprove(kv, env, biz, String(body.date), String(body.id), siteUrl));

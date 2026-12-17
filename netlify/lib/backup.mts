@@ -36,3 +36,34 @@ export async function snapshotAll(src: KV, dst: KV, day: string, keepDays = 30) 
   }
   return n;
 }
+
+/* ---------------- clearing test data before a business goes live ---------------- */
+// kept: the business settings, its pictures and its admin code; everything that happened (bookings, clients, orders, messages, reviews) goes
+const ACTIVITY = ["day", "clients", "cb", "ct", "vc", "orders", "msgs", "reviews", "inbox", "od", "ow"];
+export async function resetActivity(kv: KV, saveTo: KV, biz: Biz) {
+  const copy = await bizBackup(kv, biz);
+  await saveTo.setJSON(`reset/${biz.slug}/${Date.now()}`, copy); // a full copy first, in case it was a mistake
+  const { blobs } = await kv.list({ prefix: "" });
+  let n = 0;
+  for (const { key } of blobs) {
+    const [p, s] = key.split("/");
+    let drop = s === biz.slug && ACTIVITY.includes(p);
+    if (!drop && (p === "tok" || p === "card")) { const v: any = await kv.get(key, { type: "json" }); drop = v?.slug === biz.slug }
+    if (drop) { await kv.delete(key); n++ }
+  }
+  return { ok: true, removed: n };
+}
+/** removes one client and their sign-ins; their past bookings stay in the calendar */
+export async function deleteClient(kv: KV, biz: Biz, phone: string) {
+  phone = String(phone || "").replace(/\D/g, "").replace(/^972/, "0");
+  const items: any = (await kv.get(`clients/${biz.slug}`, { type: "json" }) as any)?.items || {};
+  const c = items[phone];
+  if (!c) return { ok: true };
+  delete items[phone];
+  await kv.setJSON(`clients/${biz.slug}`, { items });
+  await kv.delete(`cb/${biz.slug}/${phone}`); await kv.delete(`vc/${biz.slug}/${phone}`);
+  if (c.card) await kv.delete(`card/${c.card}`);
+  const { blobs } = await kv.list({ prefix: `ct/${biz.slug}/` });
+  for (const { key } of blobs) { const v: any = await kv.get(key, { type: "json" }); if (v?.phone === phone) await kv.delete(key) }
+  return { ok: true };
+}
