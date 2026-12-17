@@ -2,6 +2,7 @@
 // Sends: (1) the lead to the TorLink inbox, (2) a branded welcome email to the lead, if they left an email.
 // Needs env vars set in Netlify (never in code): SMTP_USER (e.g. info@torlink.app) and SMTP_PASS (Google app password).
 import nodemailer from "nodemailer";
+import { getStore, connectLambda } from "@netlify/blobs";
 
 const env = (k: string) => (globalThis as any).Netlify?.env?.get(k) ?? process.env[k] ?? "";
 const esc = (s: any) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
@@ -43,22 +44,40 @@ function leadMail(d: Record<string, string>) {
   return { subject: ar ? "تم تسجيلك بـ TorLink 🎉" : "נרשמת ל-TorLink 🎉", html: frame("rtl", inner) };
 }
 
-export const handler = async (event: { body: string | null }) => {
+/** keeps the lead where the platform owner's dashboard can list it */
+async function store(event: any, d: Record<string, string>, mails: { to: string; subject: string; ok: boolean; error?: string }[]) {
+  try {
+    connectLambda(event);
+    const kv: any = getStore({ name: "torlink", consistency: "strong" });
+    const at = Date.now();
+    await kv.setJSON(`leads/${at}-${Math.random().toString(36).slice(2, 7)}`, { at, ...d, status: "new" });
+    const ym = new Date(at + 2 * 3600e3).toISOString().slice(0, 7), k = `maillog/${ym}`;
+    const log: any = (await kv.get(k, { type: "json" })) || { items: [] };
+    for (const m of mails) log.items.push({ at, ...m, kind: "lead" });
+    await kv.setJSON(k, log);
+  } catch (e) { console.error("lead store", e) }
+}
+
+export const handler = async (event: any) => {
+  const mails: { to: string; subject: string; ok: boolean; error?: string }[] = [];
+  let d: Record<string, string> = {};
   try {
     const payload = JSON.parse(event.body || "{}").payload || {};
     if (payload.form_name !== "leads") return { statusCode: 200, body: "skip" };
+    for (const [k, v] of Object.entries(payload.data || {})) if (!["ip", "user_agent", "referrer", "bot-field"].includes(k)) d[k] = String(v ?? "").slice(0, 200);
     const user = env("SMTP_USER"), pass = env("SMTP_PASS");
-    if (!user || !pass) { console.log("submission-created: SMTP not configured"); return { statusCode: 200, body: "no smtp" }; }
-    const d: Record<string, string> = {};
-    for (const [k, v] of Object.entries(payload.data || {})) d[k] = String(v ?? "").slice(0, 200);
+    if (!user || !pass) { console.log("submission-created: SMTP not configured"); await store(event, d, mails); return { statusCode: 200, body: "no smtp" }; }
     const tx = nodemailer.createTransport({ host: env("SMTP_HOST") || "smtp.gmail.com", port: 465, secure: true, auth: { user, pass } });
     const from = `TorLink <${user}>`;
     const email = EMAIL_RE.test(d.email || "") ? d.email : "";
-    await tx.sendMail({ from, to: env("LEADS_TO") || user, replyTo: email || undefined, subject: `🔔 ליד חדש: ${d.business || d.name || ""}`, html: ownerMail(d) });
-    if (email) { const m = leadMail(d); await tx.sendMail({ from, to: email, replyTo: user, subject: m.subject, html: m.html }); }
+    const subj = `🔔 ליד חדש: ${d.business || d.name || ""}`, to0 = env("LEADS_TO") || user;
+    await tx.sendMail({ from, to: to0, replyTo: email || undefined, subject: subj, html: ownerMail(d) }).then(() => mails.push({ to: to0, subject: subj, ok: true }), (e: any) => mails.push({ to: to0, subject: subj, ok: false, error: String(e?.message || e) }));
+    if (email) { const m = leadMail(d); await tx.sendMail({ from, to: email, replyTo: user, subject: m.subject, html: m.html }).then(() => mails.push({ to: email, subject: m.subject, ok: true }), (e: any) => mails.push({ to: email, subject: m.subject, ok: false, error: String(e?.message || e) })); }
+    await store(event, d, mails);
     return { statusCode: 200, body: "ok" };
   } catch (e) {
     console.error("submission-created", e);
+    if (Object.keys(d).length) await store(event, d, mails);
     return { statusCode: 200, body: "error" };
   }
 };

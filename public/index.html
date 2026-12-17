@@ -812,6 +812,15 @@ body.cpg.sc .top .brand{opacity:1;transform:none;pointer-events:auto}
 .myb-h{display:flex;align-items:center;gap:6px;font-weight:800;font-size:14px;color:var(--gold2);margin-bottom:6px}
 .myb-r{display:flex;align-items:center;gap:10px;padding:9px 2px;border-top:1px solid var(--line);text-decoration:none;color:var(--ink);font-size:14px}.myb-r span{flex:1;color:var(--muted);font-size:13px}.myb-r .ic{color:var(--dim)}
 .acct{display:flex;align-items:center;gap:12px;background:var(--gold-soft);border-radius:18px;padding:12px 14px;margin:0 0 12px}.acct-av{width:42px;height:42px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-weight:800;color:var(--gold2);flex:none}
+.su-head{display:flex;align-items:center;gap:12px;margin:6px 0 14px}.su-brand{font-weight:900;font-size:22px;letter-spacing:-.5px;background:#1d1a17;color:#fff;border-radius:14px;padding:8px 12px}.su-brand span{color:#e2bb72}
+.su-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 14px;padding:0 16px 4px}.su-tabs::-webkit-scrollbar{display:none}
+.su-tabs button{flex:none;display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 14px;font-weight:700;font-size:14px;color:var(--ink)}
+.su-tabs button.on{background:#1d1a17;color:#fff;border-color:#1d1a17}.su-tabs em{font-style:normal;background:var(--red);color:#fff;border-radius:999px;font-size:11px;min-width:18px;height:18px;display:grid;place-items:center;padding:0 5px}
+button.dk{text-align:start;font:inherit;color:inherit;cursor:pointer}.su-chart{width:100%;height:110px;display:block;margin-top:10px}.su-ticks{display:flex;justify-content:space-between;font-size:11px;opacity:.6;margin-top:4px}.su-chart .cv{fill:currentColor}.su-chart .pv{fill:currentColor;opacity:.18}.su-chart text{font-size:10px;fill:currentColor;opacity:.6}
+.su-todo{width:100%;border:0;background:none;font:inherit;color:inherit;text-align:start;cursor:pointer;align-items:center}.su-todo p{flex:1}
+.su-pay{background:var(--gold-soft);border-radius:16px;padding:12px;margin:10px 0}
+.su-ml{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}.su-ml:first-child{border-top:0}.su-ml b{font-size:14px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.su-mi{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex:none}.su-mi.ok{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}.su-mi.bad{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad)}
 /* ===== TorLink 2.0 — one modern, premium design language for every business ===== */
 html body,html body[data-skin]{--display:'Heebo','Cairo',system-ui,sans-serif;--dw:800;--r:22px;
  --sh1:0 1px 2px rgba(16,12,8,.05),0 8px 24px -14px rgba(16,12,8,.22);--sh2:0 2px 6px rgba(16,12,8,.06),0 28px 56px -28px rgba(16,12,8,.42);--ease:cubic-bezier(.2,.8,.2,1)}
@@ -2139,35 +2148,113 @@ async function suPost(path,body,method='POST'){
   const r=await fetch('/api/super/'+path,{method,headers:{'x-super-key':SU.key,'content-type':'application/json'},body:JSON.stringify(body)});
   const j=await r.json().catch(()=>({}));if(!r.ok)throw {code:j.error||'server_error'};return j;
 }
+const SU_TABS=[['dash','layout-dashboard','דשבורד'],['biz','store','עסקים'],['leads','user-plus','לידים'],['mail','mail','מיילים'],['pay','credit-card','תשלומים'],['set','settings','הגדרות']];
+const ymOf=ts=>new Date(ts+2*3600e3).toISOString().slice(0,7);
+function suAll(){
+  const D=SU.data,td=D.today,items=D.items.filter(x=>!x.slug.startsWith('demo'));
+  const pays=items.flatMap(x=>(x.payments||[]).map(p=>({...p,slug:x.slug,name:x.name.he||x.name.ar}))).sort((a,b)=>b.date.localeCompare(a.date)||b.at-a.at);
+  const ym=td.slice(0,7),pym=new Date(Date.UTC(+td.slice(0,4),+td.slice(5,7)-2,1)).toISOString().slice(0,7);
+  return {D,td,items,pays,ym,pym,
+    soon:items.filter(x=>x.live&&x.paidUntil&&dayNo(x.paidUntil)-dayNo(td)<=7),pend:items.filter(x=>x.status==='pending'),active:items.filter(x=>x.live),
+    leadsNew:(D.leads||[]).filter(l=>(l.status||'new')==='new'),fail:(D.mails||[]).filter(m=>!m.ok&&Date.now()-m.at<7*864e5)};
+}
 function renderSuper(){
   if(!SU.key||!SU.data&&SU.err)return `<div class="card login center"><div class="logo">${ic('shield')}</div><h2>ניהול TorLink</h2>
     <label class="f" style="text-align:start"><span>קוד מנהל</span><input type="password" id="suKey" dir="ltr"></label>${SU.err?`<div class="err">${SU.err}</div>`:''}
     <button class="btn full" data-a="suLogin">${ic('log-in','sm')}כניסה</button></div>`;
   if(!SU.data)return spin;
-  const D=SU.data,td=D.today,items=D.items.filter(x=>!x.slug.startsWith('demo'));
-  const soon=items.filter(x=>x.live&&x.paidUntil&&dayNo(x.paidUntil)-dayNo(td)<=7);
-  const pend=items.filter(x=>x.status==='pending');
-  const F={all:items,pending:pend,active:items.filter(x=>x.live),soon,off:items.filter(x=>!x.live&&x.status!=='pending')};
-  let h=`<div class="ahead"><div class="logo" style="display:grid;place-items:center">${ic('shield')}</div><div style="flex:1"><h1>ניהול TorLink</h1><div class="note">כל העסקים שלך</div></div><button class="btn sm ghost" data-a="suOut">${ic('log-out','sm')}</button></div>
-  <div class="kpis"><div class="kpi hl"><div class="l">${ic('wallet','sm')}הכנסה חודשית</div><b>₪${D.mrr.toLocaleString()}</b></div><div class="kpi"><div class="l">${ic('badge-check','sm')}פעילים</div><b>${F.active.length}</b></div>
-   <div class="kpi"><div class="l">${ic('hourglass','sm')}ממתינים</div><b>${pend.length}</b></div><div class="kpi"><div class="l">${ic('alert-triangle','sm')}מסתיימים השבוע</div><b>${soon.length}</b></div></div>
-  <div class="pills">${[['all','הכול'],['pending','ממתינים לתשלום'],['active','פעילים'],['soon','מסתיימים'],['off','לא פעילים']].map(([k,l])=>`<button class="pill ${SU.filter===k?'on':''}" data-suf="${k}">${l} (${F[k].length})</button>`).join('')}
-   <button class="pill ${SU.edit?'on':''}" data-a="suEdit">${ic('settings','sm')}מחירים והגדרות</button></div>`;
-  if(SU.edit)h+=suSettings(D.platform);
+  const X=suAll();SU.tab=SU.tab||'dash';
+  const badge={leads:X.leadsNew.length,mail:X.fail.length,biz:X.pend.length+X.soon.length};
+  let h=`<div class="su-head"><div class="logo" style="display:grid;place-items:center">${ic('shield')}</div><div style="flex:1"><b>מרכז הבקרה</b><div class="note">${fmtDate(X.td)} · ${X.active.length} עסקים פעילים</div></div>
+    <button class="btn sm ghost" data-a="suRefresh" aria-label="refresh">${ic('refresh-cw','sm')}</button><button class="btn sm ghost" data-a="suOut" aria-label="out">${ic('log-out','sm')}</button></div>
+   <div class="su-tabs">${SU_TABS.map(([k,i,l])=>`<button class="${SU.tab===k?'on':''}" data-sutab="${k}">${ic(i,'sm')}${l}${badge[k]?`<em>${badge[k]}</em>`:''}</button>`).join('')}</div>`;
+  h+=SU.tab==='dash'?suDash(X):SU.tab==='biz'?suBiz(X):SU.tab==='leads'?suLeads(X):SU.tab==='mail'?suMail(X):SU.tab==='pay'?suPay(X):suSettings(X.D.platform);
+  return h;
+}
+function suChart(ser){
+  const cur=ser.slice(-30),prev=ser.slice(-60,-30),w=340,h=110,pb=0,mx=Math.max(1,...cur.map(d=>d.v),...prev.map(d=>d.v)),bw=w/30;
+  return `<svg class="su-chart" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" dir="ltr">
+   ${prev.map((d,i)=>`<rect x="${i*bw+bw*.18}" y="${(h-pb)*(1-d.v/mx)}" width="${bw*.64}" height="${(h-pb)*d.v/mx}" rx="2" class="pv"/>`).join('')}
+   ${cur.map((d,i)=>`<rect x="${i*bw+bw*.3}" y="${(h-pb)*(1-d.v/mx)}" width="${bw*.4}" height="${Math.max(d.v?2:0,(h-pb)*d.v/mx)}" rx="2" class="cv"><title>${dnum(d.k)}/${+d.k.slice(5,7)}: ${d.v}</title></rect>`).join('')}
+</svg><div class="su-ticks" dir="ltr">${[0,14,29].map(i=>`<span>${dnum(cur[i].k)}/${+cur[i].k.slice(5,7)}</span>`).join('')}</div>
+   <div class="rleg"><span><i class="sw1"></i>30 הימים האחרונים</span><span><i class="sw2"></i>30 הימים שלפני</span></div>`;
+}
+function suDash(X){
+  const {D,items,pays,ym,pym}=X,ser=D.series||[];
+  const b30=ser.slice(-30).reduce((a,d)=>a+d.v,0),bp=ser.slice(-60,-30).reduce((a,d)=>a+d.v,0);
+  const inM=pays.filter(p=>p.date.slice(0,7)===ym).reduce((a,p)=>a+p.amount,0),inP=pays.filter(p=>p.date.slice(0,7)===pym).reduce((a,p)=>a+p.amount,0);
+  const gmv=items.reduce((a,x)=>a+x.revenue30,0),cl=items.reduce((a,x)=>a+x.clients,0),m30=(D.mails||[]).filter(m=>Date.now()-m.at<30*864e5);
+  const tile=(i,l,v,d,go)=>`<button class="dk" ${go?`data-sutab="${go}"`:''}><div class="dk-l">${ic(i,'sm')}${l}</div><div class="dk-v">${v}</div><div class="dk-d">${d||'&nbsp;'}</div></button>`;
+  let h=`<div class="dh"><div class="dh-top"><div><div class="dh-l">הכנסה חודשית קבועה (MRR)</div><div class="dh-v">${money(D.mrr)}</div>
+     <div class="dh-s"><span>${X.active.length} עסקים פעילים · שנתי צפוי ${money(D.mrr*12)}</span></div></div>
+     <div class="dh-x"><div><small>התקבל החודש</small><b>${money(inM)}</b></div><div><small>חודש קודם</small><b>${money(inP)}</b></div></div></div>
+     <div class="dh-p">תורים שנקבעו בכל המערכת · ${b30} ב־30 יום ${delta(b30,bp)}</div>${suChart(ser)}</div>`;
+  h+=`<div class="dks">${tile('badge-check','עסקים פעילים',X.active.length,`מתוך ${items.length}`,'biz')}${tile('hourglass','ממתינים לתשלום',X.pend.length,'','biz')}
+   ${tile('alert-triangle','מסתיימים השבוע',X.soon.length,'','biz')}${tile('user-plus','לידים חדשים',X.leadsNew.length,`סה״כ ${(D.leads||[]).length}`,'leads')}
+   ${tile('users','לקוחות במערכת',cl.toLocaleString(),'של כל העסקים')}${tile('trending-up','מחזור העסקים',money(gmv),'30 יום, תורים שהגיעו')}
+   ${tile('mail','מיילים שנשלחו',m30.length,X.fail.length?`<span style="color:var(--bad)">${X.fail.length} נכשלו השבוע</span>`:'30 יום','mail')}${tile('wallet','תשלומים שהתקבלו',money(pays.reduce((a,p)=>a+p.amount,0)),'מאז ההתחלה','pay')}</div>`;
+  const todo=[...X.pend.map(x=>['hourglass',`<b>${esc(x.name.he||x.name.ar)}</b> נרשם וממתין לתשלום`,'biz']),...X.soon.map(x=>['alert-triangle',`<b>${esc(x.name.he||x.name.ar)}</b> – המנוי מסתיים ${fmtDate(x.paidUntil)}`,'biz']),
+    ...X.leadsNew.slice(0,5).map(l=>['user-plus',`ליד חדש: <b>${esc(l.business||l.name||'')}</b>${l.city?' · '+esc(l.city):''}`,'leads']),...(X.fail.length?[['alert-triangle',`${X.fail.length} מיילים לא נשלחו השבוע`,'mail']]:[])];
+  h+=`<div class="card din"><h2>${ic('badge-check','sm')} דורש טיפול</h2>${todo.length?todo.map(([i,txt,go])=>`<button class="di su-todo" data-sutab="${go}"><span>${ic(i,'sm')}</span><p>${txt}</p>${ic('chevron-left','sm')}</button>`).join(''):`<div class="di"><span>${ic('check','sm')}</span><p>הכול מסודר. אין משהו שמחכה לך.</p></div>`}</div>`;
+  const top=items.slice().sort((a,b)=>b.bookings30-a.bookings30).slice(0,6),tm=Math.max(1,...top.map(x=>x.bookings30));
+  h+=`<div class="card"><h2 style="margin-top:0">העסקים הכי פעילים</h2><div class="hb">${top.map(x=>`<div class="hb-r"><div class="hb-t"><b>${esc(x.name.he||x.name.ar)}</b><span>${x.bookings30} תורים · ${x.clients} לקוחות</span></div><div class="hb-b"><i style="width:${Math.max(2,x.bookings30*100/tm)}%"></i></div></div>`).join('')||emptyBox('store','אין עדיין עסקים')}</div></div>`;
+  return h;
+}
+function suBiz(X){
+  const {D,td,items}=X;
+  const F={all:items,pending:X.pend,active:X.active,soon:X.soon,off:items.filter(x=>!x.live&&x.status!=='pending')};
+  let h=`<div class="pills">${[['all','הכול'],['pending','ממתינים לתשלום'],['active','פעילים'],['soon','מסתיימים'],['off','לא פעילים']].map(([k,l])=>`<button class="pill ${SU.filter===k?'on':''}" data-suf="${k}">${l} (${F[k].length})</button>`).join('')}</div>`;
   const list=F[SU.filter]||items;
   if(!list.length)h+=`<div class="card">${emptyBox('store','אין עסקים כאן עדיין')}</div>`;
   h+=list.map(x=>{
     const st=x.status==='pending'?['new','ממתין לתשלום']:x.status==='suspended'?['noshow','מושהה']:x.live?['active','פעיל']:['noshow','פג תוקף'];
-    const left=x.paidUntil?dayNo(x.paidUntil)-dayNo(td):null;
+    const left=x.paidUntil?dayNo(x.paidUntil)-dayNo(td):null,lp=(x.payments||[]).slice(-1)[0];
     return `<div class="card su"><div class="row between" style="align-items:flex-start"><div><h3 style="margin:0">${esc(x.name.he||x.name.ar)} <span class="note">${tx(TYPE_NAME[x.type]||TYPE_NAME.barber)}</span></h3>
-      <div class="note">${esc(x.owner.name||'')} · <a dir="ltr" href="https://wa.me/972${esc((x.owner.phone||x.phone).replace(/^0/,''))}" target="_blank" rel="noopener">${esc(x.owner.phone||x.phone)}</a></div></div><span class="badge ${st[0]}">${st[1]}</span></div>
-     <div class="su-meta"><span>${ic('package','sm')}${x.planName?esc(x.planName.he)+' · ₪'+x.price:'—'}</span><span>${ic('calendar-check','sm')}${x.paidUntil?`עד ${fmtDate(x.paidUntil)}${left!=null&&x.live?` (${left} ימים)`:''}`:'ללא תאריך'}</span>
-      <span>${ic('calendar-days','sm')}${x.bookings30} תורים בחודש · ${x.upcoming} קדימה</span><span>${ic('users','sm')}${x.clients} לקוחות</span><span>${ic('lock','sm')}קוד: <b dir="ltr">${esc(SU.pins[x.slug]||x.pin)}</b></span></div>
-     <div class="row wrap" style="gap:6px"><button class="btn sm" data-sua="activate" data-m="1" data-s="${x.slug}">${ic('plus','sm')}חודש</button><button class="btn sm dark" data-sua="activate" data-m="12" data-s="${x.slug}">${ic('plus','sm')}שנה</button>
+      <div class="note">${esc(x.owner.name||'')} · <a dir="ltr" href="https://wa.me/972${esc((x.owner.phone||x.phone).replace(/^0/,''))}" target="_blank" rel="noopener">${esc(x.owner.phone||x.phone)}</a>${x.email?` · <a dir="ltr" href="mailto:${esc(x.email)}">${esc(x.email)}</a>`:''}</div></div><span class="badge ${st[0]}">${st[1]}</span></div>
+     <div class="su-meta"><span>${ic('package','sm')}${x.planName?esc(x.planName.he)+' · ₪'+x.price:'—'}</span><span>${ic('calendar-check','sm')}${x.paidUntil?`עד ${fmtDate(x.paidUntil)}${left!=null&&x.live?` (${left} ימים)`:''}`:'ללא תאריך סיום'}</span>
+      <span>${ic('calendar-days','sm')}${x.bookings30} תורים בחודש · ${x.upcoming} קדימה</span><span>${ic('users','sm')}${x.clients} לקוחות</span>
+      <span>${ic('wallet','sm')}שילם ${money(x.paid||0)}${lp?` · אחרון ${fmtDate(lp.date)}`:''}</span><span>${ic('lock','sm')}קוד: <b dir="ltr">${esc(SU.pins[x.slug]||x.pin)}</b></span></div>
+     ${SU.payFor===x.slug?suPayForm(x):''}
+     <div class="row wrap" style="gap:6px">${SU.payFor===x.slug?'':`<button class="btn sm" data-supay="${x.slug}">${ic('credit-card','sm')}רישום תשלום</button>`}<button class="btn sm ghost" data-sua="activate" data-m="1" data-s="${x.slug}">${ic('plus','sm')}חודש</button><button class="btn sm ghost" data-sua="activate" data-m="12" data-s="${x.slug}">${ic('plus','sm')}שנה</button>
       ${x.status==='suspended'?`<button class="btn sm dark" data-sua="resume" data-s="${x.slug}">${ic('play','sm')}חידוש</button>`:x.status==='active'?`<button class="btn sm ghost" data-sua="suspend" data-s="${x.slug}">${ic('pause','sm')}השהיה</button>`:''}
       <select data-suplan="${x.slug}" class="sm">${D.platform.plans.map(p=>`<option value="${esc(p.id)}" ${p.id===x.plan?'selected':''}>${esc(p.name.he)} ₪${p.price}</option>`).join('')}</select>
       <button class="btn sm ghost" data-sua="pin" data-s="${x.slug}">${ic('key','sm')}קוד חדש</button>
       <a class="btn sm ghost" href="${href('/b/'+x.slug)}" target="_blank" rel="noopener">${ic('external-link','sm')}דף</a><a class="btn sm ghost" href="${href('/admin/'+x.slug)}" target="_blank" rel="noopener">${ic('settings','sm')}ניהול</a></div></div>`}).join('');
+  return h;
+}
+function suPayForm(x){
+  return `<div class="su-pay"><b>${ic('credit-card','sm')} רישום תשלום – ${esc(x.name.he||x.name.ar)}</b>
+   <div class="ed" style="grid-template-columns:1fr 1fr;margin-top:8px"><label class="f"><span>סכום (₪)</span><input type="number" id="spAmt" inputmode="numeric" value="${x.price||''}" dir="ltr"></label><label class="f"><span>תאריך</span><input type="date" id="spDate" value="${SU.data.today}"></label>
+   <label class="f"><span>אמצעי</span><select id="spMeth">${['העברה בנקאית','ביט','אשראי','מזומן','צ׳ק'].map(m=>`<option>${m}</option>`).join('')}</select></label><label class="f"><span>להאריך את המנוי</span><select id="spMon">${[[1,'חודש'],[3,'3 חודשים'],[6,'חצי שנה'],[12,'שנה'],[0,'לא להאריך']].map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select></label></div>
+   <label class="f"><span>הערה</span><input type="text" id="spNote" maxlength="120" placeholder="מספר קבלה, פרטים…"></label>
+   <div class="row" style="gap:8px"><button class="btn" style="flex:1" data-a="suPaySave" data-s="${x.slug}">${ic('check','sm')}שמירה</button><button class="btn ghost" data-a="suPayX">ביטול</button></div></div>`;
+}
+const LEAD_ST=[['new','חדש','badge new'],['talked','דיברנו','badge'],['demo','קיבל הדגמה','badge'],['won','הצטרף','badge active'],['lost','לא רלוונטי','badge noshow']];
+function suLeads(X){
+  const L=X.D.leads||[],f=SU.lf||'all',list=f==='all'?L:L.filter(l=>(l.status||'new')===f);
+  let h=`<div class="pills">${[['all','הכול',L.length],...LEAD_ST.map(([k,l])=>[k,l,L.filter(x=>(x.status||'new')===k).length])].map(([k,l,n])=>`<button class="pill ${f===k?'on':''}" data-sulf="${k}">${l} (${n})</button>`).join('')}</div>`;
+  if(!list.length)return h+`<div class="card">${emptyBox('user-plus',L.length?'אין לידים בסינון הזה':'עוד אין לידים. כל מי שנרשם בדף "בקרוב" יופיע כאן.')}</div>`;
+  return h+list.map(l=>{const st=LEAD_ST.find(x=>x[0]===(l.status||'new'))||LEAD_ST[0],ph=String(l.phone||'').replace(/\D/g,'');
+    return `<div class="card su"><div class="row between" style="align-items:flex-start"><div><h3 style="margin:0">${esc(l.business||l.name||'ליד')}</h3><div class="note">${esc(l.name||'')}${l.type?' · '+esc(l.type):''}${l.city?' · '+esc(l.city):''} · ${fmtStamp(l.at)}</div></div><span class="${st[2]}">${st[1]}</span></div>
+     <div class="row wrap" style="gap:6px;margin:10px 0">${ph?`<a class="btn sm wa" target="_blank" rel="noopener" href="https://wa.me/972${ph.replace(/^0/,'').replace(/^972/,'')}">${ic('message-circle','sm')}וואטסאפ</a><a class="btn sm ghost" href="tel:${esc(ph)}">${ic('phone','sm')}<span dir="ltr">${esc(l.phone)}</span></a>`:''}${l.email?`<a class="btn sm ghost" href="mailto:${esc(l.email)}">${ic('mail','sm')}<span dir="ltr">${esc(l.email)}</span></a>`:''}</div>
+     ${l.message?`<p class="note" style="margin:0 0 8px">${esc(l.message)}</p>`:''}
+     <div class="ed" style="grid-template-columns:150px 1fr;gap:8px"><select data-suls="${esc(l.id)}">${LEAD_ST.map(([k,lb])=>`<option value="${k}" ${k===(l.status||'new')?'selected':''}>${lb}</option>`).join('')}</select><input type="text" data-suln="${esc(l.id)}" value="${esc(l.note||'')}" placeholder="הערה פנימית…"></div>
+     <button class="lnk" style="margin-top:8px;color:var(--bad)" data-suldel="${esc(l.id)}">${ic('trash-2','sm')} מחיקה</button></div>`}).join('');
+}
+function suMail(X){
+  const M=X.D.mails||[],f=SU.mf||'all',list=f==='fail'?M.filter(m=>!m.ok):M;
+  let h=`<div class="pills"><button class="pill ${f==='all'?'on':''}" data-sumf="all">הכול (${M.length})</button><button class="pill ${f==='fail'?'on':''}" data-sumf="fail">נכשלו (${M.filter(m=>!m.ok).length})</button></div>`;
+  if(!list.length)return h+`<div class="card">${emptyBox('mail','עוד אין מיילים ביומן. כל מייל שהמערכת שולחת יופיע כאן.')}</div>`;
+  return h+`<div class="card su-mails">${list.slice(0,200).map(m=>`<div class="su-ml"><span class="su-mi ${m.ok?'ok':'bad'}">${ic(m.ok?'check':'x','sm')}</span><div style="flex:1;min-width:0"><b>${esc(m.subject)}</b><div class="note"><span dir="ltr">${esc(m.to)}</span> · ${fmtStamp(m.at)}${m.kind==='lead'?' · ליד':''}</div>${m.error?`<div class="note" style="color:var(--bad)" dir="ltr">${esc(m.error)}</div>`:''}</div></div>`).join('')}</div>`;
+}
+function suPay(X){
+  const {pays,ym,pym,D}=X,yr=X.td.slice(0,4),sum=f=>pays.filter(f).reduce((a,p)=>a+p.amount,0);
+  let h=`<div class="dks">${[['calendar-days','החודש',sum(p=>p.date.slice(0,7)===ym)],['calendar-days','חודש קודם',sum(p=>p.date.slice(0,7)===pym)],['calendar-check','השנה',sum(p=>p.date.slice(0,4)===yr)],['wallet','סה״כ',sum(()=>1)]].map(([i,l,v])=>`<div class="dk"><div class="dk-l">${ic(i,'sm')}${l}</div><div class="dk-v">${money(v)}</div><div class="dk-d">&nbsp;</div></div>`).join('')}</div>`;
+  h+=`<div class="card"><div class="sec-h"><span class="cc-ic">${ic('credit-card')}</span><div><h2 style="margin:0">סליקה – תשלום אונליין מהעסקים</h2><div class="note">פותחים חשבון בחברת סליקה (למשל Grow, PayPlus, Cardcom, Tranzila), יוצרים "דף תשלום" או הוראת קבע, ומדביקים כאן את הקישור. כל עסק יראה כפתור "תשלום עכשיו" במסך המנוי שלו.</div></div></div>
+   <label class="f"><span>קישור לדף התשלום</span><input type="text" inputmode="url" id="suPayLink" dir="ltr" placeholder="https://..." value="${esc(D.platform.payLink||'')}"></label>
+   <button class="btn full" data-a="suPayLinkSave">${ic('check','sm')}שמירת הקישור</button>
+   <p class="note" style="margin-bottom:0">${ic('info','sm')} בשלב הבא, אחרי שיהיה לך תיק אצל רואה חשבון וחשבון סליקה, אפשר לחבר את חברת הסליקה ישירות: התשלום יירשם כאן לבד והמנוי יוארך אוטומטית. עד אז – רושמים כל תשלום ידנית בכרטיס העסק.</p></div>`;
+  h+=`<div class="card"><h2 style="margin-top:0">כל התשלומים</h2>${pays.length?pays.map(p=>`<div class="su-ml"><span class="su-mi ok">${ic('wallet','sm')}</span><div style="flex:1"><b>${money(p.amount)} · ${esc(p.name)}</b><div class="note">${fmtDate(p.date)}${p.method?' · '+esc(p.method):''}${p.note?' · '+esc(p.note):''}</div></div><button class="x" data-suunpay="${p.slug}|${p.id}" aria-label="delete">${ic('trash-2','sm')}</button></div>`).join(''):emptyBox('wallet','עוד לא נרשמו תשלומים. רושמים תשלום מכרטיס העסק בלשונית "עסקים".')}</div>`;
   return h;
 }
 function suSettings(P){
@@ -2183,7 +2270,7 @@ async function suSave(){
   document.querySelectorAll('[data-sup]').forEach(el=>{const p=P.plans[+el.dataset.sup],f=el.dataset.f;
     if(f==='nhe')p.name.he=el.value;else if(f==='nar')p.name.ar=el.value;else if(f==='price')p.price=+el.value||0;else if(f==='bot')p.bot=el.checked;
     else if(f==='fhe')p.features.he=el.value.split('\n').map(s=>s.trim()).filter(Boolean);else if(f==='far')p.features.ar=el.value.split('\n').map(s=>s.trim()).filter(Boolean)});
-  P.payInfo={he:document.getElementById('payHe').value,ar:document.getElementById('payAr').value};
+  P.payInfo={he:document.getElementById('payHe').value,ar:document.getElementById('payAr').value};P.payLink=SU.data.platform.payLink||'';
   const c=document.getElementById('suContact').value.replace(/\D/g,'');P.contact=c.startsWith('0')?'972'+c.slice(1):c;
   try{const r=await suPost('settings',P,'PUT');SU.data.platform=r.platform;toast(t('saved'));render()}catch(e){toast(errMsg(e.code))}
 }
@@ -2648,7 +2735,7 @@ function hoursEd(H,key,sid){
 }
 function subBanner(){
   const s=A.sub;if(!s)return '';
-  const pay=`${s.plan?`<div style="margin-top:6px"><b>${t('plan')}: ${esc(tx(s.plan.name))}</b> · ₪${s.plan.price} ${t('perMonth')}</div>`:''}<div style="margin-top:4px">${esc(tx(s.payInfo))}</div>${s.contact?`<a class="btn wa sm" style="margin-top:8px" target="_blank" rel="noopener" href="https://wa.me/${s.contact}?text=${encodeURIComponent((lang==='ar'?'مرحبا، دفعت اشتراك TorLink لـ ':'היי, שילמתי מנוי TorLink עבור ')+A.biz.slug)}">${ic('message-circle','sm')}${t('payWa')}</a>`:''}`;
+  const pay=`${s.plan?`<div style="margin-top:6px"><b>${t('plan')}: ${esc(tx(s.plan.name))}</b> · ₪${s.plan.price} ${t('perMonth')}</div>`:''}<div style="margin-top:4px">${esc(tx(s.payInfo))}</div>${s.payLink?`<a class="btn sm" style="margin-top:8px" target="_blank" rel="noopener" href="${esc(s.payLink)}">${ic('credit-card','sm')}${LL('תשלום עכשיו','ادفع هلأ')}</a> `:''}${s.contact?`<a class="btn wa sm" style="margin-top:8px" target="_blank" rel="noopener" href="https://wa.me/${s.contact}?text=${encodeURIComponent((lang==='ar'?'مرحبا، دفعت اشتراك TorLink لـ ':'היי, שילמתי מנוי TorLink עבור ')+A.biz.slug)}">${ic('message-circle','sm')}${t('payWa')}</a>`:''}`;
   if(s.status==='pending')return `<div class="info-box sub">${ic('hourglass','sm')}<div><b>${t('subPending')}</b>${pay}<div class="note" style="margin-top:6px">${t('subSetup')}</div></div></div>`;
   if(s.status==='suspended')return `<div class="info-box sub bad">${ic('alert-triangle','sm')}<div><b>${t('subSusp')}</b>${pay}</div></div>`;
   if(!s.live)return `<div class="info-box sub bad">${ic('alert-triangle','sm')}<div><b>${t('subExp')}</b>${pay}</div></div>`;
@@ -3129,6 +3216,19 @@ document.addEventListener('click',async e=>{
   if(d.a==='suOut'){SU.key='';SU.data=null;store.sset('tl-super',null);render();return}
   if(d.suf){SU.filter=d.suf;render();return}
   if(d.a==='suEdit'){SU.edit=!SU.edit;render();return}
+  if(d.sutab){SU.tab=d.sutab;render();window.scrollTo(0,0);return}
+  if(d.a==='suRefresh'){await suLoad();toast('עודכן');return}
+  if(d.sulf){SU.lf=d.sulf;render();return}
+  if(d.sumf){SU.mf=d.sumf;render();return}
+  if(d.supay){SU.payFor=d.supay;render();return}
+  if(d.a==='suPayX'){SU.payFor=null;render();return}
+  if(d.a==='suPaySave'){const v=id=>document.getElementById(id).value;el.disabled=true;
+    try{await suPost('biz',{slug:d.s,action:'pay',amount:+v('spAmt'),date:v('spDate'),method:v('spMeth'),months:+v('spMon'),note:v('spNote')});SU.payFor=null;toast('התשלום נרשם');await suLoad()}catch(err){toast(err.code==='bad_amount'?'סכום לא תקין':errMsg(err.code))}el.disabled=false;return}
+  if(d.suunpay){if(!confirm('למחוק את רישום התשלום?'))return;const [slug,id]=d.suunpay.split('|');try{await suPost('biz',{slug,action:'unpay',id});await suLoad()}catch(err){toast(errMsg(err.code))}return}
+  if(d.suldel){if(!confirm('למחוק את הליד?'))return;try{await suPost('lead',{id:d.suldel,remove:true});SU.data.leads=SU.data.leads.filter(l=>l.id!==d.suldel);render()}catch(err){toast(errMsg(err.code))}return}
+  if(d.a==='suPayLinkSave'){const P=JSON.parse(JSON.stringify(SU.data.platform));P.payLink=document.getElementById('suPayLink').value.trim();
+    if(P.payLink&&!/^https:\/\//.test(P.payLink)){toast('הקישור צריך להתחיל ב-https://');return}
+    try{const r=await suPost('settings',P,'PUT');SU.data.platform=r.platform;toast(t('saved'));render()}catch(err){toast(errMsg(err.code))}return}
   if(d.a==='suSave'){suSave();return}
   if(d.sua){
     const lbl={activate:`להאריך ב-${d.m==='12'?'שנה':'חודש'}?`,suspend:'להשהות את העסק? לקוחות לא יוכלו לקבוע תור.',pin:'ליצור קוד כניסה חדש?',resume:'לחדש את העסק?'}[d.sua];
@@ -3239,6 +3339,8 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',async e=>{
   const el=e.target,d=el.dataset;
+  if(d.suls||d.suln){const id=d.suls||d.suln,b=d.suls?{id,status:el.value}:{id,note:el.value};
+    try{const r=await suPost('lead',b);const i=SU.data.leads.findIndex(l=>l.id===id);if(i>=0)SU.data.leads[i]={...SU.data.leads[i],...r.lead};if(d.suls)render();else toast(t('saved'))}catch(err){toast(errMsg(err.code))}return}
   if(d.suplan){try{await suPost('biz',{slug:d.suplan,action:'plan',plan:el.value});toast(t('saved'));suLoad()}catch(err){toast(errMsg(err.code))}return}
   if(!A.biz)return;
   if(d.hr!=null){const h=A.biz.hours[+d.hr];if(d.f==='open')h.open=el.checked;else h[d.f]=el.value;render();saveConfig();return}

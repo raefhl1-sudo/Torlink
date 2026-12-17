@@ -1,3 +1,4 @@
+import { setMailLog } from "../lib/mail.mts";
 import type { Config, Context } from "@netlify/functions";
 import { getStore } from "@netlify/blobs";
 import {
@@ -11,7 +12,7 @@ import {
 } from "../lib/core.mts";
 import { gwConfigured, saveUrl, syncPass } from "../lib/gwallet.mts";
 import { handleIncoming } from "../lib/bot.mts";
-import { getPlatform, hasBot, planOf, signup, slugFree, superList, superAction, sanitizePlatform } from "../lib/platform.mts";
+import { getPlatform, hasBot, planOf, signup, slugFree, superList, superAction, superLead, sanitizePlatform } from "../lib/platform.mts";
 import { isLive, planFor } from "../lib/core.mts";
 import { resetActivity, deleteClient, bizBackup } from "../lib/backup.mts";
 import { sameCode, lockedFor, failed, succeeded } from "../lib/security.mts";
@@ -23,6 +24,7 @@ const jsonEdge = (data: unknown, fresh = 20) => Response.json(data, { headers: {
 
 export default async (req: Request, context: Context) => {
   const kv = getStore({ name: "torlink", consistency: "strong" }) as unknown as KV;
+  setMailLog(kv);
   const url = new URL(req.url);
   const siteUrl = env("PUBLIC_URL") || url.origin;
   const parts = url.pathname.replace(/^\/api\/?/, "").split("/").filter(Boolean);
@@ -150,7 +152,7 @@ export default async (req: Request, context: Context) => {
         const p = await getPlatform(kv), plan = planOf(p, biz.plan);
         return json({
           biz, waConnected: !!(env("WA_TOKEN") && env("WA_PHONE_ID")), today: ilNow().date, waBot: (env("WA_DISPLAY_NUMBER") || "").replace(/\D/g, ""), botAi: !!env("ANTHROPIC_API_KEY"),
-          sub: { status: biz.status, paidUntil: biz.paidUntil, live: isLive(biz), plan: plan ? { id: plan.id, name: plan.name, price: plan.price, bot: plan.bot } : null, payInfo: p.payInfo, contact: p.contact, plans: p.plans.map(x => ({ id: x.id, name: x.name, price: x.price, bot: x.bot })) },
+          sub: { status: biz.status, paidUntil: biz.paidUntil, live: isLive(biz), plan: plan ? { id: plan.id, name: plan.name, price: plan.price, bot: plan.bot } : null, payInfo: p.payInfo, payLink: p.payLink || "", contact: p.contact, plans: p.plans.map(x => ({ id: x.id, name: x.name, price: x.price, bot: x.bot })) },
         });
       }
       // chat simulator in the dashboard: runs the real bot without sending anything to WhatsApp
@@ -228,12 +230,13 @@ export default async (req: Request, context: Context) => {
     }
 
     // ---------- platform owner dashboard ----------
-    if (parts[0] === "super" && ["list", "biz", "settings"].includes(parts[1])) {
+    if (parts[0] === "super" && ["list", "biz", "settings", "lead"].includes(parts[1])) {
       const key = env("SUPER_KEY"), sip = context.ip || "?";
       if (await lockedFor(kv, "super", sip)) return json({ error: "locked" }, 429);
       if (!key || !sameCode(req.headers.get("x-super-key") || "", key)) { await failed(kv, "super", sip); return json({ error: "forbidden" }, 403) }
       if (parts[1] === "list" && req.method === "GET") return json(await superList(kv));
       if (parts[1] === "biz" && req.method === "POST") return json(await superAction(kv, body));
+      if (parts[1] === "lead" && req.method === "POST") return json(await superLead(kv, body));
       if (parts[1] === "settings" && req.method === "PUT") { const p = sanitizePlatform(body); await kv.setJSON("platform/settings", p); return json({ platform: p }) }
     }
 

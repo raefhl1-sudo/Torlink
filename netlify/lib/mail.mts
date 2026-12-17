@@ -7,6 +7,19 @@ export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 type Sender = (m: { from: string; to: string; subject: string; html: string; replyTo?: string }) => Promise<unknown>;
 let testSender: Sender | null = null;
 export const setTestSender = (s: Sender | null) => { testSender = s };
+/** every email the system sends is written to a monthly log the platform owner can see */
+let logKv: any = null;
+export const setMailLog = (kv: any) => { logKv = kv };
+export async function logMail(kv: any, e: { to: string; subject: string; ok: boolean; error?: string; kind?: string }) {
+  if (!kv) return;
+  try {
+    const ym = new Date(Date.now() + 2 * 3600e3).toISOString().slice(0, 7), k = `maillog/${ym}`;
+    const d: any = (await kv.get(k, { type: "json" })) || { items: [] };
+    d.items.push({ at: Date.now(), to: e.to, subject: String(e.subject).slice(0, 140), ok: e.ok, ...(e.error ? { error: String(e.error).slice(0, 140) } : {}), ...(e.kind ? { kind: e.kind } : {}) });
+    if (d.items.length > 1500) d.items = d.items.slice(-1500);
+    await kv.setJSON(k, d);
+  } catch { }
+}
 
 export function mailReady(env: Env) { return !!(testSender || (env("SMTP_USER") && env("SMTP_PASS"))) }
 export async function sendMail(env: Env, to: string, subject: string, html: string, fromName = "TorLink", attachments?: { filename: string; content: string; contentType?: string }[]) {
@@ -14,12 +27,12 @@ export async function sendMail(env: Env, to: string, subject: string, html: stri
   const user = env("SMTP_USER") || "info@torlink.app", pass = env("SMTP_PASS");
   const msg: any = { from: `${fromName.replace(/[<>"]/g, "")} <${user}>`, to, subject, html, ...(attachments?.length ? { attachments } : {}) };
   try {
-    if (testSender) { await testSender(msg); return { ok: true } }
+    if (testSender) { await testSender(msg); await logMail(logKv, { to, subject, ok: true }); return { ok: true } }
     if (!pass) return { ok: false, error: "smtp_not_set" };
     const nodemailer = (await import("nodemailer")).default;
     const tx = nodemailer.createTransport({ host: env("SMTP_HOST") || "smtp.gmail.com", port: 465, secure: true, auth: { user, pass } });
-    await tx.sendMail(msg); return { ok: true };
-  } catch (e: any) { console.error("mail", e?.message); return { ok: false, error: "send_failed: " + String(e?.message || "").slice(0, 120) } }
+    await tx.sendMail(msg); await logMail(logKv, { to, subject, ok: true }); return { ok: true };
+  } catch (e: any) { console.error("mail", e?.message); await logMail(logKv, { to, subject, ok: false, error: e?.message }); return { ok: false, error: "send_failed: " + String(e?.message || "").slice(0, 120) } }
 }
 /** the frame every owner email uses: the business's color and logo, right-to-left */
 export function frame(o: { accent: string; logo?: string; bizName: string; title: string; badge?: string; rows?: [string, string][]; body?: string; buttons?: [string, string, boolean?][]; foot: string; lang: "he" | "ar" }) {
